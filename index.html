@@ -3,23 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RoleCraft | Learn what the job really involves | rolebasedtraining.in</title>
-<meta name="description" content="RoleCraft: practical role-based training from practitioners. Presales, service delivery, and fresher readiness through real case studies, tools, and live team sessions.">
+<title>rolebasedtraining.in | Learn what the job really involves | rolebasedtraining.in</title>
+<meta name="description" content="rolebasedtraining.in: practical role-based training from practitioners. Presales, service delivery, and fresher readiness through real case studies, tools, and live team sessions.">
 <link rel="canonical" href="https://rolebasedtraining.in/">
-<meta property="og:title" content="RoleCraft | Learn what the job really involves">
+<meta property="og:title" content="rolebasedtraining.in | Learn what the job really involves">
 <meta property="og:url" content="https://rolebasedtraining.in/">
 <meta property="og:type" content="website">
 <link rel="stylesheet" href="css/site.css">
 <style>
   :root{--navy:#0f2a44;--navy2:#16365a;--teal:#0f766e;--amber:#f0b44c;--paper:#fbf8f2;--ink2:#1b2430;--muted2:#5b6675;--line2:#e6e2d8}
   body{background:var(--paper)}
-  .rc-top{background:var(--navy);color:#e8eef6}
-  .rc-top .wrap{display:flex;justify-content:space-between;align-items:center;height:72px}
-  .rc-logo{font-family:Georgia,serif;font-size:1.35rem;color:#fff;letter-spacing:.2px}
-  .rc-logo span{color:var(--amber)}
-  .rc-nav{display:flex;gap:22px;align-items:center}
-  .rc-nav a{color:#dbe5f2;font-size:.92rem}
-  .rc-pill{background:var(--amber);color:var(--navy)!important;padding:9px 16px;border-radius:999px;font-weight:700}
   .rc-hero{background:radial-gradient(1200px 500px at 80% -10%,#1e4d7a 0,transparent 60%),var(--navy);color:#fff;padding:72px 0 120px}
   .rc-hero-grid{display:grid;grid-template-columns:.92fr 1.08fr;gap:40px;align-items:center}
   .rc-eyebrow{color:var(--amber);font-size:.8rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin-bottom:14px}
@@ -110,8 +103,6 @@
     .rc-join{padding:32px}
   }
   @media (max-width:720px){
-    .rc-nav{display:none}
-    .rc-top .wrap{height:64px}
     .rc-hero{padding:48px 0 100px}
     .rc-showcase{max-width:560px}
     .rc-stats .cards{grid-template-columns:1fr}
@@ -120,20 +111,17 @@
     .rc-tiles{grid-template-columns:1fr}
     .rc-sec{padding:60px 0}
   }
+
+  .rc-showcase{position:relative;max-width:680px;margin-inline:auto}
+  .rc-hero-photo{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;object-position:center;border-radius:28px;box-shadow:0 28px 70px rgba(0,0,0,.32);border:1px solid rgba(255,255,255,.16)}
+  .rc-visual-tags{justify-content:flex-end;margin-top:-18px;padding-right:14px}
+  @media(max-width:720px){.rc-visual-tags{justify-content:center;margin-top:12px;padding:0}.rc-hero-photo{border-radius:20px}}
 </style>
 </head>
 <body>
-<div class="draft-bar">Draft for review. Yellow highlighted text marks facts to confirm before launch.</div>
+<div class="site-strip">Practical learning for real roles · Case studies · Practitioner-led sessions</div>
 
-<header class="rc-top">
-  <div class="wrap">
-    <a class="rc-logo" href="index.html">Role<span>Craft</span></a>
-    <nav class="rc-nav">
-      <a href="about.html">About</a><a href="presales.html">Presales</a><a href="sdm.html">SDM</a><a href="day-one.html">Freshers</a><a href="tools.html">Tools</a><a href="blog.html">Blog</a><a href="case-studies.html">Cases</a><a href="books.html">Books</a>
-      <a class="rc-pill" href="join.html">Join us</a>
-    </nav>
-  </div>
-</header>
+<header class="site-header"><div class="wrap nav-shell"><a href="index.html" class="site-brand" aria-label="rolebasedtraining.in home"><span class="brand-domain">rolebasedtraining.in</span><small>ROLE-BASED LEARNING</small></a><button class="menu-btn" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="navLinks" id="menuBtn"><span class="menu-icon" aria-hidden="true">☰</span><span class="menu-label">Menu</span></button><nav class="site-nav" id="navLinks" aria-label="Main navigation"><a href="index.html" class="active" aria-current="page">Home</a><details class="nav-group"><summary>Learn</summary><div class="nav-panel"><a href="presales.html">Cloud Presales</a><a href="sdm.html">Service Delivery Manager</a><a href="day-one.html">First 90 Days</a><a href="live.html">Live training</a></div></details><details class="nav-group"><summary>Resources</summary><div class="nav-panel"><a href="tools.html">Tools library</a><a href="case-studies.html">Case studies</a><a href="books.html">Books & workbooks</a><a href="blog.html">Insights & articles</a></div></details><details class="nav-group"><summary>For teams</summary><div class="nav-panel"><a href="companies.html">Companies</a><a href="colleges.html">Colleges & universities</a><a href="trainers.html">Become a trainer</a></div></details><a href="about.html">About</a><a class="nav-cta" href="live.html">Start learning</a></nav></div></header>
 
 <section class="rc-hero">
   <div class="wrap rc-hero-grid">
@@ -147,26 +135,7 @@
       </div>
     </div>
 
-    <div class="rc-showcase" aria-label="Illustration of practitioners learning through real work">
-      <svg class="rc-hero-art" viewBox="0 0 760 600" role="img" aria-labelledby="rolecraft-hero-title rolecraft-hero-desc">
-        <title id="rolecraft-hero-title">Practitioners learning through real work</title>
-        <desc id="rolecraft-hero-desc">A small team reviews a customer brief, cloud design, and service dashboard together.</desc>
-        <defs><linearGradient id="panel" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#1d527d"/><stop offset="1" stop-color="#102c47"/></linearGradient><filter id="lift" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="12" stdDeviation="12" flood-color="#061a2b" flood-opacity=".24"/></filter></defs>
-        <circle cx="560" cy="116" r="115" fill="#f0b44c" opacity=".13"/><circle cx="150" cy="445" r="112" fill="#32a89d" opacity=".13"/>
-        <rect x="42" y="34" width="676" height="530" rx="32" fill="url(#panel)"/>
-        <path d="M42 350q142-80 278-2t398-25v209a32 32 0 0 1-32 32H74a32 32 0 0 1-32-32z" fill="#091f34" opacity=".55"/>
-        <g filter="url(#lift)" transform="rotate(-6 202 167)"><rect x="81" y="84" width="230" height="161" rx="16" fill="#fff"/><rect x="81" y="84" width="230" height="34" rx="16" fill="#e5edf4"/><text x="101" y="106" font-family="Arial" font-size="12" font-weight="700" fill="#173750">CUSTOMER BRIEF</text><rect x="103" y="139" width="174" height="10" rx="5" fill="#dce6ed"/><rect x="103" y="160" width="146" height="10" rx="5" fill="#dce6ed"/><rect x="103" y="187" width="56" height="34" rx="8" fill="#e4f4f1"/><rect x="169" y="187" width="56" height="34" rx="8" fill="#fff1d4"/><rect x="235" y="187" width="54" height="34" rx="8" fill="#eaf1f8"/></g>
-        <g filter="url(#lift)" transform="rotate(5 556 164)"><rect x="444" y="82" width="190" height="168" rx="16" fill="#fff"/><rect x="444" y="82" width="190" height="34" rx="16" fill="#e5edf4"/><text x="463" y="104" font-family="Arial" font-size="12" font-weight="700" fill="#173750">SERVICE HEALTH</text><rect x="465" y="137" width="148" height="17" rx="8" fill="#e6edf2"/><rect x="465" y="137" width="123" height="17" rx="8" fill="#32a89d"/><rect x="465" y="167" width="148" height="17" rx="8" fill="#e6edf2"/><rect x="465" y="167" width="91" height="17" rx="8" fill="#f0b44c"/><rect x="465" y="197" width="148" height="17" rx="8" fill="#e6edf2"/><rect x="465" y="197" width="136" height="17" rx="8" fill="#32a89d"/></g>
-        <ellipse cx="380" cy="478" rx="235" ry="38" fill="#061729" opacity=".35"/><path d="M202 362h354l-39 114H241z" fill="#f6f1e7"/><path d="M241 476h26v55h-26zm245 0h26v55h-26z" fill="#d4c6ae"/>
-        <g filter="url(#lift)"><rect x="298" y="346" width="150" height="81" rx="9" fill="#193b57"/><rect x="307" y="355" width="132" height="62" rx="4" fill="#e4f2f1"/><path d="M320 405l25-23 20 12 30-27 29 37" fill="none" stroke="#16887f" stroke-width="5"/><circle cx="345" cy="382" r="4" fill="#f0b44c"/><circle cx="395" cy="367" r="4" fill="#f0b44c"/><path d="M285 430h176l-14 12H299z" fill="#b2c3cc"/></g>
-        <g><circle cx="224" cy="322" r="26" fill="#bb7f59"/><path d="M197 316q4-32 31-32 24 1 28 30l-9 9h-45z" fill="#243c55"/><path d="M181 360q42-20 83 1l25 94H162z" fill="#318a91"/><path d="M204 356l42 6 27 30-10 9-37-21-31 34-12-7 23-45z" fill="#bb7f59"/>
-          <circle cx="536" cy="320" r="26" fill="#d49a72"/><path d="M509 314q3-31 29-33 26 2 30 32l-9 9h-43z" fill="#1c3148"/><path d="M493 359q42-20 85 1l23 95h-131z" fill="#e1aa47"/><path d="M508 355l-37 18-25 31 10 9 39-22 29 36 12-7-20-45z" fill="#d49a72"/>
-          <circle cx="380" cy="295" r="28" fill="#c88964"/><path d="M351 290q5-33 31-33 25 2 29 32l-9 9h-44z" fill="#263c53"/><path d="M341 336q40-19 80 1l22 91H319z" fill="#f0b44c"/><path d="M350 335l-39 18-24 29 10 9 40-20 25 31 12-7-18-45zM411 335l35 18 23 28-10 9-38-20-20 33-12-7 16-47z" fill="#c88964"/></g>
-        <g filter="url(#lift)"><rect x="83" y="409" width="151" height="66" rx="13" fill="#fff"/><circle cx="106" cy="432" r="9" fill="#e2f4ef"/><path d="M102 432l3 3 6-7" fill="none" stroke="#16887f" stroke-width="2.5"/><text x="123" y="436" font-family="Arial" font-size="11" font-weight="700" fill="#173750">REAL CASES</text><rect x="101" y="452" width="105" height="5" rx="3" fill="#e1e9ef"/>
-          <rect x="526" y="405" width="151" height="66" rx="13" fill="#fff"/><circle cx="549" cy="428" r="9" fill="#fff1d4"/><path d="M545 428h8m-4-4v8" stroke="#b47b20" stroke-width="2"/><text x="567" y="432" font-family="Arial" font-size="10" font-weight="700" fill="#173750">LIVE FEEDBACK</text><rect x="544" y="448" width="105" height="5" rx="3" fill="#e1e9ef"/></g>
-      </svg>
-      <div class="rc-visual-tags"><span>Real case studies</span><span>Practitioner feedback</span><span>Role-specific practice</span></div>
-    </div>
+    <div class="rc-showcase"><img class="rc-hero-photo" src="assets/images/home-training-hero.webp" alt="Practitioners collaborating on cloud architecture and service delivery exercises" width="1536" height="1024" fetchpriority="high"><div class="rc-visual-tags"><span>Real case studies</span><span>Practitioner feedback</span><span>Role-specific practice</span></div></div>
   </div>
 </section>
 
@@ -278,7 +247,7 @@
   <div class="wrap">
     <div class="rc-join">
       <div>
-        <div class="rc-label" style="color:var(--amber)">Join RoleCraft</div>
+        <div class="rc-label" style="color:var(--amber)">Join rolebasedtraining.in</div>
         <h2 style="margin-top:10px">Find your role path.</h2>
         <p style="margin-top:14px">Choose a live batch or talk with us about your team or campus.</p>
         <div class="rc-links">
@@ -297,7 +266,7 @@
 
 <footer class="rc-foot">
   <div class="wrap" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px">
-    <div><b style="color:#fff;font-family:Georgia,serif;font-weight:400;font-size:1.2rem">RoleCraft</b><br>Practical, role-based learning from industry professionals.<br><span class="domain" style="color:#fff">rolebasedtraining.in</span></div>
+    <div><b style="color:#fff;font-family:Georgia,serif;font-weight:400;font-size:1.2rem">rolebasedtraining.in</b><br>Practical, role-based learning from industry professionals.<br><span class="domain" style="color:#fff">rolebasedtraining.in</span></div>
     <div style="display:flex;gap:18px;flex-wrap:wrap;align-items:center"><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="refunds.html">Refunds</a><a href="join.html">Contact</a></div>
   </div>
 </footer>

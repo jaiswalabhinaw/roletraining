@@ -21,6 +21,7 @@
     btn.addEventListener('click', function () {
       var open = links.classList.toggle('open');
       btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      btn.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
     });
   }
 
@@ -93,7 +94,7 @@
         '',
         form.message.value.trim()
       ].join('\n');
-      var subject = 'RoleCraft join request: ' + form.audience.value;
+      var subject = 'rolebasedtraining.in join request: ' + form.audience.value;
       window.location.href = 'mailto:' + RC.contactEmail +
         '?subject=' + encodeURIComponent(subject) +
         '&body=' + encodeURIComponent(body);
@@ -127,7 +128,7 @@
   // ---- Search ----
   var INDEX = [
     ['Home', 'index.html', 'Overview, agenda, roles, free tools, join'],
-    ['About RoleCraft', 'about.html', 'Agenda, team, credentials, certificates'],
+    ['About rolebasedtraining.in', 'about.html', 'Agenda, team, credentials, certificates'],
     ['Cloud Presales track', 'presales.html', 'Discovery, sizing, proposals, demos, sales cycle, sizing calculator'],
     ['Service Delivery Manager track', 'sdm.html', 'SLA, escalation, RCA, service review, governance, SLA OLA UC'],
     ['Day 1 to Day 90 for freshers', 'day-one.html', 'First job, first 90 days, questions to ask, mistakes to avoid'],
@@ -136,8 +137,8 @@
     ['Live training batches', 'live.html', 'Batch schedule, presales batch, SDM batch, enrol'],
     ['For colleges and universities', 'colleges.html', 'Campus workshop, alumni session, pre-placement readiness'],
     ['For companies', 'companies.html', 'Team training, custom role paths, proposal'],
-    ['For trainers', 'trainers.html', 'Teach on RoleCraft, trainer terms, revenue share'],
-    ['Join RoleCraft', 'join.html', 'Trainer, company, college, learner form'],
+    ['For trainers', 'trainers.html', 'Teach on rolebasedtraining.in, trainer terms, revenue share'],
+    ['Join rolebasedtraining.in', 'join.html', 'Trainer, company, college, learner form'],
     ['Blog and facts', 'blog.html', 'Posts grouped by course'],
     ['Case studies', 'case-studies.html', 'Practice cases for presales and SDM'],
     ['Post: What a discovery call is really for', 'blog/what-a-discovery-call-is-for.html', 'Presales facts discovery call'],
@@ -160,7 +161,7 @@
   var modal = document.createElement('div');
   modal.className = 'rc-modal';
   modal.setAttribute('role', 'dialog');
-  modal.setAttribute('aria-label', 'Search RoleCraft');
+  modal.setAttribute('aria-label', 'Search rolebasedtraining.in');
   modal.innerHTML = '<div class="box"><input type="search" id="rcQuery" placeholder="Search tracks, tools, posts, cases..." aria-label="Search"><ul class="rc-results" id="rcResults"></ul></div>';
   document.body.appendChild(modal);
   var q = document.getElementById('rcQuery');
@@ -281,7 +282,7 @@
       presales: ['Cloud Presales', 'You like the customer conversation and shaping the answer. Start with the Presales track, then use the discovery and sizing tools.', 'presales.html'],
       sdm: ['Service Delivery Manager', 'You like keeping services healthy and solving problems. Start with the SDM track, then the SLA tracker and RCA template.', 'sdm.html'],
       architect: ['Solution Architect (coming soon)', 'Architecture is the next step after presales. Start with the Presales track, which builds the proposal and design habits you need.', 'presales.html'],
-      trainer: ['Trainer', 'You enjoy explaining the work. You could teach on RoleCraft. See the trainer programme.', 'trainers.html'],
+      trainer: ['Trainer', 'You enjoy explaining the work. You could teach on rolebasedtraining.in. See the trainer programme.', 'trainers.html'],
       fresher: ['Freshers: Day 1 to Day 90', 'Start with the fresher path to learn what the first months look like, then the presales or SDM track.', 'day-one.html']
     };
     var html = '<div class="rc-widget" id="quizW"><h2>Which role suits you?</h2><p class="note">Three quick questions. Takes under a minute. Guidance only, not a guarantee of any job.</p><form id="quizF">';

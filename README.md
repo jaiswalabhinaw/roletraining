@@ -1,9 +1,9 @@
-# RoleCraft / rolebasedtraining.in website
+# rolebasedtraining.in website
 
 Static multi-page site. No build step is needed to view it.
 
 ## Pages
-- `index.html` home (agenda, why RoleCraft, roles, tools, batch, join)
+- `index.html` home (agenda, why rolebasedtraining.in, roles, tools, batch, join)
 - `about.html`, `presales.html`, `sdm.html`, `day-one.html` (freshers), `tools.html`
 - `books.html`, `live.html`, `colleges.html`, `companies.html`, `trainers.html`
 - `join.html` (trainer, company, college, learner form)
