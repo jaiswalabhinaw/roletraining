@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="RoleCraft: practical, role-based training from experienced professionals. Learn what the job really involves through real case studies, daily work, and live team sessions.">
+  <title>RoleCraft | Learn what the job really involves</title>
+  <style>
+    :root {
+      --ink: #1b2430;
+      --muted: #5b6675;
+      --bg: #ffffff;
+      --soft: #f5f7fa;
+      --brand: #1d4ed8;
+      --brand-dark: #1e3a8a;
+      --accent: #0f766e;
+      --line: #e3e8ef;
+      --radius: 14px;
+      --max: 1120px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.6;
+      font-size: 16px;
+    }
+    img, svg { max-width: 100%; display: block; }
+    a { color: var(--brand); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { width: 100%; max-width: var(--max); margin: 0 auto; padding: 0 20px; }
+    section { padding: 64px 0; }
+    .soft { background: var(--soft); }
+    h1, h2, h3 { line-height: 1.25; letter-spacing: -0.01em; }
+    h1 { font-size: clamp(2rem, 5vw, 3.25rem); font-weight: 800; }
+    h2 { font-size: clamp(1.6rem, 3.5vw, 2.2rem); font-weight: 750; margin-bottom: 12px; }
+    h3 { font-size: 1.15rem; font-weight: 700; margin-bottom: 8px; }
+    .eyebrow {
+      display: inline-block; font-size: 0.8rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent);
+      margin-bottom: 12px;
+    }
+    .lead { font-size: clamp(1.05rem, 2vw, 1.2rem); color: var(--muted); max-width: 680px; }
+    .sub { color: var(--muted); max-width: 640px; margin-bottom: 36px; }
+
+    /* Header */
+    header {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(255,255,255,0.96); backdrop-filter: blur(6px);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav { display: flex; align-items: center; justify-content: space-between; height: 68px; }
+    .logo { font-weight: 800; font-size: 1.25rem; color: var(--ink); text-decoration: none; }
+    .logo span { color: var(--brand); }
+    .nav-links { display: flex; gap: 24px; align-items: center; }
+    .nav-links a { color: var(--ink); font-size: 0.95rem; font-weight: 500; }
+    .menu-btn {
+      display: none; background: none; border: 1px solid var(--line);
+      border-radius: 10px; padding: 8px 12px; font-size: 1rem; cursor: pointer; color: var(--ink);
+    }
+    .nav-cta { padding: 10px 18px; font-size: 0.95rem; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 14px 24px; border-radius: 10px; font-weight: 700; font-size: 1rem;
+      border: 2px solid var(--brand); background: var(--brand); color: #fff;
+      cursor: pointer; transition: background 0.2s, color 0.2s;
+      text-align: center;
+    }
+    .btn:hover { background: var(--brand-dark); border-color: var(--brand-dark); text-decoration: none; color: #fff; }
+    .btn-ghost { background: transparent; color: var(--brand); }
+    .btn-ghost:hover { background: var(--brand); color: #fff; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+
+    /* Hero */
+    .hero { padding: 72px 0 56px; }
+    .hero-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 48px; align-items: center; }
+    .hero h1 span { color: var(--brand); }
+    .proof {
+      background: var(--soft); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 28px;
+    }
+    .proof-item { padding: 14px 0; border-bottom: 1px solid var(--line); }
+    .proof-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .proof-num { font-size: 1.9rem; font-weight: 800; color: var(--brand-dark); line-height: 1.1; }
+    .proof-label { color: var(--muted); font-size: 0.95rem; }
+    .placeholder { background: #fff7d6; padding: 0 4px; border-radius: 4px; font-size: 0.85em; }
+
+    /* Grids and cards */
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+    .card {
+      background: #fff; border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 26px; height: 100%;
+    }
+    .card p { color: var(--muted); }
+    .step-num {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 36px; height: 36px; border-radius: 50%;
+      background: var(--brand); color: #fff; font-weight: 700; margin-bottom: 14px;
+    }
+    .tag {
+      display: inline-block; font-size: 0.75rem; font-weight: 700;
+      padding: 4px 10px; border-radius: 999px; margin-bottom: 14px;
+      background: #dcfce7; color: #166534;
+    }
+    .tag.soon { background: #e5e7eb; color: #374151; }
+    .card ul { margin: 12px 0 18px 18px; color: var(--muted); }
+    .card ul li { margin-bottom: 4px; }
+
+    /* Tool preview */
+    .tool-box {
+      border: 1px dashed #9fb3d1; border-radius: var(--radius); padding: 28px;
+      background: #fbfdff;
+    }
+    .tool-box ol { margin-left: 20px; color: var(--muted); }
+    .tool-box li { margin-bottom: 6px; }
+
+    /* Batch banner */
+    .batch {
+      background: linear-gradient(135deg, var(--brand-dark), var(--brand));
+      color: #fff; border-radius: 20px; padding: 40px;
+      display: grid; grid-template-columns: 1.4fr 1fr; gap: 28px; align-items: center;
+    }
+    .batch h2 { color: #fff; }
+    .batch p { color: #dbe7ff; }
+    .batch .btn { background: #fff; color: var(--brand-dark); border-color: #fff; }
+    .batch .btn:hover { background: #e8efff; color: var(--brand-dark); border-color: #e8efff; }
+    .batch-meta { background: rgba(255,255,255,0.12); border-radius: var(--radius); padding: 22px; }
+    .batch-meta div { padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.2); }
+    .batch-meta div:last-child { border-bottom: none; }
+
+    /* Books */
+    .book {
+      display: grid; grid-template-columns: 110px 1fr; gap: 20px; align-items: start;
+    }
+    .cover {
+      width: 110px; height: 150px; border-radius: 6px;
+      background: linear-gradient(160deg, #1e3a8a, #0f766e);
+      color: #fff; padding: 12px; font-size: 0.8rem; font-weight: 700;
+      display: flex; align-items: flex-end; box-shadow: 0 6px 16px rgba(0,0,0,0.12);
+    }
+    .price { font-weight: 800; color: var(--brand-dark); font-size: 1.1rem; margin: 10px 0; }
+    .book .btn { padding: 10px 16px; font-size: 0.92rem; }
+
+    /* Trust */
+    .quote p { font-style: italic; color: var(--ink); }
+    .quote .who { font-style: normal; font-weight: 700; margin-top: 12px; color: var(--muted); font-size: 0.9rem; }
+
+    /* Final CTA */
+    .final { text-align: center; }
+    .final .sub { margin-left: auto; margin-right: auto; }
+    .final .btn-row { justify-content: center; }
+
+    footer { border-top: 1px solid var(--line); padding: 32px 0; color: var(--muted); font-size: 0.92rem; }
+    .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; }
+    .foot nav { display: flex; flex-wrap: wrap; gap: 18px; }
+    .foot a { color: var(--muted); }
+
+    /* Draft notice */
+    .draft-bar {
+      background: #fef3c7; color: #78350f; text-align: center;
+      font-size: 0.85rem; padding: 8px 16px;
+    }
+
+    /* Tablet */
+    @media (max-width: 960px) {
+      .grid-3 { grid-template-columns: repeat(2, 1fr); }
+      .hero-grid { grid-template-columns: 1fr; gap: 32px; }
+      .batch { grid-template-columns: 1fr; padding: 30px; }
+    }
+
+    /* Mobile */
+    @media (max-width: 720px) {
+      section { padding: 48px 0; }
+      .hero { padding: 48px 0 40px; }
+      .menu-btn { display: inline-block; }
+      .nav-links {
+        display: none; position: absolute; top: 68px; left: 0; right: 0;
+        flex-direction: column; align-items: stretch; gap: 0;
+        background: #fff; border-bottom: 1px solid var(--line);
+        padding: 8px 20px 16px;
+      }
+      .nav-links.open { display: flex; }
+      .nav-links a { padding: 12px 0; border-bottom: 1px solid var(--line); }
+      .nav-links .nav-cta { margin-top: 12px; text-align: center; border-bottom: none; color: #fff; }
+      .grid-3, .grid-2 { grid-template-columns: 1fr; }
+      .btn-row .btn { width: 100%; }
+      .book { grid-template-columns: 1fr; }
+      .cover { width: 96px; height: 130px; }
+      .batch { padding: 24px; }
+      .card { padding: 22px; }
+      .tool-box { padding: 22px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="draft-bar">Draft for review. Items highlighted in yellow need confirmed facts before going live.</div>
+
+  <header>
+    <div class="wrap nav">
+      <a href="#top" class="logo">Role<span>Craft</span></a>
+      <button class="menu-btn" aria-label="Open menu" aria-expanded="false" id="menuBtn">Menu</button>
+      <nav class="nav-links" id="navLinks">
+        <a href="#roles">Explore Roles</a>
+        <a href="#tools">Tools</a>
+        <a href="#live">Live Training</a>
+        <a href="#books">Books</a>
+        <a href="#trust">About</a>
+        <a href="#join" class="btn nav-cta">Join Now</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+
+    <!-- Hero -->
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <span class="eyebrow">Practical, role-based training</span>
+          <h1>Learn what the job <span>really</span> involves.</h1>
+          <p class="lead" style="margin-top:18px">
+            Explore practical, role-based training led by experienced professionals. Learn through real-world routines,
+            case studies, work scenarios, books, and live team sessions, whether you are a student, a fresher, or an
+            experienced professional preparing for your next step.
+          </p>
+          <div class="btn-row">
+            <a href="#live" class="btn">Join the ongoing training</a>
+            <a href="#roles" class="btn btn-ghost">Explore roles</a>
+          </div>
+        </div>
+
+        <aside class="proof" aria-label="Proof points">
+          <div class="proof-item">
+            <div class="proof-num"><span class="placeholder">[20+]</span> professionals</div>
+            <div class="proof-label">A team of practitioners across <span class="placeholder">[industries]</span> industries</div>
+          </div>
+          <div class="proof-item">
+            <div class="proof-num"><span class="placeholder">[5+]</span> years</div>
+            <div class="proof-label">Presales and service delivery experience, taught from real work</div>
+          </div>
+          <div class="proof-item">
+            <div class="proof-num"><span class="placeholder">[number]</span> learners</div>
+            <div class="proof-label">Trained through live batches, colleges, and alumni sessions</div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section class="soft" id="how">
+      <div class="wrap">
+        <span class="eyebrow">How it works</span>
+        <h2>Practise the work before you do it on the job.</h2>
+        <p class="sub">Every role follows the same path, so you always know where you are and what comes next.</p>
+        <div class="grid-3">
+          <div class="card"><div class="step-num">1</div><h3>Understand the role</h3><p>Responsibilities, stakeholders, skills, tools, and typical career paths.</p></div>
+          <div class="card"><div class="step-num">2</div><h3>See the work</h3><p>Daily and weekly routines, meetings, handovers, reports, and decisions.</p></div>
+          <div class="card"><div class="step-num">3</div><h3>Practise with scenarios</h3><p>Case studies, customer situations, incidents, and project challenges.</p></div>
+          <div class="card"><div class="step-num">4</div><h3>Build real artifacts</h3><p>Proposals, sizing estimates, SLA trackers, RCA reports, and governance reviews.</p></div>
+          <div class="card"><div class="step-num">5</div><h3>Learn with practitioners</h3><p>Live team sessions, shadow walkthroughs, and Q&amp;A with people who do the job.</p></div>
+          <div class="card"><div class="step-num">6</div><h3>Prepare for the next step</h3><p>Interview practice, skill-gap review, and a 90-day development plan.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Roles -->
+    <section id="roles">
+      <div class="wrap">
+        <span class="eyebrow">Explore roles</span>
+        <h2>Start with the roles we know best.</h2>
+        <p class="sub">Each role page shows what the job involves day to day, the tools used, the scenarios you will practise, and the next career steps.</p>
+        <div class="grid-2">
+          <article class="card">
+            <span class="tag">Live now</span>
+            <h3>Cloud Presales</h3>
+            <p>Discovery, requirement capture, sizing, solution proposals, demos, and win/loss reviews, taught from real presales work.</p>
+            <ul>
+              <li>A typical presales week</li>
+              <li>Discovery and sizing tools</li>
+              <li>Proposal and demo artifacts</li>
+            </ul>
+            <a href="#live" class="btn btn-ghost">View the Presales track</a>
+          </article>
+          <article class="card">
+            <span class="tag">Live now</span>
+            <h3>Service Delivery Manager (SDM)</h3>
+            <p>SLA management, escalations, RCA reviews, service reviews, risk and governance, from the customer's side and the delivery team's side.</p>
+            <ul>
+              <li>SLA tracker and RCA template</li>
+              <li>Escalation and handover scenarios</li>
+              <li>Governance calendar and reviews</li>
+            </ul>
+            <a href="#live" class="btn btn-ghost">View the SDM track</a>
+          </article>
+          <article class="card">
+            <span class="tag soon">Coming soon</span>
+            <h3>Solution Architect</h3>
+            <p>From presales proposals to architecture decisions, design reviews, and trade-off discussions.</p>
+          </article>
+          <article class="card">
+            <span class="tag soon">Coming soon</span>
+            <h3>IT Operations Manager</h3>
+            <p>Shift handovers, runbooks, change calendars, and operational reporting.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tools -->
+    <section class="soft" id="tools">
+      <div class="wrap">
+        <span class="eyebrow">Free tool preview</span>
+        <h2>Use the tools practitioners use.</h2>
+        <p class="sub">A sample from the Tools Library. Download it, use it on a real case, and bring it to a live session.</p>
+        <div class="tool-box">
+          <h3>Discovery Question Set (Presales)</h3>
+          <p style="color:var(--muted);margin-bottom:14px">Use this on a first customer call to understand the business problem before talking about products.</p>
+          <ol>
+            <li>What business outcome are you trying to achieve in the next 12 months?</li>
+            <li>Who owns the decision, and who will use the solution day to day?</li>
+            <li>What systems and processes will this touch today?</li>
+            <li>What has been tried before, and what happened?</li>
+            <li>What does success look like, and how will you measure it?</li>
+          </ol>
+          <div class="btn-row">
+            <a href="#join" class="btn">Get the free tool</a>
+            <a href="#live" class="btn btn-ghost">See all tools</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live training -->
+    <section id="live">
+      <div class="wrap">
+        <div class="batch">
+          <div>
+            <span class="eyebrow" style="color:#c7e0ff">Live training</span>
+            <h2>Join the ongoing Presales batch.</h2>
+            <p>Live team sessions run like a real meeting: a practitioner walks through the task on screen, explains the reasoning behind each step, and gives you an assignment to review in the next session.</p>
+            <div class="btn-row">
+              <a href="#join" class="btn">Join now</a>
+            </div>
+          </div>
+          <div class="batch-meta">
+            <div><strong>Next batch:</strong> <span class="placeholder">[date]</span></div>
+            <div><strong>Schedule:</strong> <span class="placeholder">[days and time]</span></div>
+            <div><strong>Seats:</strong> <span class="placeholder">[number left]</span></div>
+            <div><strong>Includes:</strong> Live sessions, recordings, documents, assignments, WhatsApp group</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Books -->
+    <section class="soft" id="books">
+      <div class="wrap">
+        <span class="eyebrow">Books and workbooks</span>
+        <h2>Read a free preview before you buy.</h2>
+        <p class="sub">Role-based books with case studies, exercises, and templates. Read the introduction and first pages free.</p>
+        <div class="grid-2">
+          <article class="card book">
+            <div class="cover">Cloud Presales Workbook</div>
+            <div>
+              <h3>Cloud Presales Workbook</h3>
+              <p>Case studies, discovery exercises, and proposal templates for the presales role.</p>
+              <div class="price">₹<span class="placeholder">[price]</span></div>
+              <div class="btn-row" style="margin-top:8px">
+                <a href="#" class="btn btn-ghost">Read free preview</a>
+                <a href="#join" class="btn">Buy</a>
+              </div>
+            </div>
+          </article>
+          <article class="card book">
+            <div class="cover">SDM Playbook</div>
+            <div>
+              <h3>Service Delivery Manager Playbook</h3>
+              <p>SLA management, escalation handling, RCA writing, and service review exercises.</p>
+              <div class="price">₹<span class="placeholder">[price]</span></div>
+              <div class="btn-row" style="margin-top:8px">
+                <a href="#" class="btn btn-ghost">Read free preview</a>
+                <a href="#join" class="btn">Buy</a>
+              </div>
+            </div>
+          </article>
+        </div>
+        <p class="sub" style="margin-top:24px;margin-bottom:0">Full book access and bundles (book + course) are available at checkout.</p>
+      </div>
+    </section>
+
+    <!-- Trust -->
+    <section id="trust">
+      <div class="wrap">
+        <span class="eyebrow">Who teaches you</span>
+        <h2>Taught by people who have done the job.</h2>
+        <p class="sub">Our trainers have worked in presales, service delivery, and technology management across <span class="placeholder">[industries]</span> industries. Cases are anonymised. Customer and employer details are never shared.</p>
+        <div class="grid-3">
+          <div class="card quote">
+            <p>"<span class="placeholder">[Learner testimonial: what they practised and how it helped in an interview or on the job.]</span>"</p>
+            <div class="who"><span class="placeholder">[Name, role, batch]</span></div>
+          </div>
+          <div class="card quote">
+            <p>"<span class="placeholder">[Learner testimonial]</span>"</p>
+            <div class="who"><span class="placeholder">[Name, college or company]</span></div>
+          </div>
+          <div class="card quote">
+            <p>"<span class="placeholder">[Learner testimonial]</span>"</p>
+            <div class="who"><span class="placeholder">[Name, role]</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Final CTA -->
+    <section class="soft final" id="join">
+      <div class="wrap">
+        <span class="eyebrow">Get started</span>
+        <h2>Join the training now.</h2>
+        <p class="sub">Pick a role, join a live batch, and start practising the work this week.</p>
+        <div class="btn-row">
+          <a href="#live" class="btn">Join the ongoing training</a>
+          <a href="#" class="btn btn-ghost">Book a session for your campus</a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="wrap foot">
+      <div>
+        <strong>RoleCraft</strong><br>
+        Practical, role-based learning from industry professionals.<br>
+        <span class="placeholder">[Contact email / WhatsApp]</span>
+      </div>
+      <nav>
+        <a href="#roles">Roles</a>
+        <a href="#live">Courses</a>
+        <a href="#books">Books</a>
+        <a href="#">Colleges</a>
+        <a href="#">Trainers</a>
+        <a href="#">Terms</a>
+        <a href="#">Privacy</a>
+        <a href="#">Refunds</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('menuBtn');
+      var links = document.getElementById('navLinks');
+      btn.addEventListener('click', function () {
+        var open = links.classList.toggle('open');
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+      links.querySelectorAll('a').forEach(function (a) {
+        a.addEventListener('click', function () {
+          links.classList.remove('open');
+          btn.setAttribute('aria-expanded', 'false');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
