@@ -1,0 +1,8 @@
+Item,Unit,Quantity,Unit cost (INR),Monthly cost (INR),Assumption,Source of assumption,Risk if assumption is wrong
+Compute instances,per VM,10,0,0,Average 4 vCPU / 16 GB per VM,Customer inventory sheet,Cost could rise 30%
+Storage,per TB,5,0,0,Growth of 20% per year,Customer growth plan,Under-provisioning
+Network egress,per TB,2,0,0,Traffic to internet,Traffic estimate,Overage charges
+Backup,per TB,5,0,0,Daily backup retained 30 days,Customer DR policy,Missing recovery window
+Support tier,per month,1,0,0,Business support,Contract requirement,SLA not met
+Professional services,per day,20,0,0,Migration effort,Delivery team estimate,Scope creep
+Total,,,,=SUM(E2:E7),Illustrative example only. Replace all values with your own validated inputs.,,

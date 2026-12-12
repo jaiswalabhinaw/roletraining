@@ -1,0 +1,8 @@
+Area,Current annual cost (INR),Proposed annual cost (INR),Annual saving (INR),Basis of estimate,Confidence (High/Medium/Low),Notes
+Hardware and data centre,0,0,=B2-C2,Asset register,,
+Software licences,0,0,=B3-C3,Vendor quotes,,
+Staff effort (hours x rate),0,0,=B4-C4,Time study,,
+Downtime cost,0,0,=B5-C5,Incident history,,
+Migration one-time cost,0,0,,Delivery estimate,,One-time
+Total,=SUM(B2:B5),=SUM(C2:C5),=SUM(D2:D5),Illustrative example only.,,
+Payback (years),,,=IF(D6>0,E5/D6,"n/a"),Migration cost / annual saving,,

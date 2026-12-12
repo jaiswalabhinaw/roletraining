@@ -3,495 +3,79 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="RoleCraft: practical, role-based training from experienced professionals. Learn what the job really involves through real case studies, daily work, and live team sessions.">
-  <title>RoleCraft | Learn what the job really involves | rolebasedtraining.in</title>
-  <link rel="canonical" href="https://rolebasedtraining.in/">
-  <meta property="og:title" content="RoleCraft | Learn what the job really involves">
-  <meta property="og:url" content="https://rolebasedtraining.in/">
+  <meta name="description" content="RoleCraft: practical, role-based training from experienced professionals. Real case studies, daily work, and live team sessions.">
+  <title>Learn what the job really involves | RoleCraft | rolebasedtraining.in</title>
+  <link rel="canonical" href="https://rolebasedtraining.in/index.html">
+  <meta property="og:title" content="Learn what the job really involves | RoleCraft">
+  <meta property="og:url" content="https://rolebasedtraining.in/index.html">
   <meta property="og:type" content="website">
-  <style>
-    :root {
-      --ink: #1b2430; --muted: #5b6675; --bg: #ffffff; --soft: #f4f6fb;
-      --brand: #1d4ed8; --brand-dark: #1e3a8a; --accent: #0f766e;
-      --line: #e3e8ef; --radius: 16px; --max: 1140px;
-      --shadow: 0 1px 2px rgba(16,24,40,.05);
-      --shadow-hover: 0 12px 28px rgba(16,24,40,.10);
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
-    body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; color: var(--ink); background: var(--bg); line-height: 1.6; font-size: 16px; }
-    a { color: var(--brand); text-decoration: none; }
-    a:hover { text-decoration: underline; }
-    .wrap { width: 100%; max-width: var(--max); margin: 0 auto; padding: 0 20px; }
-    section { padding: 72px 0; }
-    .soft { background: var(--soft); }
-    h1, h2, h3 { line-height: 1.25; letter-spacing: -0.01em; }
-    h1 { font-size: clamp(2rem, 5vw, 3.3rem); font-weight: 800; }
-    h2 { font-size: clamp(1.6rem, 3.5vw, 2.25rem); font-weight: 750; margin-bottom: 10px; }
-    h3 { font-size: 1.12rem; font-weight: 700; margin-bottom: 8px; }
-    .eyebrow { display: inline-block; font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); margin-bottom: 12px; }
-    .lead { font-size: clamp(1.05rem, 2vw, 1.2rem); color: var(--muted); max-width: 680px; }
-    .sub { color: var(--muted); max-width: 680px; margin-bottom: 36px; }
-    .section-head { text-align: center; margin-bottom: 40px; }
-    .section-head .sub { margin-left: auto; margin-right: auto; }
-    .placeholder { background: #fff3c4; padding: 0 4px; border-radius: 4px; font-size: .92em; }
-
-    /* Cards */
-    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(255px, 1fr)); gap: 22px; }
-    .card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 26px; box-shadow: var(--shadow); transition: transform .2s, box-shadow .2s; display: flex; flex-direction: column; }
-    .card:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); }
-    .card p { color: var(--muted); }
-    .card ul { margin: 12px 0 18px 18px; color: var(--muted); }
-    .card ul li { margin-bottom: 4px; }
-    .card .btn { margin-top: auto; align-self: flex-start; }
-    .icon { width: 50px; height: 50px; border-radius: 14px; background: #e8efff; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; margin-bottom: 16px; }
-    .icon.teal { background: #dff5f2; }
-    .icon.amber { background: #fff1d6; }
-    .step { font-size: .8rem; font-weight: 800; color: var(--brand); margin-bottom: 6px; letter-spacing: .05em; }
-    .tag { display: inline-block; align-self: flex-start; font-size: .75rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; margin-bottom: 14px; background: #dcfce7; color: #166534; }
-    .tag.soon { background: #e5e7eb; color: #374151; }
-    .tag.free { background: #dbeafe; color: #1e40af; }
-
-    /* Buttons */
-    .btn { display: inline-flex; align-items: center; justify-content: center; padding: 13px 22px; border-radius: 11px; font-weight: 700; font-size: 1rem; border: 2px solid var(--brand); background: var(--brand); color: #fff; cursor: pointer; transition: background .2s, color .2s; text-align: center; font-family: inherit; }
-    .btn:hover { background: var(--brand-dark); border-color: var(--brand-dark); color: #fff; text-decoration: none; }
-    .btn-ghost { background: transparent; color: var(--brand); }
-    .btn-ghost:hover { background: var(--brand); color: #fff; }
-    .btn-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
-
-    /* Header */
-    header { position: sticky; top: 0; z-index: 50; background: rgba(255,255,255,.96); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); }
-    .nav { display: flex; align-items: center; justify-content: space-between; height: 68px; position: relative; }
-    .logo { font-weight: 800; font-size: 1.25rem; color: var(--ink); }
-    .logo span { color: var(--brand); }
-    .nav-links { display: flex; gap: 22px; align-items: center; }
-    .nav-links a { color: var(--ink); font-size: .95rem; font-weight: 500; }
-    .nav-links .btn { padding: 9px 16px; font-size: .95rem; color: #fff; }
-    .menu-btn { display: none; background: none; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; font-size: 1rem; cursor: pointer; color: var(--ink); font-family: inherit; }
-
-    /* Hero */
-    .hero { padding: 72px 0 60px; background: linear-gradient(180deg, #f4f7ff 0%, #fff 100%); }
-    .hero-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 48px; align-items: center; }
-    .hero h1 span { color: var(--brand); }
-    .stats { display: grid; gap: 16px; }
-    .stat { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 22px; box-shadow: var(--shadow); display: flex; gap: 16px; align-items: center; }
-    .stat .num { font-size: 1.8rem; font-weight: 800; color: var(--brand-dark); line-height: 1.1; min-width: 92px; }
-    .stat .label { color: var(--muted); font-size: .95rem; }
-
-    /* Tools */
-    .tool .icon { margin-bottom: 14px; }
-
-    /* Live batch */
-    .batch { background: linear-gradient(135deg, var(--brand-dark), var(--brand)); color: #fff; border-radius: 22px; padding: 40px; display: grid; grid-template-columns: 1.4fr 1fr; gap: 28px; align-items: center; }
-    .batch h2 { color: #fff; }
-    .batch p { color: #dbe7ff; }
-    .batch .btn { background: #fff; color: var(--brand-dark); border-color: #fff; }
-    .batch .btn:hover { background: #e8efff; color: var(--brand-dark); border-color: #e8efff; }
-    .batch-meta { display: grid; gap: 10px; }
-    .batch-meta div { background: rgba(255,255,255,.13); border-radius: 12px; padding: 12px 16px; font-size: .95rem; }
-
-    /* Books */
-    .book-cover { height: 160px; border-radius: 12px; background: linear-gradient(160deg, #1e3a8a, #0f766e); color: #fff; padding: 16px; font-weight: 800; font-size: 1.05rem; display: flex; align-items: flex-end; margin-bottom: 18px; }
-    .price { font-weight: 800; color: var(--brand-dark); font-size: 1.15rem; margin-bottom: 4px; }
-
-    /* Testimonials */
-    .quote p { font-style: italic; color: var(--ink); }
-    .quote .who { font-style: normal; font-weight: 700; margin-top: 14px; color: var(--muted); font-size: .9rem; }
-
-    /* Join */
-    .join-card { cursor: pointer; text-align: left; font-family: inherit; color: var(--ink); border: 2px solid var(--line); background: #fff; }
-    .join-card:hover { border-color: var(--brand); }
-    .join-card.active { border-color: var(--brand); box-shadow: 0 0 0 4px #dbe7ff; }
-    .join-card h3 { margin-bottom: 6px; }
-    .join-card p { color: var(--muted); }
-    .join-card .pick { margin-top: auto; padding-top: 16px; font-weight: 700; color: var(--brand); font-size: .95rem; }
-    .form-card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 30px; box-shadow: var(--shadow); max-width: 760px; margin: 28px auto 0; }
-    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-    .field { display: flex; flex-direction: column; gap: 6px; }
-    .field.full { grid-column: 1 / -1; }
-    .field label { font-size: .9rem; font-weight: 600; }
-    .field input, .field select, .field textarea { font: inherit; padding: 12px 14px; border: 1px solid #cfd7e3; border-radius: 10px; background: #fff; color: var(--ink); }
-    .field input:focus, .field select:focus, .field textarea:focus { outline: 2px solid var(--brand); outline-offset: 1px; }
-    .field textarea { min-height: 96px; resize: vertical; }
-    .form-note { color: var(--muted); font-size: .85rem; margin-top: 12px; }
-
-    /* Final CTA */
-    .final { text-align: center; }
-    .final .sub { margin-left: auto; margin-right: auto; }
-    .final .btn-row { justify-content: center; }
-
-    /* Draft bar */
-    .draft-bar { background: #fef3c7; color: #78350f; text-align: center; font-size: .85rem; padding: 8px 16px; }
-
-    footer { border-top: 1px solid var(--line); padding: 32px 0; color: var(--muted); font-size: .92rem; }
-    .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; }
-    .foot nav { display: flex; flex-wrap: wrap; gap: 18px; }
-    .foot a { color: var(--muted); }
-
-    .agenda-card { border-top: 4px solid var(--brand); }
-    .agenda-num { font-size: .8rem; font-weight: 800; color: var(--brand); letter-spacing: .05em; margin-bottom: 6px; }
-    .domain { font-weight: 600; color: var(--brand-dark); }
-
-    /* Tablet */
-    @media (max-width: 960px) {
-      .hero-grid { grid-template-columns: 1fr; gap: 32px; }
-      .batch { grid-template-columns: 1fr; padding: 30px; }
-    }
-
-    /* Mobile */
-    @media (max-width: 720px) {
-      section { padding: 52px 0; }
-      .hero { padding: 48px 0 40px; }
-      .menu-btn { display: inline-block; }
-      .nav-links { display: none; position: absolute; top: 68px; left: -20px; right: -20px; flex-direction: column; align-items: stretch; gap: 0; background: #fff; border-bottom: 1px solid var(--line); padding: 8px 20px 16px; }
-      .nav-links.open { display: flex; }
-      .nav-links a { padding: 12px 0; border-bottom: 1px solid var(--line); }
-      .nav-links .btn { margin-top: 12px; border-bottom: none; }
-      .btn-row .btn { width: 100%; }
-      .batch { padding: 24px; }
-      .form-grid { grid-template-columns: 1fr; }
-      .form-card { padding: 22px; }
-      .card { padding: 22px; }
-    }
-  </style>
+  <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
-
   <div class="draft-bar">Draft for review. Yellow highlighted text marks facts to confirm before launch.</div>
-
   <header>
     <div class="wrap nav">
-      <a href="#top" class="logo">Role<span>Craft</span></a>
+      <a href="index.html" class="logo">Role<span>Craft</span></a>
       <button class="menu-btn" aria-label="Open menu" aria-expanded="false" id="menuBtn">Menu</button>
       <nav class="nav-links" id="navLinks">
-        <a href="#agenda">Agenda</a>
-        <a href="#roles">Roles</a>
-        <a href="#tools">Tools</a>
-        <a href="#live">Live Training</a>
-        <a href="#books">Books</a>
-        <a href="#join">Join Us</a>
-        <a href="#live" class="btn">Join Now</a>
+        <a href="index.html" class="active">Home</a><a href="about.html">About</a><a href="presales.html">Presales</a><a href="sdm.html">SDM</a><a href="day-one.html">Day One</a><a href="tools.html">Tools</a><a href="books.html">Books</a><a href="live.html">Live</a><a href="colleges.html">Colleges</a><a href="companies.html">Companies</a><a href="trainers.html">Trainers</a>
+        <a href="join.html" class="btn">Join Us</a>
       </nav>
     </div>
   </header>
-
-  <main id="top">
-
-    <!-- Hero -->
-    <section class="hero">
-      <div class="wrap hero-grid">
-        <div>
-          <span class="eyebrow">Practical, role-based training</span>
-          <h1>Learn what the job <span>really</span> involves.</h1>
-          <p class="lead" style="margin-top:18px">Practical, role-based training led by experienced professionals. Learn through real-world routines, case studies, work scenarios, books, and live team sessions, whether you are a student, a fresher, or an experienced professional preparing for your next step.</p>
-          <div class="btn-row">
-            <a href="#live" class="btn">Join the ongoing training</a>
-            <a href="#roles" class="btn btn-ghost">Explore roles</a>
-          </div>
-        </div>
-        <div class="stats" aria-label="Proof points">
-          <div class="stat"><div class="num"><span class="placeholder">20+</span></div><div class="label">Practitioners across <span class="placeholder">[industries]</span> industries</div></div>
-          <div class="stat"><div class="num"><span class="placeholder">5+</span></div><div class="label">Years of presales and service delivery experience</div></div>
-          <div class="stat"><div class="num"><span class="placeholder">[number]</span></div><div class="label">Learners trained through batches, colleges, and alumni sessions</div></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Introduction and agenda -->
-    <section class="soft" id="agenda">
+  <main>
+<section class="page-hero">
       <div class="wrap">
-        <div class="section-head">
-          <span class="eyebrow">Introducing <span class="domain">rolebasedtraining.in</span></span>
+        <span class="eyebrow">Practical, role-based training</span>
+        <h1>Learn what the job <span style="color:var(--brand)">really</span> involves.</h1>
+        <p class="lead" style="margin-top:16px">Learn through real-world routines, case studies, work scenarios, books, and live team sessions, led by experienced professionals. For students, freshers, and experienced professionals preparing for the next step.</p>
+        <div class="btn-row"><a href="live.html" class="btn">Join the ongoing training</a><a href="presales.html" class="btn btn-ghost">Explore roles</a></div>
+      </div>
+    
+      <div class="wrap" style="margin-top:36px"><div class="cards">
+        <article class="card"><div class="num" style="font-size:1.9rem;font-weight:800;color:var(--brand-dark)"><span class="placeholder">20+</span></div><p>Practitioners across <span class="placeholder">[industries]</span> industries</p></article>
+        <article class="card"><div class="num" style="font-size:1.9rem;font-weight:800;color:var(--brand-dark)"><span class="placeholder">5+</span></div><p>Years of presales and service delivery experience</p></article>
+        <article class="card"><div class="num" style="font-size:1.9rem;font-weight:800;color:var(--brand-dark)"><span class="placeholder">[number]</span></div><p>Learners trained through batches, colleges, and alumni sessions</p></article>
+      </div></div>
+    </section><section class="soft "><div class="wrap"><div class="section-head">
+          <span class="eyebrow">Introducing rolebasedtraining.in</span>
           <h2>Our agenda: make every role clear before you enter it.</h2>
-          <p class="sub">rolebasedtraining.in is a practical learning platform built by practitioners with real industry experience in presales, service delivery, and technology management. We teach what a role actually involves: the daily routines, the real scenarios, the tools, and the decisions made along the way.</p>
-        </div>
-        <div class="cards">
-          <article class="card agenda-card"><div class="agenda-num">AGENDA 1</div><h3>Show the real job</h3><p>Role walkthroughs from people who have done the work, not generic syllabi.</p></article>
-          <article class="card agenda-card"><div class="agenda-num">AGENDA 2</div><h3>Build practical skill</h3><p>Case studies, templates, and artifacts you can use from your first week.</p></article>
-          <article class="card agenda-card"><div class="agenda-num">AGENDA 3</div><h3>Bridge college to career</h3><p>Campus and alumni sessions so students know what to expect before they join a company.</p></article>
-          <article class="card agenda-card"><div class="agenda-num">AGENDA 4</div><h3>Support career growth</h3><p>Mid-level professionals prepare for greater responsibility or a move into a new role.</p></article>
-          <article class="card agenda-card"><div class="agenda-num">AGENDA 5</div><h3>Teach with integrity</h3><p>Anonymised cases only. No confidential employer or customer material is shared.</p></article>
-        </div>
-      </div>
-    </section>
-
-    <!-- Why RoleCraft -->
-    <section id="why">
-      <div class="wrap">
-        <div class="section-head">
+          <p class="sub">A practical learning platform built by practitioners with real experience in presales, service delivery, and technology management. We teach what a role actually involves: the daily routines, the real scenarios, the tools, and the decisions made along the way.</p>
+        </div><div class="cards"><article class="card agenda-card"><div class="icon">🧭</div><h3>Show the real job</h3><p>Role walkthroughs from people who have done the work, not generic syllabi.</p></article><article class="card agenda-card"><div class="icon">🛠️</div><h3>Build practical skill</h3><p>Case studies, templates, and artifacts you can use from your first week.</p></article><article class="card agenda-card"><div class="icon">🏫</div><h3>Bridge college to career</h3><p>Campus and alumni sessions so students know what to expect before they join.</p></article><article class="card agenda-card"><div class="icon">📈</div><h3>Support career growth</h3><p>Mid-level professionals prepare for greater responsibility or a move into a new role.</p></article><article class="card agenda-card"><div class="icon">🤝</div><h3>Teach with integrity</h3><p>Anonymised cases only. No confidential employer or customer material is shared.</p></article></div></div></section><section class=" "><div class="wrap"><div class="section-head">
           <span class="eyebrow">Why RoleCraft</span>
           <h2>Not another PDF course.</h2>
-          <p class="sub">You learn the way the work actually happens, with the technology behind it, so you can explain your experience with confidence.</p>
-        </div>
-        <div class="cards">
-          <article class="card"><div class="icon">📂</div><h3>Real case studies</h3><p>Anonymised cases from live customer work, with the decisions and trade-offs made at each step.</p></article>
-          <article class="card"><div class="icon teal">🗓️</div><h3>Day-to-day functional knowledge</h3><p>Routines, meetings, handovers, reports, and escalations, shown the way they happen on the job.</p></article>
-          <article class="card"><div class="icon amber">⚙️</div><h3>Full technology input</h3><p>The tools and technical concepts behind each role, explained in plain language.</p></article>
-          <article class="card"><div class="icon">🎥</div><h3>Live team sessions</h3><p>Sessions run like a real team meeting, with roles to take and questions to answer.</p></article>
-          <article class="card"><div class="icon teal">🤝</div><h3>Shadow and KT walkthroughs</h3><p>A practitioner walks you through a task on screen, explaining the reasoning, the way a knowledge transfer works on the job.</p></article>
-          <article class="card"><div class="icon amber">📚</div><h3>Books with free previews</h3><p>Role books with case studies, exercises, and templates. Read the introduction before you buy.</p></article>
-        </div>
-      </div>
-    </section>
-
-    <!-- How it works -->
-    <section class="soft" id="how">
-      <div class="wrap">
-        <div class="section-head">
-          <span class="eyebrow">How it works</span>
-          <h2>Practise the work before you do it on the job.</h2>
-          <p class="sub">Every role follows the same six steps, so you always know where you are and what comes next.</p>
-        </div>
-        <div class="cards">
-          <article class="card"><div class="step">STEP 1</div><h3>Understand the role</h3><p>Responsibilities, stakeholders, skills, tools, and career paths.</p></article>
-          <article class="card"><div class="step">STEP 2</div><h3>See the work</h3><p>Daily and weekly routines, meetings, handovers, reports, and decisions.</p></article>
-          <article class="card"><div class="step">STEP 3</div><h3>Practise with scenarios</h3><p>Customer situations, incidents, and project challenges.</p></article>
-          <article class="card"><div class="step">STEP 4</div><h3>Build real artifacts</h3><p>Proposals, sizing estimates, SLA trackers, RCA reports, and governance reviews.</p></article>
-          <article class="card"><div class="step">STEP 5</div><h3>Learn with practitioners</h3><p>Live sessions, shadow walkthroughs, and Q&amp;A with people who do the job.</p></article>
-          <article class="card"><div class="step">STEP 6</div><h3>Prepare for the next step</h3><p>Interview practice, skill-gap review, and a 90-day development plan.</p></article>
-        </div>
-      </div>
-    </section>
-
-    <!-- Roles -->
-    <section id="roles">
-      <div class="wrap">
-        <div class="section-head">
+          <p class="sub">You learn the way the work actually happens, with the technology behind it.</p>
+        </div><div class="cards"><article class="card "><div class="icon">📂</div><h3>Real case studies</h3><p>Anonymised cases from live customer work, with the decisions and trade-offs at each step.</p></article><article class="card "><div class="icon">🗓️</div><h3>Day-to-day functional knowledge</h3><p>Routines, meetings, handovers, reports, and escalations, shown the way they happen on the job.</p></article><article class="card "><div class="icon">⚙️</div><h3>Full technology input</h3><p>The tools and technical concepts behind each role, explained in plain language.</p></article><article class="card "><div class="icon">🎥</div><h3>Live team sessions</h3><p>Sessions run like a real team meeting, with roles to take and questions to answer.</p></article><article class="card "><div class="icon">🤝</div><h3>Shadow and KT walkthroughs</h3><p>A practitioner walks you through a task on screen, explaining the reasoning, like a knowledge transfer on the job.</p></article><article class="card "><div class="icon">📚</div><h3>Books with free previews</h3><p>Role books with case studies, exercises, and templates. Read the introduction before you buy.</p></article></div></div></section><section class="soft "><div class="wrap"><div class="section-head">
           <span class="eyebrow">Explore roles</span>
           <h2>Start with the roles we know best.</h2>
-          <p class="sub">Each role page shows the daily work, the tools, the scenarios you will practise, and the next career steps.</p>
-        </div>
-        <div class="cards">
-          <article class="card">
-            <div class="icon">🧭</div>
-            <span class="tag">Live now</span>
-            <h3>Cloud Presales</h3>
-            <p>Discovery, requirement capture, sizing, proposals, demos, and win/loss reviews.</p>
-            <ul><li>A typical presales week</li><li>Discovery and sizing tools</li><li>Proposal and demo artifacts</li></ul>
-            <a href="#live" class="btn btn-ghost">View the Presales track</a>
-          </article>
-          <article class="card">
-            <div class="icon teal">🛠️</div>
-            <span class="tag">Live now</span>
-            <h3>Service Delivery Manager (SDM)</h3>
-            <p>SLA management, escalations, RCA reviews, service reviews, and governance.</p>
-            <ul><li>SLA tracker and RCA template</li><li>Escalation and handover scenarios</li><li>Governance calendar and reviews</li></ul>
-            <a href="#live" class="btn btn-ghost">View the SDM track</a>
-          </article>
-          <article class="card">
-            <div class="icon amber">🏗️</div>
-            <span class="tag soon">Coming soon</span>
-            <h3>Solution Architect</h3>
-            <p>From presales proposals to architecture decisions, design reviews, and trade-offs.</p>
-          </article>
-          <article class="card">
-            <div class="icon">📋</div>
-            <span class="tag soon">Coming soon</span>
-            <h3>IT Operations Manager</h3>
-            <p>Shift handovers, runbooks, change calendars, and operational reporting.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- Tools -->
-    <section class="soft" id="tools">
-      <div class="wrap">
-        <div class="section-head">
+          <p class="sub">Each role page covers the daily work, the tools, the scenarios, and the next career steps.</p>
+        </div><div class="cards"><article class="card "><div class="icon">🧭</div><span class="tag ">Live now</span><h3>Cloud Presales</h3><p>Discovery, requirement capture, sizing, proposals, demos, and win/loss reviews.</p><a href="presales.html" class="btn btn-ghost">View the Presales track</a></article><article class="card "><div class="icon">🛠️</div><span class="tag ">Live now</span><h3>Service Delivery Manager (SDM)</h3><p>SLA management, escalations, RCA reviews, service reviews, and governance.</p><a href="sdm.html" class="btn btn-ghost">View the SDM track</a></article><article class="card "><div class="icon">🎓</div><span class="tag ">Live now</span><h3>Day 1 to Day 90 (Freshers)</h3><p>What the first week and first quarter in a delivery or presales job look like, and what to ask.</p><a href="day-one.html" class="btn btn-ghost">Read the fresher path</a></article><article class="card "><div class="icon">🏗️</div><span class="tag soon">Coming soon</span><h3>Solution Architect</h3><p>From presales proposals to architecture decisions, design reviews, and trade-offs.</p></article></div></div></section><section class=" "><div class="wrap"><div class="section-head">
           <span class="eyebrow">Free tools</span>
           <h2>Use the tools practitioners use.</h2>
           <p class="sub">Download a template, use it on a real case, and bring it to a live session.</p>
+        </div><div class="cards"><article class="card "><div class="icon">❓</div><span class="tag free">Free</span><h3>Discovery Question Set</h3><p>Questions for a first customer call, before talking about products.</p><a href="tools/discovery-question-set.md" class="btn btn-ghost" download>Download</a></article><article class="card "><div class="icon">📐</div><span class="tag free">Free</span><h3>Sizing Estimate Template</h3><p>A sizing sheet with the assumptions stated, so the estimate can be reviewed and defended.</p><a href="tools/sizing-estimate-template.csv" class="btn btn-ghost" download>Download</a></article><article class="card "><div class="icon">📈</div><span class="tag free">Free</span><h3>SLA Tracker</h3><p>Track service levels, breaches, and trends for a monthly service review.</p><a href="tools/sla-tracker.csv" class="btn btn-ghost" download>Download</a></article><article class="card "><div class="icon">🔍</div><span class="tag free">Free</span><h3>RCA Template</h3><p>Root cause analysis: timeline, impact, cause, fix, and prevention.</p><a href="tools/rca-template.md" class="btn btn-ghost" download>Download</a></article></div><div class="btn-row" style="justify-content:center"><a href="tools.html" class="btn btn-ghost">See all tools</a></div></div></section><section class=" "><div class="wrap"><div class="batch"><div>
+          <span class="eyebrow" style="color:#c7e0ff">Live training</span>
+          <h2>Join the ongoing Presales batch.</h2>
+          <p>Live team sessions run like a real meeting. A practitioner walks through the task on screen and gives you an assignment to review in the next session.</p>
+          <div class="btn-row"><a href="live.html" class="btn">See batch details</a></div>
         </div>
-        <div class="cards">
-          <article class="card tool">
-            <div class="icon">❓</div>
-            <span class="tag free">Free</span>
-            <h3>Discovery Question Set</h3>
-            <p>Questions for a first customer call, to understand the business problem before talking about products.</p>
-            <a href="#join" class="btn btn-ghost">Get the tool</a>
-          </article>
-          <article class="card tool">
-            <div class="icon teal">📐</div>
-            <span class="tag free">Free</span>
-            <h3>Sizing Estimate Template</h3>
-            <p>A sizing sheet with the assumptions stated, so the estimate can be reviewed and defended.</p>
-            <a href="#join" class="btn btn-ghost">Get the tool</a>
-          </article>
-          <article class="card tool">
-            <div class="icon amber">📈</div>
-            <span class="tag free">Free</span>
-            <h3>SLA Tracker</h3>
-            <p>Track service levels, breaches, and trends for a monthly service review.</p>
-            <a href="#join" class="btn btn-ghost">Get the tool</a>
-          </article>
-          <article class="card tool">
-            <div class="icon">🔍</div>
-            <span class="tag free">Free</span>
-            <h3>RCA Template</h3>
-            <p>Root cause analysis structure: timeline, impact, cause, fix, and prevention.</p>
-            <a href="#join" class="btn btn-ghost">Get the tool</a>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- Live training -->
-    <section id="live">
-      <div class="wrap">
-        <div class="batch">
-          <div>
-            <span class="eyebrow" style="color:#c7e0ff">Live training</span>
-            <h2>Join the ongoing Presales batch.</h2>
-            <p>Live team sessions run like a real meeting. A practitioner walks through the task on screen and gives you an assignment to review in the next session.</p>
-            <div class="btn-row"><a href="#join" class="btn">Join now</a></div>
-          </div>
-          <div class="batch-meta">
-            <div><strong>Next batch:</strong> <span class="placeholder">[date]</span></div>
-            <div><strong>Schedule:</strong> <span class="placeholder">[days and time]</span></div>
-            <div><strong>Seats:</strong> <span class="placeholder">[number left]</span></div>
-            <div><strong>Includes:</strong> Live sessions, recordings, documents, assignments, WhatsApp group</div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Books -->
-    <section class="soft" id="books">
-      <div class="wrap">
-        <div class="section-head">
-          <span class="eyebrow">Books and workbooks</span>
-          <h2>Read a free preview before you buy.</h2>
-          <p class="sub">Role-based books with case studies, exercises, and templates.</p>
-        </div>
-        <div class="cards">
-          <article class="card">
-            <div class="book-cover">Cloud Presales Workbook</div>
-            <h3>Cloud Presales Workbook</h3>
-            <p>Case studies, discovery exercises, and proposal templates for the presales role.</p>
-            <div class="price">₹<span class="placeholder">[price]</span></div>
-            <div class="btn-row" style="margin-top:12px"><a href="#" class="btn btn-ghost">Free preview</a><a href="#join" class="btn">Buy</a></div>
-          </article>
-          <article class="card">
-            <div class="book-cover" style="background:linear-gradient(160deg,#0f766e,#1e3a8a)">SDM Playbook</div>
-            <h3>Service Delivery Manager Playbook</h3>
-            <p>SLA management, escalation handling, RCA writing, and service review exercises.</p>
-            <div class="price">₹<span class="placeholder">[price]</span></div>
-            <div class="btn-row" style="margin-top:12px"><a href="#" class="btn btn-ghost">Free preview</a><a href="#join" class="btn">Buy</a></div>
-          </article>
-          <article class="card">
-            <div class="icon amber">🎁</div>
-            <h3>Full book access</h3>
-            <p>Every book in one place, with bundles that pair a book with its course.</p>
-            <div class="price">₹<span class="placeholder">[price]</span></div>
-            <div class="btn-row" style="margin-top:12px"><a href="#join" class="btn">Get full access</a></div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- Testimonials -->
-    <section id="trust">
-      <div class="wrap">
-        <div class="section-head">
+        <div class="batch-meta">
+          <div><strong>Next batch:</strong> <span class="placeholder">[date]</span></div>
+          <div><strong>Schedule:</strong> <span class="placeholder">[days and time]</span></div>
+          <div><strong>Seats:</strong> <span class="placeholder">[number left]</span></div>
+          <div><strong>Includes:</strong> Live sessions, recordings, documents, assignments, WhatsApp group</div>
+        </div></div></div></section><section class="soft "><div class="wrap"><div class="section-head">
           <span class="eyebrow">Who teaches you</span>
           <h2>Taught by people who have done the job.</h2>
-          <p class="sub">Our practitioners have worked in presales, service delivery, and technology management across <span class="placeholder">[industries]</span> industries. Cases are anonymised. Customer and employer details are never shared.</p>
-        </div>
-        <div class="cards">
-          <article class="card quote"><p>"<span class="placeholder">[Learner testimonial: what they practised and how it helped.]</span>"</p><div class="who"><span class="placeholder">[Name, role, batch]</span></div></article>
-          <article class="card quote"><p>"<span class="placeholder">[Learner testimonial]</span>"</p><div class="who"><span class="placeholder">[Name, college or company]</span></div></article>
-          <article class="card quote"><p>"<span class="placeholder">[Learner testimonial]</span>"</p><div class="who"><span class="placeholder">[Name, role]</span></div></article>
-        </div>
-      </div>
-    </section>
-
-    <!-- Join RoleCraft -->
-    <section class="soft" id="join">
-      <div class="wrap">
-        <div class="section-head">
+          <p class="sub">Our practitioners have worked in presales, service delivery, and technology management across <span class="placeholder">[industries]</span> industries. Cases are anonymised.</p>
+        </div><div class="cards"><article class="card "><div class="icon">💬</div><h3><span class="placeholder">[Learner name]</span></h3><p>"<span class="placeholder">[Testimonial: what they practised and how it helped.]</span>"</p></article><article class="card "><div class="icon">💬</div><h3><span class="placeholder">[Learner name]</span></h3><p>"<span class="placeholder">[Testimonial]</span>"</p></article><article class="card "><div class="icon">💬</div><h3><span class="placeholder">[Learner name]</span></h3><p>"<span class="placeholder">[Testimonial]</span>"</p></article></div><div class="btn-row" style="justify-content:center"><a href="trainers.html" class="btn btn-ghost">Meet our trainers</a></div></div></section><section class=" "><div class="wrap"><div class="section-head">
           <span class="eyebrow">Join RoleCraft</span>
           <h2>Teach, partner, or learn with us.</h2>
-          <p class="sub">Choose how you want to be part of RoleCraft, then tell us a little about yourself.</p>
-        </div>
-        <div class="cards">
-          <button type="button" class="card join-card active" data-audience="Trainer">
-            <div class="icon">🎓</div>
-            <h3>I want to be a trainer</h3>
-            <p>Practitioners with real project experience who want to teach, run live sessions, write case studies, or mentor learners.</p>
-            <ul><li>Your own course or session</li><li>Verified trainer profile</li><li>Revenue share on what you teach</li></ul>
-            <span class="pick">Select trainer →</span>
-          </button>
-          <button type="button" class="card join-card" data-audience="Company">
-            <div class="icon teal">🏢</div>
-            <h3>We are a company</h3>
-            <p>Teams that want role-specific training for presales, delivery, or operations, with custom learning paths.</p>
-            <ul><li>Team and custom training</li><li>Tools and processes adapted to you</li><li>Pricing on request</li></ul>
-            <span class="pick">Select company →</span>
-          </button>
-          <button type="button" class="card join-card" data-audience="College or University">
-            <div class="icon amber">🏫</div>
-            <h3>We are a college or university</h3>
-            <p>Campus workshops, alumni sessions, and pre-placement readiness for students.</p>
-            <ul><li>Campus and alumni sessions</li><li>Role clarity before placements</li><li>Bulk access for students</li></ul>
-            <span class="pick">Select college →</span>
-          </button>
-        </div>
-
-        <form class="form-card" id="joinForm" novalidate>
-          <div class="form-grid">
-            <div class="field">
-              <label for="f-name">Full name *</label>
-              <input id="f-name" name="name" required autocomplete="name">
-            </div>
-            <div class="field">
-              <label for="f-email">Email *</label>
-              <input id="f-email" name="email" type="email" required autocomplete="email">
-            </div>
-            <div class="field">
-              <label for="f-phone">Phone / WhatsApp</label>
-              <input id="f-phone" name="phone" type="tel" autocomplete="tel">
-            </div>
-            <div class="field">
-              <label for="f-audience">I am joining as *</label>
-              <select id="f-audience" name="audience" required>
-                <option>Trainer</option>
-                <option>Company</option>
-                <option>College or University</option>
-                <option>Learner</option>
-              </select>
-            </div>
-            <div class="field full">
-              <label for="f-org">Organisation, college, or current role</label>
-              <input id="f-org" name="organisation">
-            </div>
-            <div class="field full">
-              <label for="f-msg">Tell us about your experience or what you need</label>
-              <textarea id="f-msg" name="message" placeholder="For trainers: roles and years of experience. For companies: teams and training goals. For colleges: students, dates, and format."></textarea>
-            </div>
-          </div>
-          <div class="btn-row">
-            <button type="submit" class="btn">Send my details</button>
-          </div>
-          <p class="form-note">This opens an email to our team with your details. We reply within <span class="placeholder">[response time]</span>. Replace the contact address in the page script before launch.</p>
-        </form>
-      </div>
-    </section>
-
-    <!-- Final CTA -->
-    <section class="final">
-      <div class="wrap">
-        <span class="eyebrow">Get started</span>
-        <h2>Join the training now.</h2>
+          <p class="sub">Trainers, companies, colleges, and learners all have a route in.</p>
+        </div><div class="cards"><article class="card "><div class="icon">🎓</div><h3>Trainers</h3><p>Share your experience through sessions, case studies, and mentoring.</p><a href="trainers.html" class="btn btn-ghost">Become a trainer</a></article><article class="card "><div class="icon">🏢</div><h3>Companies</h3><p>Role-specific training for your presales, delivery, or operations teams.</p><a href="companies.html" class="btn btn-ghost">Bring RoleCraft to my team</a></article><article class="card "><div class="icon">🏫</div><h3>Colleges and universities</h3><p>Campus workshops, alumni sessions, and pre-placement readiness.</p><a href="colleges.html" class="btn btn-ghost">Bring RoleCraft to my campus</a></article></div></div></section><section class=" "><div class="wrap"><div class="final"><span class="eyebrow">Get started</span><h2>Join the training now.</h2>
         <p class="sub">Pick a role, join a live batch, and start practising the work this week.</p>
-        <div class="btn-row">
-          <a href="#live" class="btn">Join the ongoing training</a>
-          <a href="#join" class="btn btn-ghost">Bring RoleCraft to my campus or company</a>
-        </div>
-      </div>
-    </section>
-
+        <div class="btn-row" style="justify-content:center"><a href="live.html" class="btn">Join the ongoing training</a><a href="join.html" class="btn btn-ghost">Contact us</a></div></div></div></section>
   </main>
-
   <footer>
     <div class="wrap foot">
       <div>
@@ -501,83 +85,20 @@
         <span class="placeholder">[Contact email / WhatsApp]</span>
       </div>
       <nav>
-        <a href="#roles">Roles</a>
-        <a href="#live">Courses</a>
-        <a href="#books">Books</a>
-        <a href="#join">Join Us</a>
-        <a href="#">Terms</a>
-        <a href="#">Privacy</a>
-        <a href="#">Refunds</a>
+        <a href="presales.html">Presales</a>
+        <a href="sdm.html">SDM</a>
+        <a href="tools.html">Tools</a>
+        <a href="books.html">Books</a>
+        <a href="live.html">Live Batches</a>
+        <a href="join.html">Join Us</a>
+        <a href="terms.html">Terms</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="refunds.html">Refunds</a>
+        <a href="#" data-rc-link="whatsappGroupLink">WhatsApp</a>
+        <a href="#" data-rc-link="youtubeChannel">YouTube</a>
       </nav>
     </div>
   </footer>
-
-  <script>
-    (function () {
-      // Replace with your real contact address before launch.
-      var CONTACT_EMAIL = 'REPLACE-with-your-email@example.com';
-
-      // Mobile menu
-      var btn = document.getElementById('menuBtn');
-      var links = document.getElementById('navLinks');
-      btn.addEventListener('click', function () {
-        var open = links.classList.toggle('open');
-        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-      });
-      links.querySelectorAll('a').forEach(function (a) {
-        a.addEventListener('click', function () {
-          links.classList.remove('open');
-          btn.setAttribute('aria-expanded', 'false');
-        });
-      });
-
-      // Join cards set the audience dropdown
-      var audience = document.getElementById('f-audience');
-      var joinCards = document.querySelectorAll('.join-card');
-      function setActive(card) {
-        joinCards.forEach(function (c) { c.classList.toggle('active', c === card); });
-      }
-      joinCards.forEach(function (card) {
-        card.addEventListener('click', function () {
-          var value = card.getAttribute('data-audience');
-          audience.value = value;
-          setActive(card);
-          document.getElementById('joinForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
-          document.getElementById('f-name').focus({ preventScroll: true });
-        });
-      });
-      audience.addEventListener('change', function () {
-        var match = Array.prototype.find.call(joinCards, function (c) {
-          return c.getAttribute('data-audience') === audience.value;
-        });
-        setActive(match || null);
-      });
-
-      // Form opens a prefilled email (no backend in this draft)
-      document.getElementById('joinForm').addEventListener('submit', function (e) {
-        e.preventDefault();
-        var form = e.target;
-        var name = form.name.value.trim();
-        var email = form.email.value.trim();
-        if (!name || !email || !form.audience.value) {
-          alert('Please fill in your name, email, and who you are joining as.');
-          return;
-        }
-        var body = [
-          'Name: ' + name,
-          'Email: ' + email,
-          'Phone: ' + form.phone.value.trim(),
-          'Joining as: ' + form.audience.value,
-          'Organisation: ' + form.organisation.value.trim(),
-          '',
-          form.message.value.trim()
-        ].join('\n');
-        var subject = 'RoleCraft join request: ' + form.audience.value;
-        window.location.href = 'mailto:' + CONTACT_EMAIL +
-          '?subject=' + encodeURIComponent(subject) +
-          '&body=' + encodeURIComponent(body);
-      });
-    })();
-  </script>
+  <script src="js/site.js"></script>
 </body>
 </html>
