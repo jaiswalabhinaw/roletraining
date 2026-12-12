@@ -178,7 +178,7 @@
   });
 
   // ---- Scroll reveal ----
-  var targets = document.querySelectorAll('.card,.kpi,.rc-role,.rc-person,.rc-tile,.rc-q,.rc-stat,.day,.step,.node,.rung,.flow .step');
+  var targets = document.querySelectorAll('.card,.kpi,.rc-role,.rc-person,.rc-tile,.rc-q,.rc-stat,.day,.step,.node,.rung,.flow .step,.new-home .home-why .wrap,.new-home .home-soft .home-grid,.new-home .home-course .wrap,.new-home .home-paths > *,.new-home .home-connect article');
   targets.forEach(function (el) { el.classList.add('rc-reveal'); });
   if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     var io = new IntersectionObserver(function (entries) {
