@@ -456,3 +456,6 @@ body.dark .home-course h2,body.dark .home-course h3,body.dark .home-course p{col
 .workplace-theme .new-home .home-hero .home-grid>div:first-child>p.dw-opening{font-size:clamp(1.7rem,3vw,2.7rem);line-height:1.25;font-weight:700}
 .workplace-theme .new-home .home-hero .home-grid>div:first-child>p.dw-explanation{font-size:1.08rem;line-height:1.65;color:#c6dce1;font-weight:400;letter-spacing:0;margin-top:18px}
 @media(max-width:760px){.workplace-theme .new-home .home-hero .home-grid>div:first-child>p.dw-opening{font-size:1.7rem}.workplace-theme .new-home .home-hero .home-grid>div:first-child>p.dw-explanation{font-size:1rem}.workplace-theme .nav-shell{min-height:64px}.workplace-theme .menu-btn{padding:8px 11px}}
+
+/* Remove retired photo overlays, including older cached markup. */
+.dw-float,.dw-brief,.dw-review{display:none!important}
