@@ -109,22 +109,14 @@
   var page = (location.pathname.split('/').pop() || 'index.html');
 
   // ---- Theme ----
-  if (localStorage.getItem('rc-theme') === 'dark') document.body.classList.add('dark');
+  document.body.classList.remove('dark');
+  localStorage.removeItem('rc-theme');
 
   // ---- Floating buttons ----
   var fab = document.createElement('div');
   fab.className = 'rc-fab';
-  fab.innerHTML = '<button type="button" id="rcSearchBtn">Search</button><button type="button" id="rcThemeBtn">Dark mode</button>';
+  fab.innerHTML = '<button type="button" id="rcSearchBtn">Search</button>';
   document.body.appendChild(fab);
-  var themeBtn = document.getElementById('rcThemeBtn');
-  function syncTheme() { themeBtn.textContent = document.body.classList.contains('dark') ? 'Light mode' : 'Dark mode'; }
-  syncTheme();
-  themeBtn.addEventListener('click', function () {
-    document.body.classList.toggle('dark');
-    localStorage.setItem('rc-theme', document.body.classList.contains('dark') ? 'dark' : 'light');
-    syncTheme();
-  });
-
   // ---- Search ----
   var INDEX = [
     ['Home', 'index.html', 'Overview, agenda, roles, free tools, join'],
@@ -198,7 +190,7 @@
   }
 
   // ---- Widgets, placed before the footer on the right pages ----
-  var ROUTES = { 'presales.html': ['sizing'], 'tools.html': ['roi'], 'index.html': ['quiz'], '': ['quiz'] };
+  var ROUTES = { 'presales.html': ['sizing'], 'tools.html': ['roi'], 'index.html': [], '': [] };
   function mount(html) {
     var footer = document.querySelector('footer') || document.querySelector('.rc-foot');
     var sec = document.createElement('section');
