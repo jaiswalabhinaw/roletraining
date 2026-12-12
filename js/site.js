@@ -100,3 +100,220 @@
     });
   }
 })();
+
+/* ===== Interactive layer ===== */
+(function () {
+  var inSub = /\/(blog|case-studies)\//.test(location.pathname);
+  var base = inSub ? '../' : '';
+  var page = (location.pathname.split('/').pop() || 'index.html');
+
+  // ---- Theme ----
+  if (localStorage.getItem('rc-theme') === 'dark') document.body.classList.add('dark');
+
+  // ---- Floating buttons ----
+  var fab = document.createElement('div');
+  fab.className = 'rc-fab';
+  fab.innerHTML = '<button type="button" id="rcSearchBtn">Search</button><button type="button" id="rcThemeBtn">Dark mode</button>';
+  document.body.appendChild(fab);
+  var themeBtn = document.getElementById('rcThemeBtn');
+  function syncTheme() { themeBtn.textContent = document.body.classList.contains('dark') ? 'Light mode' : 'Dark mode'; }
+  syncTheme();
+  themeBtn.addEventListener('click', function () {
+    document.body.classList.toggle('dark');
+    localStorage.setItem('rc-theme', document.body.classList.contains('dark') ? 'dark' : 'light');
+    syncTheme();
+  });
+
+  // ---- Search ----
+  var INDEX = [
+    ['Home', 'index.html', 'Overview, agenda, roles, free tools, join'],
+    ['About RoleCraft', 'about.html', 'Agenda, team, credentials, certificates'],
+    ['Cloud Presales track', 'presales.html', 'Discovery, sizing, proposals, demos, sales cycle, sizing calculator'],
+    ['Service Delivery Manager track', 'sdm.html', 'SLA, escalation, RCA, service review, governance, SLA OLA UC'],
+    ['Day 1 to Day 90 for freshers', 'day-one.html', 'First job, first 90 days, questions to ask, mistakes to avoid'],
+    ['Tools library', 'tools.html', 'Discovery questions, sizing, TCO ROI, SLA tracker, RCA template, ROI calculator'],
+    ['Books and workbooks', 'books.html', 'Cloud presales workbook, SDM playbook, full access'],
+    ['Live training batches', 'live.html', 'Batch schedule, presales batch, SDM batch, enrol'],
+    ['For colleges and universities', 'colleges.html', 'Campus workshop, alumni session, pre-placement readiness'],
+    ['For companies', 'companies.html', 'Team training, custom role paths, proposal'],
+    ['For trainers', 'trainers.html', 'Teach on RoleCraft, trainer terms, revenue share'],
+    ['Join RoleCraft', 'join.html', 'Trainer, company, college, learner form'],
+    ['Blog and facts', 'blog.html', 'Posts grouped by course'],
+    ['Case studies', 'case-studies.html', 'Practice cases for presales and SDM'],
+    ['Post: What a discovery call is really for', 'blog/what-a-discovery-call-is-for.html', 'Presales facts discovery call'],
+    ['Post: Sizing estimates, every number needs an assumption', 'blog/sizing-estimates-state-every-assumption.html', 'Presales facts sizing assumptions price date'],
+    ['Post: SLA, OLA and underpinning contracts', 'blog/sla-ola-and-underpinning-contracts.html', 'SDM facts SLA OLA UC agreements'],
+    ['Post: Root cause analysis without blame', 'blog/root-cause-analysis-without-blame.html', 'SDM facts RCA five whys blameless'],
+    ['Post: Your first 30 days, what to ask', 'blog/your-first-30-days-what-to-ask.html', 'Freshers first month questions'],
+    ['Post: TCO and ROI are different questions', 'blog/tco-and-roi-are-different-questions.html', 'Tools facts TCO ROI payback'],
+    ['Case: A cost-sensitive buyer', 'case-studies/cost-sensitive-buyer-proposal.html', 'Presales case proposal value risk'],
+    ['Case: A missed SLA in its second month', 'case-studies/missed-sla-second-month.html', 'SDM case SLA breach recovery'],
+    ['Case: Handover across shifts', 'case-studies/handover-across-shifts-major-incident.html', 'SDM case major incident handover'],
+    ['Case: Recovering after a failed demo', 'case-studies/failed-demo-recovery.html', 'Presales case demo recovery'],
+    ['Download: Discovery Question Set', 'tools/discovery-question-set.md', 'Free download presales'],
+    ['Download: Sizing Estimate Template', 'tools/sizing-estimate-template.csv', 'Free download presales'],
+    ['Download: TCO and ROI Worksheet', 'tools/tco-roi-worksheet.csv', 'Free download'],
+    ['Download: SLA Tracker', 'tools/sla-tracker.csv', 'Free download SDM'],
+    ['Download: RCA Template', 'tools/rca-template.md', 'Free download SDM'],
+    ['Terms of use', 'terms.html', 'Legal'], ['Privacy policy', 'privacy.html', 'Legal'], ['Refund policy', 'refunds.html', 'Legal']
+  ];
+  var modal = document.createElement('div');
+  modal.className = 'rc-modal';
+  modal.setAttribute('role', 'dialog');
+  modal.setAttribute('aria-label', 'Search RoleCraft');
+  modal.innerHTML = '<div class="box"><input type="search" id="rcQuery" placeholder="Search tracks, tools, posts, cases..." aria-label="Search"><ul class="rc-results" id="rcResults"></ul></div>';
+  document.body.appendChild(modal);
+  var q = document.getElementById('rcQuery');
+  var results = document.getElementById('rcResults');
+  function render() {
+    var term = q.value.trim().toLowerCase();
+    var items = INDEX.filter(function (r) {
+      return !term || (r[0] + ' ' + r[2]).toLowerCase().indexOf(term) !== -1;
+    }).slice(0, 25);
+    results.innerHTML = items.length ? items.map(function (r) {
+      return '<li><a href="' + base + r[1] + '"><b>' + r[0] + '</b><small>' + r[2] + '</small></a></li>';
+    }).join('') : '<li class="none">No match. Try "SLA", "sizing", or "fresher".</li>';
+  }
+  function openSearch() { modal.classList.add('open'); q.value = ''; render(); q.focus(); }
+  function closeSearch() { modal.classList.remove('open'); }
+  document.getElementById('rcSearchBtn').addEventListener('click', openSearch);
+  q.addEventListener('input', render);
+  modal.addEventListener('click', function (e) { if (e.target === modal) closeSearch(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') { e.preventDefault(); openSearch(); }
+    if (e.key === 'Escape') closeSearch();
+  });
+
+  // ---- Scroll reveal ----
+  var targets = document.querySelectorAll('.card,.kpi,.rc-role,.rc-person,.rc-tile,.rc-q,.rc-stat,.day,.step,.node,.rung,.flow .step');
+  targets.forEach(function (el) { el.classList.add('rc-reveal'); });
+  if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
+    }, { threshold: 0.12 });
+    targets.forEach(function (el) { io.observe(el); });
+  } else {
+    targets.forEach(function (el) { el.classList.add('in'); });
+  }
+
+  // ---- Widgets, placed before the footer on the right pages ----
+  var ROUTES = { 'presales.html': ['sizing'], 'tools.html': ['roi'], 'index.html': ['quiz'], '': ['quiz'] };
+  function mount(html) {
+    var footer = document.querySelector('footer') || document.querySelector('.rc-foot');
+    var sec = document.createElement('section');
+    sec.className = 'soft';
+    sec.innerHTML = '<div class="wrap">' + html + '</div>';
+    if (footer) footer.parentNode.insertBefore(sec, footer); else document.querySelector('main').appendChild(sec);
+    return sec;
+  }
+  function money(n) { return '₹' + Math.round(n).toLocaleString('en-IN'); }
+
+  function sizingWidget() {
+    var rows = [
+      { item: 'Compute (VMs)', qty: 10, unit: 4200, note: '4 vCPU, 16 GB each' },
+      { item: 'Storage (TB)', qty: 5, unit: 1800, note: '20% growth a year' },
+      { item: 'Backup (TB)', qty: 5, unit: 900, note: 'Daily, 30-day retention' },
+      { item: 'Network egress (TB)', qty: 2, unit: 2500, note: 'Internet traffic' }
+    ];
+    var sec = mount('<div class="rc-widget" id="sizingW"><h2>Try it: sizing estimate</h2><p class="note">Edit any number. Totals update as you type. All values are examples. Replace them with validated inputs.</p>' +
+      '<div style="overflow-x:auto"><table><thead><tr><th>Item</th><th>Qty</th><th>Unit ₹/month</th><th class="n">Monthly ₹</th><th>Assumption</th></tr></thead><tbody id="sRows"></tbody>' +
+      '<tfoot><tr><td colspan="3">Total per month</td><td class="n" id="sTotal"></td><td></td></tr></tfoot></table></div>' +
+      '<div class="actions"><button class="btn btn-ghost" type="button" id="sAdd">Add a line</button><button class="btn" type="button" id="sCsv">Download as CSV</button></div></div>');
+    var body = sec.querySelector('#sRows');
+    function draw() {
+      body.innerHTML = rows.map(function (r, i) {
+        return '<tr><td><input data-k="item" data-i="' + i + '" value="' + r.item.replace(/"/g, '&quot;') + '"></td>' +
+          '<td style="width:90px"><input type="number" min="0" data-k="qty" data-i="' + i + '" value="' + r.qty + '"></td>' +
+          '<td style="width:130px"><input type="number" min="0" data-k="unit" data-i="' + i + '" value="' + r.unit + '"></td>' +
+          '<td class="n">' + money(r.qty * r.unit) + '</td>' +
+          '<td><input data-k="note" data-i="' + i + '" value="' + r.note.replace(/"/g, '&quot;') + '"></td></tr>';
+      }).join('');
+      var total = rows.reduce(function (s, r) { return s + r.qty * r.unit; }, 0);
+      sec.querySelector('#sTotal').textContent = money(total);
+    }
+    body.addEventListener('input', function (e) {
+      var i = +e.target.getAttribute('data-i'), k = e.target.getAttribute('data-k');
+      if (k === 'qty' || k === 'unit') rows[i][k] = parseFloat(e.target.value) || 0; else rows[i][k === 'item' ? 'item' : 'note'] = e.target.value;
+      var cells = e.target.closest('tr').querySelector('td.n');
+      cells.textContent = money(rows[i].qty * rows[i].unit);
+      sec.querySelector('#sTotal').textContent = money(rows.reduce(function (s, r) { return s + r.qty * r.unit; }, 0));
+    });
+    sec.querySelector('#sAdd').addEventListener('click', function () { rows.push({ item: 'New item', qty: 1, unit: 0, note: 'Assumption' }); draw(); });
+    sec.querySelector('#sCsv').addEventListener('click', function () {
+      var lines = ['Item,Qty,Unit ₹/month,Monthly ₹,Assumption'];
+      rows.forEach(function (r) { lines.push([r.item, r.qty, r.unit, r.qty * r.unit, r.note].map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(',')); });
+      var blob = new Blob([lines.join('\n')], { type: 'text/csv' });
+      var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'sizing-estimate.csv'; a.click();
+    });
+    draw();
+  }
+
+  function roiWidget() {
+    var sec = mount('<div class="rc-widget"><h2>Try it: ROI and payback</h2><p class="note">Enter yearly costs and the one-time cost of the change. Results update live. Illustrative only.</p>' +
+      '<div class="rc-grid2">' +
+      '<div class="rc-field"><label for="rCur">Current annual cost (₹)</label><input id="rCur" type="number" min="0" value="1800000"></div>' +
+      '<div class="rc-field"><label for="rNew">Proposed annual cost (₹)</label><input id="rNew" type="number" min="0" value="1200000"></div>' +
+      '<div class="rc-field"><label for="rOne">One-time cost of the change (₹)</label><input id="rOne" type="number" min="0" value="900000"></div>' +
+      '<div class="rc-field"><label for="rYrs">Years to compare</label><input id="rYrs" type="number" min="1" max="10" value="3"></div></div>' +
+      '<div class="rc-out"><div><b id="oSave"></b><span>Annual saving</span></div><div><b id="oPay"></b><span>Payback period</span></div><div><b id="oNet"></b><span>Net benefit over the period</span></div><div><b id="oRoi"></b><span>ROI over the period</span></div></div>' +
+      '<p class="rc-formula">Annual saving = current minus proposed. Payback = one-time cost divided by annual saving. Net benefit = annual saving times years, minus one-time cost. ROI = net benefit divided by one-time cost.</p></div>');
+    function calc() {
+      var cur = +sec.querySelector('#rCur').value || 0, nw = +sec.querySelector('#rNew').value || 0;
+      var one = +sec.querySelector('#rOne').value || 0, yrs = +sec.querySelector('#rYrs').value || 1;
+      var save = cur - nw;
+      sec.querySelector('#oSave').textContent = money(save);
+      sec.querySelector('#oPay').textContent = save > 0 ? (one / save).toFixed(1) + ' years' : 'No saving';
+      var net = save * yrs - one;
+      sec.querySelector('#oNet').textContent = money(net);
+      sec.querySelector('#oRoi').textContent = one > 0 ? Math.round(net / one * 100) + '%' : 'n/a';
+    }
+    sec.querySelectorAll('input').forEach(function (i) { i.addEventListener('input', calc); });
+    calc();
+  }
+
+  function quizWidget() {
+    var Q = [
+      { q: 'What do you enjoy most?', a: [['Talking to customers and shaping their problem', 'presales'], ['Keeping a service running and fixing what breaks', 'sdm'], ['Designing how systems fit together', 'architect'], ['Explaining things and helping others learn', 'trainer']] },
+      { q: 'Where are you right now?', a: [['Student or fresher (0 to 2 years)', 'fresher'], ['Junior (2 to 5 years)', 'junior'], ['Mid-level (5 or more years)', 'mid']] },
+      { q: 'What is your goal for the next six months?', a: [['Get my first job', 'fresher'], ['Move into a new role', 'switch'], ['Take on more responsibility', 'mid']] }
+    ];
+    var msg = {
+      presales: ['Cloud Presales', 'You like the customer conversation and shaping the answer. Start with the Presales track, then use the discovery and sizing tools.', 'presales.html'],
+      sdm: ['Service Delivery Manager', 'You like keeping services healthy and solving problems. Start with the SDM track, then the SLA tracker and RCA template.', 'sdm.html'],
+      architect: ['Solution Architect (coming soon)', 'Architecture is the next step after presales. Start with the Presales track, which builds the proposal and design habits you need.', 'presales.html'],
+      trainer: ['Trainer', 'You enjoy explaining the work. You could teach on RoleCraft. See the trainer programme.', 'trainers.html'],
+      fresher: ['Freshers: Day 1 to Day 90', 'Start with the fresher path to learn what the first months look like, then the presales or SDM track.', 'day-one.html']
+    };
+    var html = '<div class="rc-widget" id="quizW"><h2>Which role suits you?</h2><p class="note">Three quick questions. Takes under a minute. Guidance only, not a guarantee of any job.</p><form id="quizF">';
+    Q.forEach(function (item, i) {
+      html += '<fieldset class="rc-q" style="border:0;padding:0"><legend><p>' + (i + 1) + '. ' + item.q + '</p></legend>';
+      item.a.forEach(function (opt, j) {
+        html += '<label><input type="radio" name="q' + i + '" value="' + opt[1] + '" required> ' + opt[0] + '</label>';
+      });
+      html += '</fieldset>';
+    });
+    html += '<button class="btn" type="submit">Show my path</button></form><div id="quizOut"></div></div>';
+    var sec = mount(html);
+    sec.querySelector('#quizF').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var picks = [];
+      Q.forEach(function (_, i) { picks.push(new FormData(e.target).get('q' + i)); });
+      var score = { presales: 0, sdm: 0, architect: 0, trainer: 0, fresher: 0, junior: 0, mid: 0, switch: 0 };
+      picks.forEach(function (p) { if (p in score) score[p]++; });
+      var role = ['presales', 'sdm', 'architect', 'trainer'].reduce(function (best, k) { return score[k] > score[best] ? k : best; }, 'presales');
+      if (picks[0] === 'fresher' || picks[1] === 'fresher') role = role; // keep role choice; level shown below
+      var m = msg[role];
+      var level = picks[1] === 'fresher' ? 'Start with the Day 1 to 90 guide.' : (picks[1] === 'mid' ? 'At your level, look at the case studies and mock discussions.' : 'Work through the case studies and tools in order.');
+      sec.querySelector('#quizOut').innerHTML = '<div class="rc-result"><h3>' + m[0] + '</h3><p>' + m[1] + '</p><p style="margin-top:6px;color:var(--muted)">' + level + '</p><div class="btn-row"><a class="btn" href="' + base + m[2] + '">Open this track</a><a class="btn btn-ghost" href="' + base + 'tools.html">Get free tools</a></div></div>';
+    });
+  }
+
+  var want = ROUTES[page];
+  if (want) {
+    want.forEach(function (w) {
+      if (w === 'sizing') sizingWidget();
+      if (w === 'roi') roiWidget();
+      if (w === 'quiz') quizWidget();
+    });
+  }
+})();
