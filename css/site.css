@@ -351,3 +351,34 @@ body.dark .home-course h2,body.dark .home-course h3,body.dark .home-course p{col
 .new-home .home-connect article{min-height:0;padding:25px}
 }
 @media(max-width:390px){.new-home .home-paths{grid-template-columns:1fr}.new-home .home-actions .home-button{width:100%;text-align:center}}
+/* Details and navigation polish */
+.new-home .home-hero .home-grid>div:first-child{position:relative;z-index:1}
+.new-home .home-why{border-bottom:1px solid #e2eae6}
+.new-home .home-why .wrap{border-left-color:#0d8e81}
+.new-home .home-soft .home-grid img{box-shadow:0 20px 40px rgba(8,42,60,.12)}
+.new-home .home-course .home-grid>div:last-child{padding:10px 0 0}
+.new-home .home-course h3{font-size:clamp(1.35rem,2vw,1.65rem);line-height:1.25}
+.new-home .home-course .home-actions{margin-top:28px}
+.new-home .home-paths .path-live{background:linear-gradient(140deg,#f1faf7,#fff);border-color:#9dd6c9;box-shadow:0 12px 24px rgba(3,91,82,.08)}
+.new-home .home-paths .path-live b:after{content:' ↗';font-weight:500;color:#087b73}
+.new-home .home-paths .path-live small{align-self:flex-start;padding:4px 9px;border-radius:999px;background:#d9f3e9;color:#075e58}
+.new-home .home-paths .path-planned{background:#f8f9f7;border-color:#e3e9e6}
+.new-home .home-paths .path-planned small{color:#5e7278}
+.new-home .home-paths a:hover{text-decoration:none;transform:translateY(-3px);box-shadow:0 16px 30px rgba(3,91,82,.13)}
+.new-home .home-paths a{transition:transform .18s,box-shadow .18s}
+.new-home .home-connect article:first-child{border-top:4px solid #098b80}
+.new-home .home-connect article:last-child{border-top:4px solid #d69b36}
+.new-home .home-connect article:last-child .home-button{background:#0d304d}
+.new-home .home-connect article:last-child .home-button:hover{background:#08243a}
+.new-home .home-connect article>.home-button{margin-top:22px}
+.new-home .rc-foot{padding:42px 0}
+.new-home .rc-foot .wrap{align-items:flex-start}
+.new-home a:focus-visible,.new-home button:focus-visible{outline:3px solid #d79c36;outline-offset:4px}
+@media(max-width:760px){
+.new-home .home-hero .home-actions{display:grid;justify-items:start}
+.new-home .home-course .home-grid>div:last-child{padding:0}
+.new-home .home-course .home-actions{display:grid;justify-items:start}
+.new-home .home-connect article .home-button{width:100%;text-align:center}
+.new-home .home-paths>*{min-width:0}
+.new-home .home-paths b{overflow-wrap:anywhere}
+}
