@@ -310,3 +310,34 @@
     });
   }
 })();
+
+/* Interactive Presales role preview: illustrative, independent from the video. */
+(function () {
+  var root = document.getElementById('day-in-role');
+  if (!root) return;
+  var stages = [
+    {eyebrow:'The brief',heading:'A healthcare team needs a new cloud environment.',description:'The customer has shared a goal, but several details are missing. Your first task is to understand the applications, users, availability needs and constraints before proposing a design.',artifact:['Customer brief','New environment requested','Workloads · to discover','Availability · to clarify','Next step · discovery call'],guidance:'What would you ask first?'},
+    {eyebrow:'The decision',heading:'Ask before you size.',description:'Choose the questions that shape the solution: which systems are critical, what data must be protected, who uses them, and what recovery expectations apply?',artifact:['Discovery priorities','Applications and dependencies','User locations and access','Availability and recovery','Security requirements'],guidance:'What information changes your design?'},
+    {eyebrow:'The work',heading:'Turn answers into a first solution outline.',description:'Document assumptions, sketch the environment, and map requirements to compute, storage, network, security and recovery choices. Flag anything that still needs validation.',artifact:['Solution outline','Requirements → design choice','Sizing assumptions','Open questions','Customer review'],guidance:'Can another team follow your reasoning?'},
+    {eyebrow:'The review',heading:'Defend the approach with a practitioner.',description:'Walk through your choices, discuss alternatives and risks, and revise the outline using feedback. This is where role knowledge becomes practical judgement.',artifact:['Practitioner feedback','What is well supported?','What remains uncertain?','What would you change?','Next revision'],guidance:'See how experienced teams think through the work.'}
+  ];
+  var buttons = Array.prototype.slice.call(root.querySelectorAll('[data-preview-step]'));
+  var next = root.querySelector('#preview-next');
+  var current = 0;
+  function render(i) {
+    current = i;
+    var x = stages[i];
+    root.querySelector('#preview-count').textContent = '0' + (i + 1) + ' / 04';
+    root.querySelector('#preview-eyebrow').textContent = x.eyebrow;
+    root.querySelector('#preview-heading').textContent = x.heading;
+    root.querySelector('#preview-description').textContent = x.description;
+    root.querySelector('#preview-guidance').textContent = x.guidance;
+    var card = root.querySelector('#preview-artifact');
+    card.replaceChildren();
+    x.artifact.forEach(function (line, n) { var el = document.createElement(n ? 'span' : 'b'); el.textContent = line; card.appendChild(el); });
+    buttons.forEach(function (b, n) { b.classList.toggle('is-active', n === i); b.setAttribute('aria-pressed', n === i ? 'true' : 'false'); });
+    next.textContent = i === stages.length - 1 ? 'Start again ↻' : 'Next step →';
+  }
+  buttons.forEach(function (b, i) { b.addEventListener('click', function () { render(i); }); });
+  next.addEventListener('click', function () { render((current + 1) % stages.length); });
+})();
