@@ -21,7 +21,7 @@
   .rc-nav a{color:#dbe5f2;font-size:.92rem}
   .rc-pill{background:var(--amber);color:var(--navy)!important;padding:9px 16px;border-radius:999px;font-weight:700}
   .rc-hero{background:radial-gradient(1200px 500px at 80% -10%,#1e4d7a 0,transparent 60%),var(--navy);color:#fff;padding:72px 0 120px}
-  .rc-hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}
+  .rc-hero-grid{display:grid;grid-template-columns:.92fr 1.08fr;gap:40px;align-items:center}
   .rc-eyebrow{color:var(--amber);font-size:.8rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin-bottom:14px}
   .rc-hero h1{font-family:Georgia,serif;font-weight:400;font-size:clamp(2.2rem,5vw,3.6rem);line-height:1.12;color:#fff}
   .rc-hero h1 em{color:var(--amber);font-style:italic}
@@ -30,14 +30,10 @@
   .rc-btn{display:inline-flex;align-items:center;justify-content:center;padding:14px 24px;border-radius:999px;font-weight:700;background:var(--amber);color:var(--navy);border:2px solid var(--amber)}
   .rc-btn:hover{text-decoration:none;filter:brightness(1.05)}
   .rc-btn.line{background:transparent;color:#fff;border-color:rgba(255,255,255,.45)}
-  .rc-showcase{position:relative;height:420px}
-  .rc-slide{position:absolute;inset:0;opacity:0;transition:opacity 1s ease,transform 1s ease;transform:translateY(12px) scale(.98)}
-  .rc-slide.on{opacity:1;transform:none}
-  .rc-slide .mock{box-shadow:0 30px 60px rgba(0,0,0,.35)}
-  .rc-caption{position:absolute;left:0;bottom:-6px;background:#fff;color:var(--navy);border-radius:12px;padding:10px 14px;font-size:.82rem;font-weight:700;box-shadow:0 10px 24px rgba(0,0,0,.25)}
-  .rc-dots{position:absolute;right:4px;top:-18px;display:flex;gap:6px}
-  .rc-dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.35)}
-  .rc-dots i.on{background:var(--amber)}
+  .rc-showcase{position:relative;height:auto;max-width:620px;margin-inline:auto}
+  .rc-hero-art{display:block;width:100%;height:auto;filter:drop-shadow(0 20px 35px rgba(0,0,0,.16))}
+  .rc-visual-tags{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:-12px;position:relative}
+  .rc-visual-tags span{background:rgba(255,255,255,.96);color:var(--navy);padding:9px 13px;border-radius:999px;font-size:.78rem;font-weight:700;box-shadow:0 8px 22px rgba(0,0,0,.18)}
   .rc-stats{margin-top:-78px;position:relative;z-index:2}
   .rc-stats .cards{grid-template-columns:repeat(3,1fr)}
   .rc-stat{background:#fff;border-radius:16px;padding:24px 26px;box-shadow:0 18px 40px rgba(15,42,68,.12);border-top:4px solid var(--amber)}
@@ -109,7 +105,7 @@
   @media (max-width:960px){
     .rc-hero-grid,.rc-join{grid-template-columns:1fr}
     .rc-tiles{grid-template-columns:repeat(2,1fr)}
-    .rc-people,.rc-quotes{grid-template-columns:1fr}
+    .rc-people{grid-template-columns:1fr}
     .rc-roles{grid-template-columns:1fr}
     .rc-join{padding:32px}
   }
@@ -117,7 +113,7 @@
     .rc-nav{display:none}
     .rc-top .wrap{height:64px}
     .rc-hero{padding:48px 0 100px}
-    .rc-showcase{height:340px}
+    .rc-showcase{max-width:560px}
     .rc-stats .cards{grid-template-columns:1fr}
     .rc-steps{grid-template-columns:1fr}
     .rc-steps:before{display:none}
@@ -144,63 +140,32 @@
     <div>
       <div class="rc-eyebrow">Practical, role-based training</div>
       <h1>Learn what the job <em>really</em> involves.</h1>
-      <p class="lead">Practise the work from people who do it every day: real case studies, the tools they use, and live team sessions. Built for students, freshers, and mid-level professionals.</p>
+      <p class="lead">Practise real Cloud Presales and Service Delivery work through case studies, useful tools, and live sessions with practitioners.</p>
       <div class="rc-btns">
         <a class="rc-btn" href="live.html">Join the ongoing training</a>
         <a class="rc-btn line" href="presales.html">Explore roles</a>
       </div>
     </div>
 
-    <div class="rc-showcase" id="showcase" aria-label="Preview of training tools">
-      <div class="rc-dots"><i class="on"></i><i></i><i></i></div>
-
-      <div class="rc-slide on">
-        <div class="mock" style="max-width:420px">
-          <div class="mock-bar"><i></i><i></i><i></i><span class="ttl">Sizing estimate</span></div>
-          <table><thead><tr><th>Item</th><th class="num">Qty</th><th class="num">₹ / mo</th></tr></thead><tbody>
-            <tr><td>Compute (VMs)</td><td class="num">10</td><td class="num">42,000</td></tr>
-            <tr><td>Storage</td><td class="num">5 TB</td><td class="num">9,000</td></tr>
-            <tr><td>Backup</td><td class="num">5 TB</td><td class="num">4,500</td></tr>
-            <tr class="total"><td>Total</td><td></td><td class="num">60,500</td></tr>
-          </tbody></table>
-          <div class="foot-note">Example values only</div>
-        </div>
-        <div class="rc-caption">Presales · Sizing with stated assumptions</div>
-      </div>
-
-      <div class="rc-slide">
-        <div class="mock" style="max-width:420px">
-          <div class="mock-bar"><i></i><i></i><i></i><span class="ttl">SLA tracker · March</span></div>
-          <table><thead><tr><th>Service</th><th>Target</th><th>Actual</th><th>Status</th></tr></thead><tbody>
-            <tr><td>P1 response</td><td>15 min</td><td>12 min</td><td><span class="rag g">Met</span></td></tr>
-            <tr><td>P1 resolution</td><td>4 h</td><td>5.5 h</td><td><span class="rag r">Breach</span></td></tr>
-            <tr><td>Availability</td><td>99.9%</td><td>99.95%</td><td><span class="rag g">Met</span></td></tr>
-            <tr><td>Change success</td><td>95%</td><td>92%</td><td><span class="rag a">Watch</span></td></tr>
-          </tbody></table>
-          <div class="foot-note">Illustrative. Every breach has an owner.</div>
-        </div>
-        <div class="rc-caption">SDM · Track SLAs and breaches</div>
-      </div>
-
-      <div class="rc-slide">
-        <div class="mock" style="max-width:420px;padding:18px;background:#fff">
-          <div class="mock-bar" style="margin:-18px -18px 14px"><i></i><i></i><i></i><span class="ttl">RCA · Incident 0412</span></div>
-          <div class="rc-doc"><b>1. Summary</b><div></div><div style="width:80%"></div></div>
-          <div class="rc-doc" style="margin-top:8px"><b>2. Timeline</b><div></div><div style="width:70%"></div><div style="width:55%"></div></div>
-          <div class="rc-doc" style="margin-top:8px"><b>3. Root cause</b><div></div><div style="width:90%"></div></div>
-        </div>
-        <div class="rc-caption">Blameless root cause analysis</div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="rc-stats">
-  <div class="wrap">
-    <div class="cards rc-stats-cards">
-      <div class="rc-stat"><b><span style="color:var(--navy)">20+</span></b><span>Practitioners across <span class="placeholder">[industries]</span> industries</span></div>
-      <div class="rc-stat"><b>5+</b><span>Years of presales and service delivery experience</span></div>
-      <div class="rc-stat"><b><span class="placeholder">[number]</span></b><span>Learners trained through batches, colleges, and alumni sessions</span></div>
+    <div class="rc-showcase" aria-label="Illustration of practitioners learning through real work">
+      <svg class="rc-hero-art" viewBox="0 0 760 600" role="img" aria-labelledby="rolecraft-hero-title rolecraft-hero-desc">
+        <title id="rolecraft-hero-title">Practitioners learning through real work</title>
+        <desc id="rolecraft-hero-desc">A small team reviews a customer brief, cloud design, and service dashboard together.</desc>
+        <defs><linearGradient id="panel" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#1d527d"/><stop offset="1" stop-color="#102c47"/></linearGradient><filter id="lift" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="12" stdDeviation="12" flood-color="#061a2b" flood-opacity=".24"/></filter></defs>
+        <circle cx="560" cy="116" r="115" fill="#f0b44c" opacity=".13"/><circle cx="150" cy="445" r="112" fill="#32a89d" opacity=".13"/>
+        <rect x="42" y="34" width="676" height="530" rx="32" fill="url(#panel)"/>
+        <path d="M42 350q142-80 278-2t398-25v209a32 32 0 0 1-32 32H74a32 32 0 0 1-32-32z" fill="#091f34" opacity=".55"/>
+        <g filter="url(#lift)" transform="rotate(-6 202 167)"><rect x="81" y="84" width="230" height="161" rx="16" fill="#fff"/><rect x="81" y="84" width="230" height="34" rx="16" fill="#e5edf4"/><text x="101" y="106" font-family="Arial" font-size="12" font-weight="700" fill="#173750">CUSTOMER BRIEF</text><rect x="103" y="139" width="174" height="10" rx="5" fill="#dce6ed"/><rect x="103" y="160" width="146" height="10" rx="5" fill="#dce6ed"/><rect x="103" y="187" width="56" height="34" rx="8" fill="#e4f4f1"/><rect x="169" y="187" width="56" height="34" rx="8" fill="#fff1d4"/><rect x="235" y="187" width="54" height="34" rx="8" fill="#eaf1f8"/></g>
+        <g filter="url(#lift)" transform="rotate(5 556 164)"><rect x="444" y="82" width="190" height="168" rx="16" fill="#fff"/><rect x="444" y="82" width="190" height="34" rx="16" fill="#e5edf4"/><text x="463" y="104" font-family="Arial" font-size="12" font-weight="700" fill="#173750">SERVICE HEALTH</text><rect x="465" y="137" width="148" height="17" rx="8" fill="#e6edf2"/><rect x="465" y="137" width="123" height="17" rx="8" fill="#32a89d"/><rect x="465" y="167" width="148" height="17" rx="8" fill="#e6edf2"/><rect x="465" y="167" width="91" height="17" rx="8" fill="#f0b44c"/><rect x="465" y="197" width="148" height="17" rx="8" fill="#e6edf2"/><rect x="465" y="197" width="136" height="17" rx="8" fill="#32a89d"/></g>
+        <ellipse cx="380" cy="478" rx="235" ry="38" fill="#061729" opacity=".35"/><path d="M202 362h354l-39 114H241z" fill="#f6f1e7"/><path d="M241 476h26v55h-26zm245 0h26v55h-26z" fill="#d4c6ae"/>
+        <g filter="url(#lift)"><rect x="298" y="346" width="150" height="81" rx="9" fill="#193b57"/><rect x="307" y="355" width="132" height="62" rx="4" fill="#e4f2f1"/><path d="M320 405l25-23 20 12 30-27 29 37" fill="none" stroke="#16887f" stroke-width="5"/><circle cx="345" cy="382" r="4" fill="#f0b44c"/><circle cx="395" cy="367" r="4" fill="#f0b44c"/><path d="M285 430h176l-14 12H299z" fill="#b2c3cc"/></g>
+        <g><circle cx="224" cy="322" r="26" fill="#bb7f59"/><path d="M197 316q4-32 31-32 24 1 28 30l-9 9h-45z" fill="#243c55"/><path d="M181 360q42-20 83 1l25 94H162z" fill="#318a91"/><path d="M204 356l42 6 27 30-10 9-37-21-31 34-12-7 23-45z" fill="#bb7f59"/>
+          <circle cx="536" cy="320" r="26" fill="#d49a72"/><path d="M509 314q3-31 29-33 26 2 30 32l-9 9h-43z" fill="#1c3148"/><path d="M493 359q42-20 85 1l23 95h-131z" fill="#e1aa47"/><path d="M508 355l-37 18-25 31 10 9 39-22 29 36 12-7-20-45z" fill="#d49a72"/>
+          <circle cx="380" cy="295" r="28" fill="#c88964"/><path d="M351 290q5-33 31-33 25 2 29 32l-9 9h-44z" fill="#263c53"/><path d="M341 336q40-19 80 1l22 91H319z" fill="#f0b44c"/><path d="M350 335l-39 18-24 29 10 9 40-20 25 31 12-7-18-45zM411 335l35 18 23 28-10 9-38-20-20 33-12-7 16-47z" fill="#c88964"/></g>
+        <g filter="url(#lift)"><rect x="83" y="409" width="151" height="66" rx="13" fill="#fff"/><circle cx="106" cy="432" r="9" fill="#e2f4ef"/><path d="M102 432l3 3 6-7" fill="none" stroke="#16887f" stroke-width="2.5"/><text x="123" y="436" font-family="Arial" font-size="11" font-weight="700" fill="#173750">REAL CASES</text><rect x="101" y="452" width="105" height="5" rx="3" fill="#e1e9ef"/>
+          <rect x="526" y="405" width="151" height="66" rx="13" fill="#fff"/><circle cx="549" cy="428" r="9" fill="#fff1d4"/><path d="M545 428h8m-4-4v8" stroke="#b47b20" stroke-width="2"/><text x="567" y="432" font-family="Arial" font-size="10" font-weight="700" fill="#173750">LIVE FEEDBACK</text><rect x="544" y="448" width="105" height="5" rx="3" fill="#e1e9ef"/></g>
+      </svg>
+      <div class="rc-visual-tags"><span>Real case studies</span><span>Practitioner feedback</span><span>Role-specific practice</span></div>
     </div>
   </div>
 </section>
@@ -209,30 +174,30 @@
   <div class="wrap">
     <div class="rc-head">
       <div class="rc-label">Who it is for</div>
-      <h2 class="rc-h">Wherever you are in your career.</h2>
-      <p class="rc-sub">Start with the role you want. Each path builds the skills and the confidence to walk into the job.</p>
+      <h2 class="rc-h">Find your next step.</h2>
+      <p class="rc-sub">Choose your next role and practise the work it actually involves.</p>
     </div>
     <div class="rc-people">
       <article class="rc-person a">
         <svg class="rc-art" viewBox="0 0 100 100" fill="none" stroke="#fff" stroke-width="2"><circle cx="50" cy="50" r="40"/><circle cx="50" cy="50" r="24"/><circle cx="50" cy="50" r="8"/></svg>
         <span class="rc-chip amber">Students and freshers</span>
-        <h3>Know the job before you join</h3>
-        <p>Role walkthroughs, Day 1 to 90 guidance, and questions to ask your manager.</p>
-        <ul><li>Role explorer and daily work</li><li>Interview questions with model answers</li></ul>
+        <h3>Start with your first role</h3>
+        <p>See the daily work, tools, and expectations before day one.</p>
+        <ul><li>Role walkthroughs</li><li>Interview practice</li></ul>
       </article>
       <article class="rc-person b">
         <svg class="rc-art" viewBox="0 0 100 100" fill="none" stroke="#fff" stroke-width="2"><rect x="15" y="15" width="70" height="70" rx="10"/><path d="M15 40h70M40 40v45"/></svg>
         <span class="rc-chip">Juniors</span>
-        <h3>Move from tasks to ownership</h3>
-        <p>Practise real artifacts, from sizing sheets to RCA reports, and get them reviewed.</p>
-        <ul><li>Practice cases and templates</li><li>Shadow walkthroughs on screen</li></ul>
+        <h3>Turn tasks into ownership</h3>
+        <p>Practise real work artifacts and get practitioner feedback.</p>
+        <ul><li>Sizing sheets and RCA reports</li><li>Guided screen walkthroughs</li></ul>
       </article>
       <article class="rc-person c">
         <svg class="rc-art" viewBox="0 0 100 100" fill="none" stroke="#fff" stroke-width="2"><path d="M10 80L40 50l20 20 30-40"/><circle cx="90" cy="20" r="5"/></svg>
         <span class="rc-chip">Mid-level</span>
-        <h3>Prepare for the next role</h3>
-        <p>Presales lead, SDM, or architect. Build the judgement the next level needs.</p>
-        <ul><li>Advanced scenarios and trade-offs</li><li>Mock discussions with practitioners</li></ul>
+        <h3>Prepare for your next step</h3>
+        <p>Build judgement for presales, SDM, or architecture.</p>
+        <ul><li>Advanced scenarios</li><li>Mock discussions</li></ul>
       </article>
     </div>
   </div>
@@ -248,7 +213,7 @@
       <div class="rc-role">
         <span class="rc-chip">Live now</span>
         <h3>Cloud Presales</h3>
-        <p>Discovery, sizing, proposals, demos, and win/loss reviews.</p>
+        <p>Customer discovery → sizing → proposal.</p>
         <div class="mini">
           <div class="rc-bar"><div>Discovery</div><div><i style="width:90%"></i></div><div>Done</div></div>
           <div class="rc-bar"><div>Sizing</div><div><i style="width:70%"></i></div><div>70%</div></div>
@@ -259,7 +224,7 @@
       <div class="rc-role">
         <span class="rc-chip">Live now</span>
         <h3>Service Delivery Manager</h3>
-        <p>SLA management, escalations, RCA reviews, and governance.</p>
+        <p>Service health → escalations → RCA → governance.</p>
         <div class="mini">
           <div class="rc-cell"><div></div><div></div><div class="r"></div><div></div><div></div><div class="a"></div><div></div><div></div></div>
           <div style="font-size:.8rem;color:var(--muted2);margin-top:8px">Weekly SLA health: green = met, red = breach, amber = watch</div>
@@ -274,12 +239,12 @@
   <div class="wrap">
     <div class="rc-head">
       <div class="rc-label">How it works</div>
-      <h2 class="rc-h">Learn. Practise. Prepare.</h2>
+      <h2 class="rc-h">Your goal. Your role-specific practice path.</h2><p class="rc-sub" style="margin:0 auto">Share your resume or a target job description. We shape the practice around the work you want to do.</p>
     </div>
     <div class="rc-steps">
-      <div class="rc-step"><div class="c">1</div><h3>Learn the role</h3><p>Responsibilities, stakeholders, tools, and how the day runs.</p></div>
-      <div class="rc-step"><div class="c">2</div><h3>Practise the work</h3><p>Real case studies and templates you fill in yourself.</p></div>
-      <div class="rc-step"><div class="c">3</div><h3>Prepare for the job</h3><p>Live team sessions, feedback, and interview practice.</p></div>
+      <div class="rc-step"><div class="c">01</div><h3>Pick your next role</h3><p>Start with your experience and target job.</p></div>
+      <div class="rc-step"><div class="c">02</div><h3>Practise real tasks</h3><p>Work through case studies and job artifacts.</p></div>
+      <div class="rc-step"><div class="c">03</div><h3>Review with a practitioner</h3><p>Get feedback on your approach and decisions.</p></div>
     </div>
   </div>
 </section>
@@ -307,27 +272,15 @@
   </div>
 </section>
 
-<section class="rc-sec" style="padding-top:20px">
-  <div class="wrap">
-    <div class="rc-head">
-      <div class="rc-label">Who teaches you</div>
-      <h2 class="rc-h">Taught by people who have done the job.</h2>
-    </div>
-    <div class="rc-quotes">
-      <div class="rc-q"><p>"<span class="placeholder">[Learner testimonial: what they practised and how it helped.]</span>"</p><div class="rc-who"><div class="rc-av">L</div><div><b><span class="placeholder">[Name]</span></b><small><span class="placeholder">[Role, batch]</span></small></div></div></div>
-      <div class="rc-q"><p>"<span class="placeholder">[Learner testimonial]</span>"</p><div class="rc-who"><div class="rc-av">L</div><div><b><span class="placeholder">[Name]</span></b><small><span class="placeholder">[College or company]</span></small></div></div></div>
-      <div class="rc-q"><p>"<span class="placeholder">[Learner testimonial]</span>"</p><div class="rc-who"><div class="rc-av">L</div><div><b><span class="placeholder">[Name]</span></b><small><span class="placeholder">[Role]</span></small></div></div></div>
-    </div>
-  </div>
-</section>
+
 
 <section class="rc-sec" id="join" style="padding-top:20px">
   <div class="wrap">
     <div class="rc-join">
       <div>
         <div class="rc-label" style="color:var(--amber)">Join RoleCraft</div>
-        <h2 style="margin-top:10px">Start practising the work this week.</h2>
-        <p style="margin-top:14px">Join a live batch, bring your team, or bring RoleCraft to your campus.</p>
+        <h2 style="margin-top:10px">Find your role path.</h2>
+        <p style="margin-top:14px">Choose a live batch or talk with us about your team or campus.</p>
         <div class="rc-links">
           <a href="trainers.html">Become a trainer</a><a href="companies.html">For companies</a><a href="colleges.html">For colleges</a><a href="live.html">Live batches</a>
         </div>
@@ -349,18 +302,6 @@
   </div>
 </footer>
 
-<script>
-  (function(){
-    var slides=document.querySelectorAll('#showcase .rc-slide');
-    var dots=document.querySelectorAll('#showcase .rc-dots i');
-    var i=0;
-    setInterval(function(){
-      slides[i].classList.remove('on'); dots[i].classList.remove('on');
-      i=(i+1)%slides.length;
-      slides[i].classList.add('on'); dots[i].classList.add('on');
-    },3800);
-  })();
-</script>
 <script src="js/site.js"></script>
 </body>
 </html>
