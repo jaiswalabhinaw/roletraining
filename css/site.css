@@ -290,3 +290,5 @@ body.dark .home-connect article{background:#fff!important;color:#09243b!importan
 body.dark .home-connect article:last-child{background:#fff9ea!important}
 body.dark .home-course{background:#0c2a44!important}
 body.dark .home-course h2,body.dark .home-course h3,body.dark .home-course p{color:#fff!important}
+
+.home-why{background:#fff}.home-why .wrap{max-width:1000px}.home-why p{font-size:1.08rem;line-height:1.75;margin:16px 0}.home-course>.wrap>p{color:#e0f4ef;max-width:820px;margin-bottom:24px}
