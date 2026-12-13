@@ -82,6 +82,7 @@
       <select id="ct-tpl" title="Message template" style="height:40px;padding:0 10px;border:1px solid #cdd7de;border-radius:10px;font:inherit;background:#fff"></select>
       <select id="ct-list" title="Choose list" style="height:40px;padding:0 10px;border:1px solid #cdd7de;border-radius:10px;font:inherit;background:#fff"></select>
       <button id="ct-hide" class="out" type="button">Hide this list</button>
+      <button id="ct-rename" class="out" type="button">Rename list</button>
       <button id="ct-today" class="out" type="button">Aaj ke 5 (fresh)</button>
       <button id="ct-all" class="out" type="button">Sab dikhao (contacted bhi)</button>
     </div>
@@ -267,6 +268,15 @@
     hb.textContent = ctList === 'all' ? 'Select a list to hide' : (isHidden(ctList) ? 'Show this list' : 'Hide this list');
     hb.disabled = ctList === 'all';
     hb.style.opacity = ctList === 'all' ? '.5' : '1';
+  }
+  async function renameList(){
+    if (ctList === 'all') return ctSay('Pehle dropdown se ek list chunein.');
+    const name = prompt('Naya naam likhein:', listName(ctList));
+    if (!name || !name.trim()) return;
+    const id = ctList;
+    ctMeta[id] = { name: name.trim().slice(0, 80), hidden: isHidden(id) };
+    try { await setDoc(doc(db, 'config', 'contactLists'), { lists: { [id]: ctMeta[id] } }, { merge: true }); ctRender(); }
+    catch (e) { ctSay('Could not rename: ' + e.message); }
   }
   async function toggleList(){
     if (ctList === 'all') return;
@@ -469,6 +479,7 @@
   $('ct-all').addEventListener('click', () => { ctToday = false; ctAll = true; ctRender(); });
   $('ct-list').addEventListener('change', () => { ctList = $('ct-list').value; ctRender(); });
   $('ct-hide').addEventListener('click', toggleList);
+  $('ct-rename').addEventListener('click', renameList);
   $('ct-dedupe').addEventListener('click', ctDedupe);
   $('tab-leads').addEventListener('click', () => showTab('leads'));
   $('tab-contacts').addEventListener('click', () => showTab('contacts'));
