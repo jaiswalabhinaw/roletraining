@@ -85,6 +85,14 @@
       $('sl-count').textContent = list.length + ' lead(s) from the sheet';
     } catch (e) { $('sl-count').textContent = 'Could not load sheet leads: ' + e.message; }
   }
+  $('login').addEventListener('submit', async e => {
+    e.preventDefault(); $('msg').textContent = '';
+    try { await signInWithEmailAndPassword(auth, e.target.email.value.trim(), e.target.password.value); }
+    catch (err) { $('msg').textContent = 'Sign-in failed. Check the email and password.'; }
+  });
+  $('signout').addEventListener('click', () => signOut(auth));
+  $('refresh').addEventListener('click', () => { $('count').textContent = 'Loading...'; $('sl-count').textContent = 'Loading...'; loadLeads(); loadSheetLeads(); });
+
   // LinkedIn post box
   const JOIN_URL = 'https://rolebasedtraining.in/join.html';
   const PRESALES_URL = 'https://rolebasedtraining.in/presales.html';
