@@ -23,6 +23,7 @@
     <div id="msg" class="msg" role="status"></div>
   </form>
   <div id="list" hidden>
+    <p><a id="sheet" class="out" target="_blank" rel="noopener" hidden style="display:inline-block;text-decoration:none;color:#fff;padding:10px 16px;border-radius:10px;background:#0e2b43">Open tracking sheet</a> <span id="sheet-msg" style="color:#b03a2e"></span></p>
     <p id="count" style="color:#5b6b78"></p>
     <table><thead><tr><th>Date</th><th>Name</th><th>Phone</th><th>Interest</th><th>Source page</th></tr></thead><tbody id="rows"></tbody></table>
   </div>
@@ -61,8 +62,16 @@
   onAuthStateChanged(auth, user => {
     const signedIn = !!user;
     $('login').hidden = signedIn; $('list').hidden = !signedIn; $('signout').hidden = !signedIn; $('refresh').hidden = !signedIn; $('postbox').hidden = !signedIn;
-    if (signedIn) loadLeads();
+    if (signedIn) { loadLeads(); loadSheetLink(); }
   });
+  async function loadSheetLink(){
+    try {
+      const t = await getDoc(doc(db, 'config', 'tracking'));
+      const url = t.exists() ? t.data().url : '';
+      if (url && typeof url === 'string' && url.startsWith('https://')) { $('sheet').href = url; $('sheet').hidden = false; $('sheet-msg').textContent = ''; }
+      else { $('sheet').hidden = true; $('sheet-msg').textContent = 'Tracking sheet link not set (Firestore: config → tracking, field url).'; }
+    } catch (e) { $('sheet-msg').textContent = 'Could not read tracking link: ' + e.message; }
+  }
   $('login').addEventListener('submit', async e => {
     e.preventDefault(); $('msg').textContent = '';
     try { await signInWithEmailAndPassword(auth, e.target.email.value.trim(), e.target.password.value); }
