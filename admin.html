@@ -147,8 +147,11 @@
     ['Interest check', 'Hi {name}, this is Abhi from RoleBasedTraining. We run a Cloud Presales course. Are you interested in learning it? Details: https://rolebasedtraining.in/presales.html . Reply YES for details, or NO and I will not message you again.'],
     ['Interest check (SDM)', 'Hi {name}, this is Abhi from RoleBasedTraining. We run a Service Delivery Manager course for people who manage projects or teams. No coding needed. Are you interested in learning more? Details: https://rolebasedtraining.in/sdm.html . Reply YES for details, or NO and I will not message you again.'],
     ['Intro', 'Hi {name}, this is Abhi from RoleBasedTraining regarding your enquiry{interest}. When is a good time to talk?'],
-    ['Follow-up', 'Hi {name}, just following up on your enquiry{interest}. Would you like a quick demo call?'],
-    ['Demo reminder', 'Hi {name}, a reminder from RoleBasedTraining about your enquiry{interest}. Let me know if you have any questions.']
+    ['Follow-up (Presales)', 'Hi {name}, this is Abhi from RoleBasedTraining. Just following up on your interest in the Cloud Presales course. Would you like a short call this week to understand it better? Details: https://rolebasedtraining.in/presales.html'],
+    ['Follow-up (SDM)', 'Hi {name}, this is Abhi from RoleBasedTraining. Just following up on your interest in the Service Delivery Manager course. Would you like a short call this week? No coding needed. Details: https://rolebasedtraining.in/sdm.html'],
+    ['Demo invite (Presales)', 'Hi {name}, this is Abhi from RoleBasedTraining. I would like to invite you to a free demo of the Cloud Presales course. Which day and time suits you? Details: https://rolebasedtraining.in/presales.html'],
+    ['Demo invite (SDM)', 'Hi {name}, this is Abhi from RoleBasedTraining. I would like to invite you to a free demo of the Service Delivery Manager course. Which day and time suits you? Details: https://rolebasedtraining.in/sdm.html'],
+    ['Last reminder', 'Hi {name}, this is Abhi from RoleBasedTraining. I have not heard back, so this is my last message. If you still want to learn more, just reply. Otherwise I will not message you again.']
   ];
   // If the name is unknown, the message says "Hi there" instead of "Hi ,".
   const fillTpl = (t, x) => t.replace('{name}', (x.name || '').trim() || 'there').replace('{interest}', x.interest ? ' about ' + x.interest : '');
