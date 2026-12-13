@@ -190,6 +190,27 @@
     <details><summary>Is the calculator free to use?</summary><ul><li>Yes. It runs in your browser, and nothing you enter is sent to a server.</li></ul></details>
   </div>
 </div></section>
+<section class="lead-wrap"><div class="wrap">
+  <span class="eyebrow">Get in touch</span>
+  <h2 style="font-size:2rem;margin:10px 0 12px">Leave your details and we will reach out.</h2>
+  <form id="lead-form" class="lead-form" novalidate>
+    <label>Name<input name="name" type="text" autocomplete="name" required></label>
+    <label>Phone (WhatsApp)<input name="phone" type="tel" autocomplete="tel" required></label>
+    <label>I am interested in
+      <select name="interest">
+        <option>Cloud Presales</option>
+        <option>Service Delivery Manager</option>
+        <option>First 90 Days (freshers)</option>
+        <option>Sizing and discovery tools</option>
+        <option>Become a trainer or partner</option>
+        <option>Training for my company or college</option>
+      </select>
+    </label>
+    <button class="btn solid" type="submit">Send details</button>
+    <p id="lead-status" class="note" role="status" aria-live="polite"></p>
+    <p class="note">We use your details only to reply to your enquiry. See our <a href="privacy.html">privacy policy</a>.</p>
+  </form>
+</div></section>
 <section><div class="wrap"><div class="join">
   <span class="eyebrow" style="color:#9ff0dc">Go deeper</span>
   <h2>Want to learn how the industry builds and uses this?</h2>
@@ -392,4 +413,5 @@ document.addEventListener('DOMContentLoaded',function(){
 </script>
 <script src="js/cta.js" defer></script>
 <script src="js/analytics.js" defer></script>
+<script src="js/lead.js" defer></script>
 </body></html>

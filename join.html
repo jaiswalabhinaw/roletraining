@@ -40,7 +40,28 @@
         </div>
         <div class="form-card"><h2>Looking for training?</h2><p>Connect directly on WhatsApp to discuss your next role or course.</p><div class="btn-row"><a class="btn" href="https://wa.me/918756680477?text=Hello%2C%20I%E2%80%99m%20interested%20in%20role-based%20training.%20Please%20help%20me%20explore%20the%20right%20course." target="_blank" rel="noopener">Training enquiry on WhatsApp</a></div><p class="form-note">WhatsApp opens with your enquiry ready. Tap Send to start the conversation.</p></div></div></section>
   </main>
-  <footer>
+  <section class="lead-wrap"><div class="wrap">
+  <span class="eyebrow">Get in touch</span>
+  <h2 style="font-size:2rem;margin:10px 0 12px">Leave your details and we will reach out.</h2>
+  <form id="lead-form" class="lead-form" novalidate>
+    <label>Name<input name="name" type="text" autocomplete="name" required></label>
+    <label>Phone (WhatsApp)<input name="phone" type="tel" autocomplete="tel" required></label>
+    <label>I am interested in
+      <select name="interest">
+        <option>Cloud Presales</option>
+        <option>Service Delivery Manager</option>
+        <option>First 90 Days (freshers)</option>
+        <option>Sizing and discovery tools</option>
+        <option>Become a trainer or partner</option>
+        <option>Training for my company or college</option>
+      </select>
+    </label>
+    <button class="btn solid" type="submit">Send details</button>
+    <p id="lead-status" class="note" role="status" aria-live="polite"></p>
+    <p class="note">We use your details only to reply to your enquiry. See our <a href="privacy.html">privacy policy</a>.</p>
+  </form>
+</div></section>
+<footer>
     <div class="wrap foot">
       <div>
         <strong>rolebasedtraining.in</strong><br>
@@ -68,5 +89,6 @@
   <script src="js/site.js"></script>
 <script src="js/cta.js" defer></script>
 <script src="js/analytics.js" defer></script>
+<script src="js/lead.js" defer></script>
 </body>
 </html>
