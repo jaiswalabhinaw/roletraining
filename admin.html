@@ -91,8 +91,9 @@
     if (!confirm('Send this post to LinkedIn now?')) return;
     try {
       const cfg = await getDoc(doc(db, 'config', 'zapier'));
-      const url = cfg.exists() ? cfg.data().url : '';
-      if (!url) return say('Zapier webhook URL is not set yet (Firestore: config/zapier, field url).');
+      if (!cfg.exists()) return say('No document found at config → zapier in Firestore. Check the collection and document names.');
+      const url = cfg.data().url;
+      if (!url || typeof url !== 'string') return say('Document config → zapier exists, but it has no text field named "url".');
       const text = postText();
       // Zapier does not answer cross-site requests, so the browser cannot confirm delivery; check the Zap history.
       await fetch(url, { method: 'POST', mode: 'no-cors', body: new URLSearchParams({ text }) });
