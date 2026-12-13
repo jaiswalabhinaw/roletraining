@@ -16,7 +16,7 @@
     // 1. Save the lead (if the database is reachable)
     var saved = true;
     try {
-      var fb = await import('./js/firebase.js');
+      var fb = await import('./firebase.js');
       var fs = await import('https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js');
       await fs.addDoc(fs.collection(fb.db, 'leads'), {
         name: name.slice(0, 100), phone: phone.slice(0, 20), interest: interest.slice(0, 100),
