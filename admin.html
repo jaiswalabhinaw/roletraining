@@ -72,6 +72,7 @@
       <input id="ct-file" type="file" accept=".csv,.xlsx,.xls,text/csv">
       <input id="ct-listname" type="text" placeholder="List name (e.g. UAE jobs Dec)" style="height:40px;padding:0 10px;border:1px solid #cdd7de;border-radius:10px;font:inherit;min-width:220px">
       <button id="ct-upload" class="out" type="button">Upload CSV</button>
+      <button id="ct-dedupe" class="out" type="button">Remove duplicates</button>
       <span id="ct-msg" class="msg" role="status"></span>
     </div>
     <div id="ct-kpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:16px 0"></div>
@@ -344,6 +345,34 @@
       ctSay(fresh.length + ' added, ' + dup + ' duplicate skipped, ' + bad + ' invalid number skipped.');
     } catch (e) { ctSay('Upload failed: ' + e.message); }
   }
+  // Keeps one record per phone number (the one already contacted or worked on, else the oldest) and deletes the rest.
+  async function ctDedupe(){
+    const groups = new Map();
+    ctData.forEach(x => {
+      const k = String(x.phoneKey || '');
+      if (!k) return;
+      if (!groups.has(k)) groups.set(k, []);
+      groups.get(k).push(x);
+    });
+    const rank = x => (lastDate(x) ? 0 : 2) + (x.status && x.status !== 'New' ? 0 : 1);
+    const toDelete = [];
+    groups.forEach(arr => {
+      if (arr.length < 2) return;
+      arr.sort((a, b) => rank(a) - rank(b) || (a.seq || 0) - (b.seq || 0));
+      arr.slice(1).forEach(x => toDelete.push(x.docId));
+    });
+    if (!toDelete.length) return ctSay('Koi duplicate nahi mila.');
+    if (!confirm(toDelete.length + ' duplicate contact(s) delete honge. Aage badhne ke liye OK dabayein.')) return;
+    try {
+      for (let i = 0; i < toDelete.length; i += 400) {
+        const b = writeBatch(db);
+        toDelete.slice(i, i + 400).forEach(id => b.delete(doc(db, ctCol, id)));
+        await b.commit();
+      }
+      await loadContacts();
+      ctSay(toDelete.length + ' duplicate(s) removed.');
+    } catch (e) { ctSay('Remove failed: ' + e.message); }
+  }
   async function ctSave(docId, patch){
     try {
       await updateDoc(doc(db, ctCol, docId), { ...patch, updatedAt: serverTimestamp() });
@@ -440,6 +469,7 @@
   $('ct-all').addEventListener('click', () => { ctToday = false; ctAll = true; ctRender(); });
   $('ct-list').addEventListener('change', () => { ctList = $('ct-list').value; ctRender(); });
   $('ct-hide').addEventListener('click', toggleList);
+  $('ct-dedupe').addEventListener('click', ctDedupe);
   $('tab-leads').addEventListener('click', () => showTab('leads'));
   $('tab-contacts').addEventListener('click', () => showTab('contacts'));
 
