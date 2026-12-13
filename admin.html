@@ -63,7 +63,7 @@
 @media (max-width:640px){.adm{padding:18px 12px}.adm .panel{padding:16px}.adm .bar h1{font-size:1.4rem}#ct-toolbar{grid-template-columns:1fr 1fr}}
 </style></head><body>
 <div class="adm">
-  <div class="bar"><h1>Leads</h1><div style="display:flex;gap:10px"><a id="dash-link" href="admin-dashboard.html" class="out" style="text-decoration:none;display:none">Dashboard</a><button id="refresh" class="out" type="button" hidden>Refresh</button><button id="signout" class="out" type="button" hidden>Sign out</button></div></div>
+  <div class="bar"><h1>Leads</h1><div style="display:flex;gap:10px"><button id="refresh" class="out" type="button" hidden>Refresh</button><button id="signout" class="out" type="button" hidden>Sign out</button></div></div>
   <form id="login" hidden>
     <label>Admin email<input name="email" type="email" autocomplete="username" required></label>
     <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
@@ -153,7 +153,6 @@
     const signedIn = !!user;
     $('login').hidden = signedIn; $('signout').hidden = !signedIn; $('refresh').hidden = !signedIn;
     $('tabs').hidden = !signedIn;
-    $('dash-link').style.display = signedIn ? 'inline-flex' : 'none';
     showTab(activeTab);
     if (signedIn) { loadLeads(); loadSheetLeads(); loadContacts(); }
   });
