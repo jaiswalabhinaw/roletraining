@@ -27,6 +27,13 @@
     <p id="count" style="color:#5b6b78"></p>
     <table><thead><tr><th>Date</th><th>Name</th><th>Phone</th><th>Interest</th><th>Source page</th></tr></thead><tbody id="rows"></tbody></table>
   </div>
+  <div id="tracker" hidden style="margin-top:32px;background:#fff;border:1px solid #e3ded3;border-radius:14px;padding:24px">
+    <h2 style="font-family:Georgia,serif;color:#0e2b43;margin:0 0 6px;font-size:1.3rem">Tracking sheet</h2>
+    <p style="color:#5b6b78;margin:0 0 12px">In Google Sheets choose File → Download → Comma-separated values (.csv), then pick that file here. It is shown only in this browser and is not saved or published.</p>
+    <input id="csv" type="file" accept=".csv,text/csv">
+    <p id="csv-msg" style="color:#5b6b78"></p>
+    <div style="overflow-x:auto"><table id="csv-table"></table></div>
+  </div>
   <div id="postbox" hidden style="margin-top:32px;background:#fff;border:1px solid #e3ded3;border-radius:14px;padding:24px">
     <h2 style="font-family:Georgia,serif;color:#0e2b43;margin:0 0 6px;font-size:1.3rem">LinkedIn post</h2>
     <p style="color:#5b6b78;margin:0 0 12px">Write the post, add a link if needed, then save it as a draft or send it to LinkedIn through Zapier.</p>
@@ -61,7 +68,7 @@
   }
   onAuthStateChanged(auth, user => {
     const signedIn = !!user;
-    $('login').hidden = signedIn; $('list').hidden = !signedIn; $('signout').hidden = !signedIn; $('refresh').hidden = !signedIn; $('postbox').hidden = !signedIn;
+    $('login').hidden = signedIn; $('list').hidden = !signedIn; $('signout').hidden = !signedIn; $('refresh').hidden = !signedIn; $('postbox').hidden = !signedIn; $('tracker').hidden = !signedIn;
     if (signedIn) { loadLeads(); loadSheetLink(); }
   });
   async function loadSheetLink(){
@@ -79,6 +86,36 @@
   });
   $('signout').addEventListener('click', () => signOut(auth));
   $('refresh').addEventListener('click', () => { $('count').textContent = 'Loading...'; loadLeads(); });
+
+  // Tracking sheet: read a CSV the admin picks, shown in this browser only
+  function parseCSV(text){
+    const rows = []; let row = [], field = '', q = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (q) { if (c === '"') { if (text[i + 1] === '"') { field += '"'; i++; } else q = false; } else field += c; }
+      else if (c === '"') q = true;
+      else if (c === ',') { row.push(field); field = ''; }
+      else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(field); rows.push(row); row = []; field = ''; }
+      else field += c;
+    }
+    if (field || row.length) { row.push(field); rows.push(row); }
+    return rows.filter(r => r.some(v => v.trim() !== ''));
+  }
+  $('csv').addEventListener('change', async e => {
+    const f = e.target.files[0];
+    if (!f) return;
+    const rows = parseCSV((await f.text()).replace(/^﻿/, ''));
+    const t = $('csv-table');
+    t.textContent = '';
+    if (!rows.length) { $('csv-msg').textContent = 'The file is empty.'; return; }
+    const thead = document.createElement('thead'); const hr = document.createElement('tr');
+    rows[0].forEach(h => { const th = document.createElement('th'); th.textContent = h; hr.appendChild(th); });
+    thead.appendChild(hr); t.appendChild(thead);
+    const tbody = document.createElement('tbody');
+    rows.slice(1).forEach(r => { const tr = document.createElement('tr'); r.forEach(v => { const td = document.createElement('td'); td.textContent = v; tr.appendChild(td); }); tbody.appendChild(tr); });
+    t.appendChild(tbody);
+    $('csv-msg').textContent = (rows.length - 1) + ' row(s) shown. Not saved anywhere.';
+  });
 
   // LinkedIn post box
   const JOIN_URL = 'https://rolebasedtraining.in/join.html';
