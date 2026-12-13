@@ -27,6 +27,11 @@
     <p id="count" style="color:#5b6b78"></p>
     <div style="overflow-x:auto"><table><thead><tr><th>Date</th><th>Name</th><th>Phone</th><th>Interest</th><th>Source page</th></tr></thead><tbody id="rows"></tbody></table></div>
   </div>
+  <div id="sheetleads" hidden style="margin-top:32px">
+    <h2 style="font-family:Georgia,serif;color:#0e2b43;margin:0 0 6px;font-size:1.3rem">Sheet leads (Google Sheet)</h2>
+    <p id="sl-count" style="color:#5b6b78"></p>
+    <div style="overflow-x:auto"><table><thead><tr><th>ID</th><th>Name</th><th>Phone</th><th>Interest</th><th>Status</th><th>Next action</th><th>Last contacted</th></tr></thead><tbody id="sl-rows"></tbody></table></div>
+  </div>
   <div id="tracker" hidden style="margin-top:32px;background:#fff;border:1px solid #e3ded3;border-radius:14px;padding:24px">
     <h2 style="font-family:Georgia,serif;color:#0e2b43;margin:0 0 6px;font-size:1.3rem">Tracking sheet</h2>
     <p style="color:#5b6b78;margin:0 0 12px">Press "Load sheet data" above to fill this table from your Google Sheet. Or pick a CSV file (File → Download → .csv in Google Sheets). Shown only in this browser; nothing is saved.</p>
@@ -69,8 +74,22 @@
   onAuthStateChanged(auth, user => {
     const signedIn = !!user;
     $('login').hidden = signedIn; $('list').hidden = !signedIn; $('signout').hidden = !signedIn; $('refresh').hidden = !signedIn; $('postbox').hidden = !signedIn; $('tracker').hidden = !signedIn;
-    if (signedIn) { loadLeads(); loadSheetLink(); }
+    $('sheetleads').hidden = !signedIn;
+    if (signedIn) { loadLeads(); loadSheetLink(); loadSheetLeads(); }
   });
+  async function loadSheetLeads(){
+    $('sl-rows').textContent = '';
+    try {
+      const snap = await getDocs(collection(db, 'sheet_leads'));
+      const list = snap.docs.map(d => d.data()).sort((a, b) => String(a.leadId).localeCompare(String(b.leadId)));
+      list.forEach(x => {
+        const tr = document.createElement('tr');
+        [x.leadId, x.name, x.phone, x.interest, x.status, x.nextAction, x.lastContacted].forEach(v => { const td = document.createElement('td'); td.textContent = v || ''; tr.appendChild(td); });
+        $('sl-rows').appendChild(tr);
+      });
+      $('sl-count').textContent = list.length + ' lead(s) from the sheet';
+    } catch (e) { $('sl-count').textContent = 'Could not load sheet leads: ' + e.message; }
+  }
   let sheetUrl = '';
   async function loadSheetLink(){
     try {
