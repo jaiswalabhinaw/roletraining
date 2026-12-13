@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Free Sizing Calculators | RoleBasedTraining.in</title>
+<title>Free Bandwidth, Backup, RAID, DR and Sizing Calculator | Discovery Checklist</title>
 <meta name="description" content="Free online bandwidth, backup storage, RAID, SLA uptime, RPO/RTO, data centre power, IOPS and licence calculators, with a discovery checklist. Every formula is shown.">
 <meta name="keywords" content="bandwidth calculator, backup storage calculator, RAID calculator, SLA uptime calculator, RPO RTO calculator, data centre power calculator, IOPS calculator, sizing calculator, discovery checklist, presales sizing, DR bandwidth calculator, licence core calculator">
 <meta name="robots" content="index,follow,max-image-preview:large">
@@ -58,6 +58,7 @@
 .dc .cpanel.hidden{display:none}
 .dc select{width:100%;padding:8px 10px;border:1px solid #cfd9e0;border-radius:8px;font:inherit;background:#fff}
 .dc .field select{grid-column:1/-1}
+.dc .calc>*,.dc .panel{min-width:0}.dc td,.dc th{overflow-wrap:anywhere}
 @media(max-width:900px){.dc .calc{grid-template-columns:1fr}.dc .hero h1{font-size:2.2rem}.dc .join{padding:30px 20px}}
 @media(max-width:600px){.dc .wrap{padding:0 18px}.dc .field{grid-template-columns:1fr}.dc .field input{width:100%}}
 </style>
@@ -301,11 +302,11 @@ raid:{title:'RAID usable capacity',inputs:[
 sla:{title:'SLA uptime and allowed downtime',inputs:[
  {k:'avail',label:'Availability promised',def:99.9,unit:'%'}],
  run:function(v){var down=(100-v.avail)/100;var lv=[99,99.5,99.9,99.95,99.99,99.999];
-  var txt=lv.map(function(a){return a+'%: '+fmtDur((100-a)/100*525600);}).join(' · ');
-  return [['Downtime per year',fmtDur(down*525600),'Minutes in a year (525,600) × (1 − availability)'],
+  var rows=[['Downtime per year',fmtDur(down*525600),'Minutes in a year (525,600) × (1 − availability)'],
   ['Downtime per month (average month)',fmtDur(down*43833.6),'Average month = 30.44 days (43,833.6 minutes)'],
-  ['Downtime per week',fmtDur(down*10080),'Minutes in a week (10,080) × (1 − availability)'],
-  ['Common levels, per year',txt,'Same formula for each level']];}},
+  ['Downtime per week',fmtDur(down*10080),'Minutes in a week (10,080) × (1 − availability)']];
+  lv.forEach(function(a){rows.push(['Yearly downtime at '+a+'%',fmtDur((100-a)/100*525600),'Same formula at the common level']);});
+  return rows;}},
 rpo:{title:'RPO and RTO check',inputs:[
  {k:'change',label:'Data changed per day',def:240,unit:'GB'},
  {k:'rpo',label:'RPO (maximum data loss)',def:15,unit:'minutes'},
