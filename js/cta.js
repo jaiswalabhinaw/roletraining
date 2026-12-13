@@ -9,3 +9,18 @@
   a.textContent = 'Free sizing calculators →';
   document.body.appendChild(a);
 })();
+
+/* WhatsApp buttons: add an English message that names the page the visitor came from */
+(function(){
+  var pageName = (document.title || '').split('|')[0].trim() || 'website';
+  document.querySelectorAll('a[href*="wa.me/918756680477"]').forEach(function(a){
+    try {
+      var u = new URL(a.href);
+      var old = u.searchParams.get('text');
+      var msg = old ? old + ' (Source: ' + pageName + ')'
+                    : 'Hello, I came from the "' + pageName + '" page on rolebasedtraining.in. Please share the details.';
+      u.searchParams.set('text', msg);
+      a.href = u.toString();
+    } catch (e) {}
+  });
+})();
