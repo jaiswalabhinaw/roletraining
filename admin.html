@@ -15,7 +15,7 @@
 .adm .out{background:#0e2b43;color:#fff;height:40px;padding:0 16px;border-radius:10px;border:0;cursor:pointer}
 </style></head><body>
 <div class="adm">
-  <div class="bar"><h1>Leads</h1><button id="signout" class="out" type="button" hidden>Sign out</button></div>
+  <div class="bar"><h1>Leads</h1><div style="display:flex;gap:10px"><button id="refresh" class="out" type="button" hidden>Refresh</button><button id="signout" class="out" type="button" hidden>Sign out</button></div></div>
   <form id="login" hidden>
     <label>Admin email<input name="email" type="email" autocomplete="username" required></label>
     <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
@@ -48,7 +48,7 @@
   }
   onAuthStateChanged(auth, user => {
     const signedIn = !!user;
-    $('login').hidden = signedIn; $('list').hidden = !signedIn; $('signout').hidden = !signedIn;
+    $('login').hidden = signedIn; $('list').hidden = !signedIn; $('signout').hidden = !signedIn; $('refresh').hidden = !signedIn;
     if (signedIn) loadLeads();
   });
   $('login').addEventListener('submit', async e => {
@@ -57,5 +57,6 @@
     catch (err) { $('msg').textContent = 'Sign-in failed. Check the email and password.'; }
   });
   $('signout').addEventListener('click', () => signOut(auth));
+  $('refresh').addEventListener('click', () => { $('count').textContent = 'Loading...'; loadLeads(); });
 </script>
 </body></html>
