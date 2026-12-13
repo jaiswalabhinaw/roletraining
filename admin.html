@@ -25,12 +25,12 @@
   <div id="list" hidden>
     <p><a id="sheet" class="out" target="_blank" rel="noopener" hidden style="display:inline-block;text-decoration:none;color:#fff;padding:10px 16px;border-radius:10px;background:#0e2b43">Open tracking sheet</a> <span id="sheet-msg" style="color:#b03a2e"></span></p>
     <p id="count" style="color:#5b6b78"></p>
-    <table><thead><tr><th>Date</th><th>Name</th><th>Phone</th><th>Interest</th><th>Source page</th></tr></thead><tbody id="rows"></tbody></table>
+    <div style="overflow-x:auto"><table><thead><tr><th>Date</th><th>Name</th><th>Phone</th><th>Interest</th><th>Source page</th></tr></thead><tbody id="rows"></tbody></table></div>
   </div>
   <div id="tracker" hidden style="margin-top:32px;background:#fff;border:1px solid #e3ded3;border-radius:14px;padding:24px">
     <h2 style="font-family:Georgia,serif;color:#0e2b43;margin:0 0 6px;font-size:1.3rem">Tracking sheet</h2>
     <p style="color:#5b6b78;margin:0 0 12px">In Google Sheets choose File → Download → Comma-separated values (.csv), then pick that file here. It is shown only in this browser and is not saved or published.</p>
-    <input id="csv" type="file" accept=".csv,text/csv">
+    <input id="csv" type="file" accept=".csv,text/csv" style="max-width:100%">
     <p id="csv-msg" style="color:#5b6b78"></p>
     <div style="overflow-x:auto"><table id="csv-table"></table></div>
   </div>
@@ -76,7 +76,7 @@
       const t = await getDoc(doc(db, 'config', 'tracking'));
       const url = t.exists() ? t.data().url : '';
       if (url && typeof url === 'string' && url.startsWith('https://')) { $('sheet').href = url; $('sheet').hidden = false; $('sheet-msg').textContent = ''; }
-      else { $('sheet').hidden = true; $('sheet-msg').textContent = 'Tracking sheet link not set (Firestore: config → tracking, field url).'; }
+      else { $('sheet').hidden = true; $('sheet-msg').textContent = ''; }
     } catch (e) { $('sheet-msg').textContent = 'Could not read tracking link: ' + e.message; }
   }
   $('login').addEventListener('submit', async e => {
