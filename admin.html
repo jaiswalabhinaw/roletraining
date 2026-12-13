@@ -34,6 +34,33 @@
 .adm table.resp td input[type=date]{height:30px!important;font-size:.85rem!important}
 .adm table.resp td a{font-size:.85rem}
 .adm textarea.notes{width:220px!important;min-height:30px!important;padding:4px 8px;border:1px solid #cdd7de;border-radius:6px;font:inherit;font-size:.85rem;line-height:1.3;resize:vertical;white-space:pre-wrap}
+/* ---- Polish: cleaner buttons, tabs, toolbar and panels ---- */
+.adm{background:linear-gradient(180deg,#f7f9fc,#eef2f7);padding:28px 22px;border-radius:20px;box-shadow:0 10px 30px rgba(14,43,67,.06)}
+.adm h1{font-size:1.7rem;letter-spacing:-.01em}
+.adm h2{font-family:Georgia,serif;color:#0e2b43;font-size:1.2rem;margin:0 0 4px}
+.adm .bar{gap:12px}
+.adm .bar > div{display:flex;gap:8px;flex-wrap:wrap}
+.adm .out,.adm button{height:40px;padding:0 16px;border-radius:10px;font:600 .92rem system-ui,-apple-system,sans-serif;letter-spacing:.01em;display:inline-flex;align-items:center;justify-content:center;line-height:1;text-decoration:none;white-space:nowrap;transition:transform .08s,box-shadow .15s}
+.adm .out:hover,.adm button:hover{box-shadow:0 4px 12px rgba(14,43,67,.18);transform:translateY(-1px)}
+.adm button:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+#tabs{display:inline-flex!important;flex-wrap:wrap;gap:4px;background:#e3e9f1;padding:4px;border-radius:12px;margin-top:18px}
+#tabs button{background:transparent;color:#4a5b69;box-shadow:none;height:36px}
+#tabs button.on{background:#0e2b43;color:#fff;box-shadow:0 2px 8px rgba(14,43,67,.2)}
+#tabs button:hover{transform:none}
+.adm .panel{border-radius:16px;padding:22px;border:1px solid #e6ebf1;box-shadow:0 1px 2px rgba(14,43,67,.04),0 6px 20px rgba(14,43,67,.06)}
+.adm input,.adm select,.adm textarea{border:1px solid #d5dde6;background:#fff;color:#172b3d;outline:none}
+.adm input:focus,.adm select:focus,.adm textarea:focus{border-color:#0e2b43;box-shadow:0 0 0 3px rgba(14,43,67,.12)}
+#ct-toolbar{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin:12px 0}
+#ct-toolbar > *{width:100%;min-width:0!important;margin:0}
+#ct-toolbar > input[type=search]{grid-column:1/-1}
+#ct-stages{gap:6px!important}
+#ct-stages button.chip{height:32px;border-radius:999px;background:#fff;color:#0e2b43;border:1px solid #cdd7de;padding:0 12px;font-weight:600}
+#ct-stages button.on-chip{height:32px;border-radius:999px;background:#0e2b43;color:#fff;border:1px solid #0e2b43;padding:0 12px;font-weight:600}
+.adm .kpi{border-radius:14px;padding:14px 14px 12px;box-shadow:0 1px 2px rgba(14,43,67,.04)}
+.adm .kpi > div:first-child{font-size:1.5rem}
+.adm table.resp th{font-size:.74rem;letter-spacing:.06em}
+.adm table.resp td{font-size:.86rem}
+@media (max-width:640px){.adm{padding:18px 12px}.adm .panel{padding:16px}.adm .bar h1{font-size:1.4rem}#ct-toolbar{grid-template-columns:1fr 1fr}}
 </style></head><body>
 <div class="adm">
   <div class="bar"><h1>Leads</h1><div style="display:flex;gap:10px"><a id="dash-link" href="admin-dashboard.html" class="out" style="text-decoration:none;display:none">Dashboard</a><button id="refresh" class="out" type="button" hidden>Refresh</button><button id="signout" class="out" type="button" hidden>Sign out</button></div></div>
@@ -76,7 +103,7 @@
       <span id="ct-msg" class="msg" role="status"></span>
     </div>
     <div id="ct-kpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:16px 0"></div>
-    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+    <div id="ct-toolbar">
       <input id="ct-search" type="search" placeholder="Search name or phone" style="flex:1;min-width:180px;height:40px;padding:0 12px;border:1px solid #cdd7de;border-radius:10px;font:inherit">
       <select id="ct-status" style="height:40px;padding:0 10px;border:1px solid #cdd7de;border-radius:10px;font:inherit;background:#fff"><option value="">All statuses</option></select>
       <select id="ct-tpl" title="Message template" style="height:40px;padding:0 10px;border:1px solid #cdd7de;border-radius:10px;font:inherit;background:#fff"></select>
@@ -137,8 +164,8 @@
     const leadsOn = on && t === 'leads', contactsOn = on && t === 'contacts';
     $('list').hidden = !leadsOn; $('sheetleads').hidden = !leadsOn; $('postbox').hidden = !leadsOn;
     $('contacts').hidden = !contactsOn;
-    $('tab-leads').style.opacity = t === 'leads' ? '1' : '.55';
-    $('tab-contacts').style.opacity = t === 'contacts' ? '1' : '.55';
+    $('tab-leads').classList.toggle('on', t === 'leads');
+    $('tab-contacts').classList.toggle('on', t === 'contacts');
   }
   let slData = [];
   const STATUSES = ['New','Follow-up needed','Contacted','Qualified','Enrolled','Not interested'];
@@ -289,7 +316,7 @@
     box.textContent = '';
     chips.forEach(([key, label, n]) => {
       const on = ctStage === key;
-      const b = el('button', label + ' (' + n + ')', { type: 'button', style: 'height:34px;padding:0 12px;border-radius:999px;border:1px solid #0e2b43;font:inherit;font-size:.85rem;cursor:pointer;background:' + (on ? '#0e2b43' : '#fff') + ';color:' + (on ? '#fff' : '#0e2b43') });
+      const b = el('button', label + ' (' + n + ')', { type: 'button', className: on ? 'on-chip' : 'chip' });
       b.addEventListener('click', () => { ctStage = key; ctRender(); });
       box.appendChild(b);
     });
