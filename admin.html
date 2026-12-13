@@ -61,6 +61,25 @@
     <p id="sl-count" style="color:#5b6b78"></p>
     <div class="scroll"><table class="resp"><thead><tr><th>ID</th><th>Name</th><th>Phone</th><th>Interest</th><th>Status</th><th>Next action</th><th>Follow-up date</th><th>Last contact</th><th>Notes</th><th>Contact</th></tr></thead><tbody id="sl-rows"></tbody></table></div>
   </div>
+  <div id="contacts" class="panel" hidden style="margin-top:32px">
+    <h2 style="font-family:Georgia,serif;color:#0e2b43;margin:0 0 6px;font-size:1.3rem">Contacts (CSV)</h2>
+    <p style="color:#5b6b78;margin:0 0 12px">CSV ki pehli line mein headers hon: name, phone, interest, notes (koi bhi order chalega). Jo number pehle se hai wo skip ho jayega.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+      <input id="ct-file" type="file" accept=".csv,text/csv">
+      <button id="ct-upload" class="out" type="button">Upload CSV</button>
+      <span id="ct-msg" class="msg" role="status"></span>
+    </div>
+    <div id="ct-kpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:16px 0"></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+      <input id="ct-search" type="search" placeholder="Search name or phone" style="flex:1;min-width:180px;height:40px;padding:0 12px;border:1px solid #cdd7de;border-radius:10px;font:inherit">
+      <select id="ct-status" style="height:40px;padding:0 10px;border:1px solid #cdd7de;border-radius:10px;font:inherit;background:#fff"><option value="">All statuses</option></select>
+      <select id="ct-tpl" title="Message template" style="height:40px;padding:0 10px;border:1px solid #cdd7de;border-radius:10px;font:inherit;background:#fff"></select>
+      <button id="ct-today" class="out" type="button">Aaj ke 5 (fresh)</button>
+      <button id="ct-all" class="out" type="button">Sab dikhao</button>
+    </div>
+    <p id="ct-count" style="color:#5b6b78"></p>
+    <div class="scroll"><table class="resp"><thead><tr><th>Name</th><th>Phone</th><th>Interest</th><th>Status</th><th>Follow-up date</th><th>Last contact</th><th>Notes</th><th>Contact</th></tr></thead><tbody id="ct-rows"></tbody></table></div>
+  </div>
   <div id="postbox" hidden style="margin-top:32px;background:#fff;border:1px solid #e3ded3;border-radius:14px;padding:24px">
     <h2 style="font-family:Georgia,serif;color:#0e2b43;margin:0 0 6px;font-size:1.3rem">LinkedIn post</h2>
     <p style="color:#5b6b78;margin:0 0 12px">Write the post, add a link if needed, then save it as a draft or send it to LinkedIn through Zapier.</p>
@@ -77,7 +96,7 @@
 <script type="module">
   import { auth, db } from './js/firebase.js';
   import { signInWithEmailAndPassword, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js';
-  import { collection, query, orderBy, limit, getDocs, addDoc, getDoc, updateDoc, doc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js';
+  import { collection, query, orderBy, limit, getDocs, addDoc, getDoc, updateDoc, doc, serverTimestamp, writeBatch } from 'https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js';
   const $ = id => document.getElementById(id);
   async function loadLeads(){
     $('rows').textContent = '';
@@ -97,7 +116,8 @@
     const signedIn = !!user;
     $('login').hidden = signedIn; $('list').hidden = !signedIn; $('signout').hidden = !signedIn; $('refresh').hidden = !signedIn; $('postbox').hidden = !signedIn;
     $('sheetleads').hidden = !signedIn;
-    if (signedIn) { loadLeads(); loadSheetLeads(); }
+    $('contacts').hidden = !signedIn;
+    if (signedIn) { loadLeads(); loadSheetLeads(); loadContacts(); }
   });
   let slData = [];
   const STATUSES = ['New','Follow-up needed','Contacted','Qualified','Enrolled','Not interested'];
@@ -202,7 +222,138 @@
     catch (err) { $('msg').textContent = 'Sign-in failed. Check the email and password.'; }
   });
   $('signout').addEventListener('click', () => signOut(auth));
-  $('refresh').addEventListener('click', () => { $('count').textContent = 'Loading...'; $('sl-count').textContent = 'Loading...'; loadLeads(); loadSheetLeads(); });
+  $('refresh').addEventListener('click', () => { $('count').textContent = 'Loading...'; $('sl-count').textContent = 'Loading...'; loadLeads(); loadSheetLeads(); loadContacts(); });
+
+  // ---- Contacts module: CSV upload and daily calling ----
+  let ctData = [];
+  let ctToday = false;
+  const ctSay = t => { $('ct-msg').textContent = t; };
+  const ctCol = 'contacts';
+  async function loadContacts(){
+    try {
+      const snap = await getDocs(collection(db, ctCol));
+      ctData = snap.docs.map(d => ({ ...d.data(), docId: d.id })).sort((a, b) => (a.seq || 0) - (b.seq || 0));
+      ctRender();
+    } catch (e) { $('ct-count').textContent = 'Could not load contacts: ' + e.message; }
+  }
+  function parseCsv(text){
+    const rows = []; let row = [], cell = '', q = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (q) { if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
+      else if (c === '"') q = true;
+      else if (c === ',') { row.push(cell); cell = ''; }
+      else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+      else cell += c;
+    }
+    if (cell || row.length) { row.push(cell); rows.push(row); }
+    return rows.filter(r => r.some(v => v.trim()));
+  }
+  async function ctUpload(){
+    const f = $('ct-file').files[0];
+    if (!f) return ctSay('Pehle CSV file chuniye.');
+    try {
+      const rows = parseCsv((await f.text()).replace(/^﻿/, ''));
+      if (rows.length < 2) return ctSay('File khali lag rahi hai.');
+      const hd = rows[0].map(h => h.trim().toLowerCase());
+      const col = re => hd.findIndex(h => re.test(h));
+      const iN = col(/name/), iP = col(/phone|mobile|number|contact/), iI = col(/interest|course|topic/), iO = col(/note|remark/);
+      if (iP < 0) return ctSay('CSV mein phone/mobile wala column nahi mila.');
+      const have = new Set(ctData.map(x => String(x.phoneKey || '')));
+      const base = Date.now();
+      const fresh = []; let dup = 0, bad = 0;
+      rows.slice(1).forEach(r => {
+        let d = digitsOf(r[iP]);
+        if (d.length === 10) d = '91' + d;
+        if (d.length < 10) { bad++; return; }
+        if (have.has(d)) { dup++; return; }
+        have.add(d);
+        fresh.push({ name: (iN >= 0 ? r[iN] : '').trim().slice(0, 100), phone: '+' + d, phoneKey: d, interest: (iI >= 0 ? r[iI] : '').trim().slice(0, 100), notes: (iO >= 0 ? r[iO] : '').trim().slice(0, 1000), status: 'New', seq: base + fresh.length, createdAt: serverTimestamp() });
+      });
+      for (let i = 0; i < fresh.length; i += 400) {
+        const b = writeBatch(db);
+        fresh.slice(i, i + 400).forEach(c => b.set(doc(collection(db, ctCol)), c));
+        await b.commit();
+      }
+      await loadContacts();
+      ctSay(fresh.length + ' added, ' + dup + ' duplicate skipped, ' + bad + ' invalid number skipped.');
+    } catch (e) { ctSay('Upload failed: ' + e.message); }
+  }
+  async function ctSave(docId, patch){
+    try {
+      await updateDoc(doc(db, ctCol, docId), { ...patch, updatedAt: serverTimestamp() });
+      const x = ctData.find(d => d.docId === docId);
+      if (x) Object.assign(x, patch);
+      ctRender();
+    } catch (e) { ctSay('Could not save: ' + e.message); }
+  }
+  async function ctLog(x, type){
+    x.lastContactAt = new Date(); x.lastContactType = type;
+    $('ct-rows').querySelectorAll('[data-ctlast]').forEach(td => { if (td.dataset.ctlast === x.docId) td.textContent = lastText(x); });
+    try { await updateDoc(doc(db, ctCol, x.docId), { lastContactAt: serverTimestamp(), lastContactType: type }); }
+    catch (e) { ctSay('Could not log contact: ' + e.message); }
+  }
+  function ctRender(){
+    const cnt = s => ctData.filter(x => x.status === s).length;
+    const due = ctData.filter(x => x.followUp && x.followUp <= todayIso() && !DONE.includes(x.status)).length;
+    const cards = [['Total', ctData.length], ['New (fresh)', cnt('New')], ['Contacted', cnt('Contacted')], ['Follow-ups due', due]];
+    $('ct-kpis').textContent = '';
+    cards.forEach(([label, val]) => {
+      const c = el('div', '', { className: 'kpi' });
+      c.appendChild(el('div', String(val), { style: 'font-size:1.4rem;font-weight:700;color:#0e2b43' }));
+      c.appendChild(el('div', label, { style: 'color:#5b6b78;font-size:.85rem' }));
+      $('ct-kpis').appendChild(c);
+    });
+    const q = $('ct-search').value.trim().toLowerCase();
+    const qd = digitsOf(q);
+    const st = $('ct-status').value;
+    let shown = ctData.filter(x => (!st || x.status === st) && (!q || String(x.name || '').toLowerCase().includes(q) || (qd && String(x.phoneKey || '').includes(qd))));
+    if (ctToday) shown = shown.filter(x => x.status === 'New').slice(0, 5);
+    $('ct-rows').textContent = '';
+    shown.forEach(x => {
+      const tr = el('tr', '');
+      tr.appendChild(el('td', x.name || ''));
+      tr.appendChild(el('td', x.phone || ''));
+      tr.appendChild(el('td', x.interest || ''));
+      const sTd = el('td', '');
+      const sel = el('select', '', { style: 'height:30px;border:1px solid #cdd7de;border-radius:8px;font:inherit;background:#fff' });
+      const opts = STATUSES.includes(x.status) ? STATUSES : [x.status || 'New', ...STATUSES];
+      opts.forEach(o => sel.appendChild(el('option', o, { value: o, selected: o === x.status })));
+      sel.addEventListener('change', () => ctSave(x.docId, { status: sel.value }));
+      sTd.appendChild(sel); tr.appendChild(sTd);
+      const fTd = el('td', '');
+      const fInp = el('input', '', { type: 'date', value: x.followUp || '', style: 'height:30px;border:1px solid #cdd7de;border-radius:8px;padding:0 6px;font:inherit' });
+      if (x.followUp && x.followUp <= todayIso() && !DONE.includes(x.status)) fInp.style.borderColor = '#c0392b';
+      fInp.addEventListener('change', () => ctSave(x.docId, { followUp: fInp.value || '' }));
+      fTd.appendChild(fInp); tr.appendChild(fTd);
+      const lTd = el('td', lastText(x)); lTd.dataset.ctlast = x.docId; tr.appendChild(lTd);
+      const nTd = el('td', '');
+      const inp = el('textarea', '', { value: x.notes || '', className: 'notes', rows: 2, placeholder: 'Add note' });
+      inp.addEventListener('change', () => ctSave(x.docId, { notes: inp.value.trim().slice(0, 1000) }));
+      nTd.appendChild(inp); tr.appendChild(nTd);
+      const cTd = el('td', '');
+      const d = digitsOf(x.phone);
+      if (d) {
+        const msg = encodeURIComponent(fillTpl(TEMPLATES[Number($('ct-tpl').value) || 0][1], x));
+        const wa = el('a', 'WhatsApp', { href: 'https://wa.me/' + d + '?text=' + msg, target: '_blank', rel: 'noopener', style: 'margin-right:10px;color:#0e2b43;font-weight:700' });
+        wa.addEventListener('click', () => ctLog(x, 'WhatsApp'));
+        const call = el('a', 'Call', { href: 'tel:+' + d, style: 'color:#0e2b43;font-weight:700' });
+        call.addEventListener('click', () => ctLog(x, 'Call'));
+        cTd.appendChild(wa); cTd.appendChild(call);
+      }
+      tr.appendChild(cTd);
+      $('ct-rows').appendChild(tr);
+    });
+    $('ct-count').textContent = shown.length + ' of ' + ctData.length + ' contact(s) shown' + (ctToday ? ' (aaj ke 5 fresh)' : '');
+  }
+  STATUSES.forEach(s => $('ct-status').appendChild(el('option', s, { value: s })));
+  TEMPLATES.forEach(([name], i) => $('ct-tpl').appendChild(el('option', name, { value: String(i) })));
+  $('ct-upload').addEventListener('click', ctUpload);
+  $('ct-search').addEventListener('input', ctRender);
+  $('ct-status').addEventListener('change', ctRender);
+  $('ct-tpl').addEventListener('change', ctRender);
+  $('ct-today').addEventListener('click', () => { ctToday = true; ctRender(); });
+  $('ct-all').addEventListener('click', () => { ctToday = false; ctRender(); });
 
   // LinkedIn post box
   const JOIN_URL = 'https://rolebasedtraining.in/join.html';
