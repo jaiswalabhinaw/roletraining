@@ -26,11 +26,23 @@
     <p id="count" style="color:#5b6b78"></p>
     <table><thead><tr><th>Date</th><th>Name</th><th>Phone</th><th>Interest</th><th>Source page</th></tr></thead><tbody id="rows"></tbody></table>
   </div>
+  <div id="postbox" hidden style="margin-top:32px;background:#fff;border:1px solid #e3ded3;border-radius:14px;padding:24px">
+    <h2 style="font-family:Georgia,serif;color:#0e2b43;margin:0 0 6px;font-size:1.3rem">LinkedIn post</h2>
+    <p style="color:#5b6b78;margin:0 0 12px">Write the post, add a link if needed, then save it as a draft or send it to LinkedIn through Zapier.</p>
+    <textarea id="post-text" rows="10" style="width:100%;border:1px solid #cdd7de;border-radius:10px;padding:12px;font:inherit;box-sizing:border-box"></textarea>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+      <button id="add-join" class="out" type="button">Add join link</button>
+      <button id="add-presales" class="out" type="button">Add presales link</button>
+      <button id="save-draft" class="out" type="button">Save draft</button>
+      <button id="send-li" class="out" type="button">Send to LinkedIn</button>
+    </div>
+    <div id="post-msg" class="msg" role="status" style="margin-top:10px"></div>
+  </div>
 </div>
 <script type="module">
   import { auth, db } from './js/firebase.js';
   import { signInWithEmailAndPassword, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js';
-  import { collection, query, orderBy, limit, getDocs } from 'https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js';
+  import { collection, query, orderBy, limit, getDocs, addDoc, getDoc, doc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js';
   const $ = id => document.getElementById(id);
   async function loadLeads(){
     $('rows').textContent = '';
@@ -48,7 +60,7 @@
   }
   onAuthStateChanged(auth, user => {
     const signedIn = !!user;
-    $('login').hidden = signedIn; $('list').hidden = !signedIn; $('signout').hidden = !signedIn; $('refresh').hidden = !signedIn;
+    $('login').hidden = signedIn; $('list').hidden = !signedIn; $('signout').hidden = !signedIn; $('refresh').hidden = !signedIn; $('postbox').hidden = !signedIn;
     if (signedIn) loadLeads();
   });
   $('login').addEventListener('submit', async e => {
@@ -58,5 +70,35 @@
   });
   $('signout').addEventListener('click', () => signOut(auth));
   $('refresh').addEventListener('click', () => { $('count').textContent = 'Loading...'; loadLeads(); });
+
+  // LinkedIn post box
+  const JOIN_URL = 'https://rolebasedtraining.in/join.html';
+  const PRESALES_URL = 'https://rolebasedtraining.in/presales.html';
+  const say = t => { $('post-msg').textContent = t; };
+  const postText = () => $('post-text').value.trim().slice(0, 3000);
+  const addLink = u => { const ta = $('post-text'); ta.value = (ta.value ? ta.value + '\n\n' : '') + u; };
+  $('add-join').addEventListener('click', () => addLink(JOIN_URL));
+  $('add-presales').addEventListener('click', () => addLink(PRESALES_URL));
+  $('save-draft').addEventListener('click', async () => {
+    if (!postText()) return say('Write something first.');
+    try {
+      await addDoc(collection(db, 'posts'), { text: postText(), status: 'draft', createdAt: serverTimestamp() });
+      say('Draft saved.');
+    } catch (e) { say('Could not save draft: ' + e.message); }
+  });
+  $('send-li').addEventListener('click', async () => {
+    if (!postText()) return say('Write something first.');
+    if (!confirm('Send this post to LinkedIn now?')) return;
+    try {
+      const cfg = await getDoc(doc(db, 'config', 'zapier'));
+      const url = cfg.exists() ? cfg.data().url : '';
+      if (!url) return say('Zapier webhook URL is not set yet (Firestore: config/zapier, field url).');
+      const text = postText();
+      // Zapier does not answer cross-site requests, so the browser cannot confirm delivery; check the Zap history.
+      await fetch(url, { method: 'POST', mode: 'no-cors', body: new URLSearchParams({ text }) });
+      await addDoc(collection(db, 'posts'), { text, status: 'sent', createdAt: serverTimestamp() });
+      say('Sent to Zapier. If the post does not appear on LinkedIn in a few minutes, check the Zap history in Zapier.');
+    } catch (e) { say('Could not send: ' + e.message); }
+  });
 </script>
 </body></html>
