@@ -383,7 +383,8 @@
     // Default view: only leads nobody has contacted yet. Contacted ones leave this list.
     if (!ctAll && !st) shown = shown.filter(x => !lastDate(x) && x.status === 'New');
     if (ctToday) shown = shown.filter(x => x.status === 'New').slice(0, 5);
-    const H = headersOf(shown);
+    // "All lists" mixes files with different columns, so it uses fixed columns; a single list uses its own headers.
+    const H = ctList === 'all' ? ['Name', 'Phone', 'Interest', 'List'] : headersOf(shown);
     const hr = el('tr', '');
     H.forEach(h => hr.appendChild(el('th', h)));
     ['Status', 'Follow-up date', 'Last contact', 'Notes', 'Contact'].forEach(h => hr.appendChild(el('th', h)));
@@ -392,7 +393,12 @@
     $('ct-rows').textContent = '';
     shown.forEach(x => {
       const tr = el('tr', '');
-      H.forEach((h, i) => tr.appendChild(el('td', cellOf(x, i, h))));
+      H.forEach((h, i) => {
+        const v = ctList === 'all'
+          ? ({ Name: x.name, Phone: x.phone, Interest: x.interest, List: listName(listOf(x)) }[h] || '')
+          : cellOf(x, i, h);
+        tr.appendChild(el('td', v));
+      });
       const sTd = el('td', '');
       const sel = el('select', '', { style: 'height:30px;border:1px solid #cdd7de;border-radius:8px;font:inherit;background:#fff' });
       const opts = STATUSES.includes(x.status) ? STATUSES : [x.status || 'New', ...STATUSES];
