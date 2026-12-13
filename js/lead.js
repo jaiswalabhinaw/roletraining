@@ -14,19 +14,22 @@
     var source = (document.title || '').split('|')[0].trim();
 
     // 1. Save the lead (if the database is reachable)
+    var saved = true;
     try {
-      var fb = await import('js/firebase.js');
+      var fb = await import('./js/firebase.js');
       var fs = await import('https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js');
       await fs.addDoc(fs.collection(fb.db, 'leads'), {
         name: name.slice(0, 100), phone: phone.slice(0, 20), interest: interest.slice(0, 100),
         source: source.slice(0, 150), page: location.pathname.slice(0, 150), createdAt: fs.serverTimestamp()
       });
-    } catch (err) { /* still continue to WhatsApp */ }
+    } catch (err) { saved = false; console.error('Lead save failed:', err); }
 
     // 2. Open WhatsApp with the details filled in
     var msg = 'Hello, I am ' + name + ' (' + phone + '). Interested in: ' + interest + '. Source: ' + source + '.';
     window.open('https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
-    status.textContent = 'Thank you. WhatsApp will open with your details.';
+    status.textContent = saved
+      ? 'Thank you. WhatsApp will open with your details.'
+      : 'WhatsApp will open with your details. (Online save did not work; please also send the message on WhatsApp.)';
     form.reset();
   });
 })();
