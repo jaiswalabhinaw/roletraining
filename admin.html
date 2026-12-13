@@ -16,6 +16,20 @@
 .adm table.resp{width:max-content;min-width:100%}
 .adm table.resp th,.adm table.resp td{white-space:nowrap;min-width:130px;overflow-wrap:normal;border-right:1px solid #eee}
 .adm table.resp th{position:sticky;top:0;z-index:1}
+[hidden]{display:none!important}
+.adm{background:#f4f6f9;border-radius:18px}
+.adm h1,.adm h2{color:#0e2b43}
+.adm .panel{background:#fff;border:1px solid #e3e8ee;border-radius:14px;padding:20px;box-shadow:0 2px 10px rgba(14,43,67,.06)}
+.adm form{max-width:420px;border:1px solid #e3e8ee;box-shadow:0 2px 10px rgba(14,43,67,.06)}
+.adm form label{display:grid;gap:6px;font-weight:600;color:#0e2b43;font-size:.92rem}
+.adm form button[type=submit]{background:#c8962e;color:#0e2b43;margin-top:6px}
+.adm .kpi{background:#fff;border:1px solid #e3e8ee;border-top:3px solid #c8962e;border-radius:12px;padding:12px;box-shadow:0 1px 4px rgba(14,43,67,.05)}
+.adm th{background:#eef2f6;color:#0e2b43;font-size:.82rem;text-transform:uppercase;letter-spacing:.03em}
+.adm table.resp tbody tr:nth-child(even) td{background:#fafbfc}
+.adm table.resp tbody tr:hover td{background:#eef6fc}
+.adm .scroll{overflow:auto;max-height:65vh;border:1px solid #e3e8ee;border-radius:12px;margin-top:12px}
+.adm .scroll table{margin-top:0}
+.adm textarea.notes{width:280px;min-height:58px;max-height:140px;padding:8px 10px;border:1px solid #cdd7de;border-radius:8px;font:inherit;font-size:.9rem;line-height:1.4;resize:vertical;white-space:pre-wrap}
 </style></head><body>
 <div class="adm">
   <div class="bar"><h1>Leads</h1><div style="display:flex;gap:10px"><button id="refresh" class="out" type="button" hidden>Refresh</button><button id="signout" class="out" type="button" hidden>Sign out</button></div></div>
@@ -25,11 +39,11 @@
     <button type="submit">Sign in</button>
     <div id="msg" class="msg" role="status"></div>
   </form>
-  <div id="list" hidden>
+  <div id="list" class="panel" hidden style="margin-top:18px">
     <p id="count" style="color:#5b6b78"></p>
-    <div style="overflow-x:auto"><table class="resp"><thead><tr><th>Date</th><th>Name</th><th>Phone</th><th>Interest</th><th>Source page</th></tr></thead><tbody id="rows"></tbody></table></div>
+    <div class="scroll"><table class="resp"><thead><tr><th>Date</th><th>Name</th><th>Phone</th><th>Interest</th><th>Source page</th></tr></thead><tbody id="rows"></tbody></table></div>
   </div>
-  <div id="sheetleads" hidden style="margin-top:32px">
+  <div id="sheetleads" class="panel" hidden style="margin-top:32px">
     <h2 style="font-family:Georgia,serif;color:#0e2b43;margin:0 0 12px;font-size:1.3rem">Sheet leads (CRM)</h2>
     <div id="kpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:14px"></div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px">
@@ -41,7 +55,7 @@
       <select id="f-tpl" title="Message template" style="height:40px;padding:0 10px;border:1px solid #cdd7de;border-radius:10px;font:inherit;background:#fff"></select>
     </div>
     <p id="sl-count" style="color:#5b6b78"></p>
-    <div style="overflow-x:auto"><table class="resp"><thead><tr><th>ID</th><th>Name</th><th>Phone</th><th>Interest</th><th>Status</th><th>Next action</th><th>Follow-up date</th><th>Last contact</th><th>Notes</th><th>Contact</th></tr></thead><tbody id="sl-rows"></tbody></table></div>
+    <div class="scroll"><table class="resp"><thead><tr><th>ID</th><th>Name</th><th>Phone</th><th>Interest</th><th>Status</th><th>Next action</th><th>Follow-up date</th><th>Last contact</th><th>Notes</th><th>Contact</th></tr></thead><tbody id="sl-rows"></tbody></table></div>
   </div>
   <div id="postbox" hidden style="margin-top:32px;background:#fff;border:1px solid #e3ded3;border-radius:14px;padding:24px">
     <h2 style="font-family:Georgia,serif;color:#0e2b43;margin:0 0 6px;font-size:1.3rem">LinkedIn post</h2>
@@ -107,7 +121,7 @@
     const cards = [['Total', slData.length], ['Follow-up needed', count('Follow-up needed')], ['Contacted', count('Contacted')], ['Qualified', count('Qualified')], ['Enrolled', count('Enrolled')], ['Follow-ups due', dueCount()]];
     $('kpis').textContent = '';
     cards.forEach(([label, val]) => {
-      const c = el('div', '', { style: 'background:#fff;border:1px solid #e3ded3;border-radius:12px;padding:12px' });
+      const c = el('div', '', { className: 'kpi' });
       c.appendChild(el('div', String(val), { style: 'font-size:1.5rem;font-weight:700;color:#0e2b43' }));
       c.appendChild(el('div', label, { style: 'color:#5b6b78;font-size:.85rem' }));
       $('kpis').appendChild(c);
@@ -140,7 +154,7 @@
       fInp.addEventListener('change', () => saveLead(x.docId, { followUp: fInp.value || '' }));
       fTd.appendChild(fInp); tr.appendChild(fTd);
       const lTd = el('td', lastText(x)); lTd.dataset.last = x.docId; tr.appendChild(lTd);
-      const nTd = el('td', ''); const inp = el('input', '', { value: x.notes || '', style: 'height:36px;width:180px;border:1px solid #cdd7de;border-radius:8px;padding:0 8px;font:inherit' });
+      const nTd = el('td', ''); const inp = el('textarea', '', { value: x.notes || '', className: 'notes', rows: 2, placeholder: 'Add note' });
       inp.addEventListener('change', () => saveLead(x.docId, { notes: inp.value.trim().slice(0, 1000) }));
       nTd.appendChild(inp); tr.appendChild(nTd);
       const cTd = el('td', '');
