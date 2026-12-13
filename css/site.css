@@ -459,3 +459,28 @@ body.dark .home-course h2,body.dark .home-course h3,body.dark .home-course p{col
 
 /* Remove retired photo overlays, including older cached markup. */
 .dw-float,.dw-brief,.dw-review{display:none!important}
+
+/* Role introduction carousel and real session */
+.workplace-theme .new-home .role-intro{padding:55px 0 65px;background:#071b2c}
+.role-intro h1{color:#fff;font-size:clamp(1.8rem,3.8vw,3.2rem);max-width:850px;line-height:1.17}
+.role-intro-lead{color:#c6dce1!important;max-width:750px;font-size:1.08rem;margin:18px 0 26px}
+.role-slider{overflow:hidden;border:1px solid #365964;border-radius:16px;background:#103244}
+.role-slider-track{display:flex;transition:transform .6s ease;will-change:transform}
+.role-slide{flex:0 0 100%;min-width:0;padding:30px 35px;box-sizing:border-box}
+.role-slide>span{color:#7eead1;font-size:.76rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.role-slide h2{color:#fff;font-size:clamp(1.35rem,2.6vw,2rem);margin:12px 0}
+.role-slide p{color:#d2e5e8;max-width:760px;line-height:1.7}
+.role-slider-controls{display:flex;gap:14px;align-items:center;margin-top:12px;color:#d5e8e9;font-size:.85rem}
+.role-slider-controls button{background:#173b4d;color:#fff;border:1px solid #476975;border-radius:8px;padding:8px 13px;font:inherit;cursor:pointer}
+.role-slider-controls button:last-child{margin-left:auto}
+.role-intro-video{max-width:950px;margin:48px auto 0}
+.role-intro-video .home-kicker{color:#7eead1}
+.role-intro-video h2{color:#fff;font-size:clamp(1.5rem,2.8vw,2.2rem);margin:8px 0}
+.role-intro-video p{color:#c6dce1;margin:12px 0 22px}
+.role-video-link{display:inline-block;margin-top:14px;color:#a5f4df;text-decoration:underline;text-underline-offset:4px}
+.role-community{display:flex;align-items:center;justify-content:space-between;gap:30px;margin-top:40px;background:#eef8f3;border-radius:16px;padding:28px}
+.role-community h2{color:#092c40;font-size:1.6rem;margin-bottom:8px}
+.role-community p{color:#304c5a;max-width:560px}
+.role-community .home-button{flex-shrink:0;text-align:center}
+@media(max-width:760px){.workplace-theme .new-home .role-intro{padding:32px 0 42px}.role-slide{padding:23px;min-height:245px}.role-community{flex-direction:column;align-items:stretch;padding:23px}.role-intro-video{margin-top:35px}}
+@media(prefers-reduced-motion:reduce){.role-slider-track{transition:none}}
