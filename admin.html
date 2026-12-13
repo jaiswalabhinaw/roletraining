@@ -149,7 +149,8 @@
     ['Follow-up', 'Hi {name}, just following up on your enquiry{interest}. Would you like a quick demo call?'],
     ['Demo reminder', 'Hi {name}, a reminder from RoleBasedTraining about your enquiry{interest}. Let me know if you have any questions.']
   ];
-  const fillTpl = (t, x) => t.replace('{name}', x.name || '').replace('{interest}', x.interest ? ' about ' + x.interest : '');
+  // If the name is unknown, the message says "Hi there" instead of "Hi ,".
+  const fillTpl = (t, x) => t.replace('{name}', (x.name || '').trim() || 'there').replace('{interest}', x.interest ? ' about ' + x.interest : '');
   const todayIso = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
   const dueCount = () => slData.filter(x => x.followUp && x.followUp <= todayIso() && !DONE.includes(x.status)).length;
   const lastDate = x => (x.lastContactAt && x.lastContactAt.toDate) ? x.lastContactAt.toDate() : (x.lastContactAt instanceof Date ? x.lastContactAt : null);
