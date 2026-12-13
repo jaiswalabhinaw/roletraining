@@ -82,7 +82,7 @@
       <button id="ct-all" class="out" type="button">Sab dikhao</button>
     </div>
     <p id="ct-count" style="color:#5b6b78"></p>
-    <div class="scroll"><table class="resp"><thead><tr><th>Name</th><th>Phone</th><th>Interest</th><th>Status</th><th>Follow-up date</th><th>Last contact</th><th>Notes</th><th>Contact</th></tr></thead><tbody id="ct-rows"></tbody></table></div>
+    <div class="scroll"><table class="resp"><thead id="ct-head"></thead><tbody id="ct-rows"></tbody></table></div>
   </div>
   <div id="postbox" hidden style="margin-top:32px;background:#fff;border:1px solid #e3ded3;border-radius:14px;padding:24px">
     <h2 style="font-family:Georgia,serif;color:#0e2b43;margin:0 0 6px;font-size:1.3rem">LinkedIn post</h2>
@@ -291,7 +291,7 @@
         if (d.length < 10) { bad++; return; }
         if (have.has(d)) { dup++; return; }
         have.add(d);
-        fresh.push({ name: (iN >= 0 ? r[iN] : '').trim().slice(0, 100), phone: '+' + d, phoneKey: d, interest: (iI >= 0 ? r[iI] : '').trim().slice(0, 100), notes: (iO >= 0 ? r[iO] : '').trim().slice(0, 1000), status: 'New', seq: base + fresh.length, createdAt: serverTimestamp() });
+        fresh.push({ name: (iN >= 0 ? r[iN] : '').trim().slice(0, 100), phone: '+' + d, phoneKey: d, interest: (iI >= 0 ? r[iI] : '').trim().slice(0, 100), notes: (iO >= 0 ? r[iO] : '').trim().slice(0, 1000), headers: rows[0].map((h, i) => (h.trim() || 'Column ' + (i + 1)).slice(0, 60)), values: r.map(v => String(v).trim().slice(0, 300)), status: 'New', seq: base + fresh.length, createdAt: serverTimestamp() });
       });
       for (let i = 0; i < fresh.length; i += 400) {
         const b = writeBatch(db);
@@ -316,6 +316,10 @@
     try { await updateDoc(doc(db, ctCol, x.docId), { lastContactAt: serverTimestamp(), lastContactType: type }); }
     catch (e) { ctSay('Could not log contact: ' + e.message); }
   }
+  // Column names come from the uploaded file itself; older rows fall back to name/phone/interest.
+  const headersOf = () => (ctData.find(x => Array.isArray(x.headers)) || {}).headers || ['Name', 'Phone', 'Interest'];
+  const legacyField = h => { const s = h.toLowerCase(); if (/name/.test(s)) return 'name'; if (/phone|mobile|number|contact/.test(s)) return 'phone'; if (/interest|course|topic/.test(s)) return 'interest'; return null; };
+  const cellOf = (x, i, h) => Array.isArray(x.values) ? (x.values[i] || '') : (x[legacyField(h)] || '');
   function ctRender(){
     const cnt = s => ctData.filter(x => x.status === s).length;
     const due = ctData.filter(x => x.followUp && x.followUp <= todayIso() && !DONE.includes(x.status)).length;
@@ -332,12 +336,16 @@
     const st = $('ct-status').value;
     let shown = ctData.filter(x => (!st || x.status === st) && (!q || String(x.name || '').toLowerCase().includes(q) || (qd && String(x.phoneKey || '').includes(qd))));
     if (ctToday) shown = shown.filter(x => x.status === 'New').slice(0, 5);
+    const H = headersOf();
+    const hr = el('tr', '');
+    H.forEach(h => hr.appendChild(el('th', h)));
+    ['Status', 'Follow-up date', 'Last contact', 'Notes', 'Contact'].forEach(h => hr.appendChild(el('th', h)));
+    $('ct-head').textContent = '';
+    $('ct-head').appendChild(hr);
     $('ct-rows').textContent = '';
     shown.forEach(x => {
       const tr = el('tr', '');
-      tr.appendChild(el('td', x.name || ''));
-      tr.appendChild(el('td', x.phone || ''));
-      tr.appendChild(el('td', x.interest || ''));
+      H.forEach((h, i) => tr.appendChild(el('td', cellOf(x, i, h))));
       const sTd = el('td', '');
       const sel = el('select', '', { style: 'height:30px;border:1px solid #cdd7de;border-radius:8px;font:inherit;background:#fff' });
       const opts = STATUSES.includes(x.status) ? STATUSES : [x.status || 'New', ...STATUSES];
