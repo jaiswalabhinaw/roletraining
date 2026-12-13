@@ -86,6 +86,7 @@
       <button id="ct-today" class="out" type="button">Aaj ke 5 (fresh)</button>
       <button id="ct-all" class="out" type="button">Sab dikhao (contacted bhi)</button>
     </div>
+    <div id="ct-stages" style="display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 12px"></div>
     <p id="ct-count" style="color:#5b6b78"></p>
     <div class="scroll"><table class="resp"><thead id="ct-head"></thead><tbody id="ct-rows"></tbody></table></div>
   </div>
@@ -249,6 +250,9 @@
   let ctToday = false;
   let ctAll = false;
   let ctList = 'all';
+  let ctStage = 'all';
+  // Pipeline stages for contacts, in order. The first contact moves a lead from New to Contacted.
+  const PIPELINE = ['New', 'Contacted', 'Interested', 'Demo', 'Enrolled', 'Not interested'];
   let ctMeta = {};
   const listOf = x => x.list || '_old';
   const listName = id => (ctMeta[id] && ctMeta[id].name) || (id === '_old' ? 'Earlier upload' : id);
@@ -268,6 +272,20 @@
     hb.textContent = ctList === 'all' ? 'Select a list to hide' : (isHidden(ctList) ? 'Show this list' : 'Hide this list');
     hb.disabled = ctList === 'all';
     hb.style.opacity = ctList === 'all' ? '.5' : '1';
+  }
+  // Stage chips: counts per pipeline stage for the chosen list. Click a chip to filter.
+  function renderStages(){
+    const base = ctData.filter(x => ctList === 'all' ? !isHidden(listOf(x)) : listOf(x) === ctList);
+    const stageOf = x => x.status || 'New';
+    const chips = [['all', 'All', base.length], ...PIPELINE.map(s => [s, s, base.filter(x => stageOf(x) === s).length])];
+    const box = $('ct-stages');
+    box.textContent = '';
+    chips.forEach(([key, label, n]) => {
+      const on = ctStage === key;
+      const b = el('button', label + ' (' + n + ')', { type: 'button', style: 'height:34px;padding:0 12px;border-radius:999px;border:1px solid #0e2b43;font:inherit;font-size:.85rem;cursor:pointer;background:' + (on ? '#0e2b43' : '#fff') + ';color:' + (on ? '#fff' : '#0e2b43') });
+      b.addEventListener('click', () => { ctStage = key; ctRender(); });
+      box.appendChild(b);
+    });
   }
   async function renameList(){
     if (ctList === 'all') return ctSay('Pehle dropdown se ek list chunein.');
@@ -394,7 +412,9 @@
   async function ctLog(x, type){
     x.lastContactAt = new Date(); x.lastContactType = type;
     $('ct-rows').querySelectorAll('[data-ctlast]').forEach(td => { if (td.dataset.ctlast === x.docId) td.textContent = lastText(x); });
-    try { await updateDoc(doc(db, ctCol, x.docId), { lastContactAt: serverTimestamp(), lastContactType: type }); }
+    const promote = !x.status || x.status === 'New';
+    if (promote) { x.status = 'Contacted'; renderStages(); }
+    try { await updateDoc(doc(db, ctCol, x.docId), { lastContactAt: serverTimestamp(), lastContactType: type, ...(promote ? { status: 'Contacted' } : {}) }); }
     catch (e) { ctSay('Could not log contact: ' + e.message); }
   }
   // Column names come from the uploaded file itself; older rows fall back to name/phone/interest.
@@ -403,6 +423,7 @@
   const cellOf = (x, i, h) => Array.isArray(x.values) ? (x.values[i] || '') : (x[legacyField(h)] || '');
   function ctRender(){
     renderListSelect();
+    renderStages();
     const cnt = s => ctData.filter(x => x.status === s).length;
     const due = ctData.filter(x => x.followUp && x.followUp <= todayIso() && !DONE.includes(x.status)).length;
     const cards = [['Total', ctData.length], ['New (fresh)', cnt('New')], ['Contacted', cnt('Contacted')], ['Follow-ups due', due]];
@@ -420,7 +441,8 @@
     // Hidden lists stay out of "All", but can still be opened from the list dropdown.
     shown = ctList === 'all' ? shown.filter(x => !isHidden(listOf(x))) : shown.filter(x => listOf(x) === ctList);
     // Default view: only leads nobody has contacted yet. Contacted ones leave this list.
-    if (!ctAll && !st) shown = shown.filter(x => !lastDate(x) && x.status === 'New');
+    if (ctStage !== 'all') shown = shown.filter(x => (x.status || 'New') === ctStage);
+    else if (!ctAll && !st) shown = shown.filter(x => !lastDate(x) && x.status === 'New');
     if (ctToday) shown = shown.filter(x => x.status === 'New').slice(0, 5);
     // "All lists" mixes files with different columns, so it uses fixed columns; a single list uses its own headers.
     const H = ctList === 'all' ? ['Name', 'Phone', 'Interest', 'List'] : headersOf(shown);
@@ -440,7 +462,7 @@
       });
       const sTd = el('td', '');
       const sel = el('select', '', { style: 'height:30px;border:1px solid #cdd7de;border-radius:8px;font:inherit;background:#fff' });
-      const opts = STATUSES.includes(x.status) ? STATUSES : [x.status || 'New', ...STATUSES];
+      const opts = PIPELINE.includes(x.status) ? PIPELINE : [x.status || 'New', ...PIPELINE];
       opts.forEach(o => sel.appendChild(el('option', o, { value: o, selected: o === x.status })));
       sel.addEventListener('change', () => ctSave(x.docId, { status: sel.value }));
       sTd.appendChild(sel); tr.appendChild(sTd);
