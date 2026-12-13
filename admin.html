@@ -63,9 +63,9 @@
   </div>
   <div id="contacts" class="panel" hidden style="margin-top:32px">
     <h2 style="font-family:Georgia,serif;color:#0e2b43;margin:0 0 6px;font-size:1.3rem">Contacts (CSV)</h2>
-    <p style="color:#5b6b78;margin:0 0 12px">CSV ki pehli line mein headers hon: name, phone, interest, notes (koi bhi order chalega). Jo number pehle se hai wo skip ho jayega.</p>
+    <p style="color:#5b6b78;margin:0 0 12px">CSV ya Excel (.xlsx) file chuniye. Pehli line mein headers hon: name, phone, interest, notes (koi bhi order chalega). Jo number pehle se hai wo skip ho jayega.</p>
     <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
-      <input id="ct-file" type="file" accept=".csv,text/csv">
+      <input id="ct-file" type="file" accept=".csv,.xlsx,.xls,text/csv">
       <button id="ct-upload" class="out" type="button">Upload CSV</button>
       <span id="ct-msg" class="msg" role="status"></span>
     </div>
@@ -253,7 +253,16 @@
     const f = $('ct-file').files[0];
     if (!f) return ctSay('Pehle CSV file chuniye.');
     try {
-      const rows = parseCsv((await f.text()).replace(/^﻿/, ''));
+      let text;
+      if (/\.(xlsx|xls)$/i.test(f.name)) {
+        // Excel: read the first sheet and convert it to CSV text in the browser.
+        const X = await import('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/xlsx.mjs');
+        const wb = X.read(await f.arrayBuffer(), { type: 'array' });
+        text = X.utils.sheet_to_csv(wb.Sheets[wb.SheetNames[0]]);
+      } else {
+        text = await f.text();
+      }
+      const rows = parseCsv(text.replace(/^﻿/, ''));
       if (rows.length < 2) return ctSay('File khali lag rahi hai.');
       const hd = rows[0].map(h => h.trim().toLowerCase());
       const col = re => hd.findIndex(h => re.test(h));
