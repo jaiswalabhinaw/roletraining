@@ -342,3 +342,19 @@
   next.addEventListener('click', function () { render((current + 1) % stages.length); });
 })();
 (function(){var select=document.getElementById('dw-role');if(!select)return;var shell=document.querySelector('.preview-shell');var note=document.getElementById('dw-role-description');var copy={presales:'Presales: explore a customer brief, discovery priorities, solution outline and review.',service:'Service Delivery preview: review service health, investigate an SLA risk, prepare an action plan and discuss customer governance.',coe:'CoE Practice Lead · planned preview: identify a practice gap, define reusable standards, plan adoption and review business value.'};var preview=document.createElement('div');preview.className='dw-role-summary';preview.hidden=true;select.parentNode.after(preview);select.addEventListener('change',function(){note.textContent=copy[select.value];shell.hidden=select.value!=='presales';preview.hidden=select.value==='presales';preview.textContent=copy[select.value]+' A detailed interactive scenario will be added as this pathway develops.';});})();
+
+(function(){
+var root=document.querySelector('.role-slider');if(!root)return;
+var track=root.querySelector('.role-slider-track'),slides=Array.from(root.querySelectorAll('.role-slide')),index=0,timer=null,paused=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var pause=document.getElementById('role-slide-pause');
+function show(n){index=(n+slides.length)%slides.length;track.style.transform='translateX('+(-index*100)+'%)';slides.forEach(function(s,i){s.setAttribute('aria-hidden',i===index?'false':'true');});document.getElementById('role-slide-count').textContent=(index+1)+' / '+slides.length;}
+function stop(){clearInterval(timer);timer=null;}
+function run(){stop();if(!paused&&!document.hidden)timer=setInterval(function(){show(index-1);},7000);}
+function sync(){pause.textContent=paused?'Play slides':'Pause slides';pause.setAttribute('aria-pressed',String(paused));}
+document.getElementById('role-slide-prev').onclick=function(){show(index-1);run();};
+document.getElementById('role-slide-next').onclick=function(){show(index+1);run();};
+pause.onclick=function(){paused=!paused;sync();run();};
+root.addEventListener('mouseenter',stop);root.addEventListener('mouseleave',run);
+root.addEventListener('focusin',stop);root.addEventListener('focusout',run);
+document.addEventListener('visibilitychange',run);show(0);sync();run();
+})();
