@@ -38,9 +38,10 @@
         <option value="">All statuses</option>
         <option>New</option><option>Follow-up needed</option><option>Contacted</option><option>Qualified</option><option>Enrolled</option><option>Not interested</option>
       </select>
+      <select id="f-tpl" title="Message template" style="height:40px;padding:0 10px;border:1px solid #cdd7de;border-radius:10px;font:inherit;background:#fff"></select>
     </div>
     <p id="sl-count" style="color:#5b6b78"></p>
-    <div style="overflow-x:auto"><table class="resp"><thead><tr><th>ID</th><th>Name</th><th>Phone</th><th>Interest</th><th>Status</th><th>Next action</th><th>Notes</th><th>Contact</th></tr></thead><tbody id="sl-rows"></tbody></table></div>
+    <div style="overflow-x:auto"><table class="resp"><thead><tr><th>ID</th><th>Name</th><th>Phone</th><th>Interest</th><th>Status</th><th>Next action</th><th>Follow-up date</th><th>Last contact</th><th>Notes</th><th>Contact</th></tr></thead><tbody id="sl-rows"></tbody></table></div>
   </div>
   <div id="postbox" hidden style="margin-top:32px;background:#fff;border:1px solid #e3ded3;border-radius:14px;padding:24px">
     <h2 style="font-family:Georgia,serif;color:#0e2b43;margin:0 0 6px;font-size:1.3rem">LinkedIn post</h2>
@@ -83,10 +84,27 @@
   let slData = [];
   const STATUSES = ['New','Follow-up needed','Contacted','Qualified','Enrolled','Not interested'];
   const digitsOf = p => String(p || '').replace(/\D/g, '');
+  const DONE = ['Enrolled', 'Not interested'];
+  const TEMPLATES = [
+    ['Intro', 'Hi {name}, this is Abhi from RoleBasedTraining regarding your enquiry{interest}. When is a good time to talk?'],
+    ['Follow-up', 'Hi {name}, just following up on your enquiry{interest}. Would you like a quick demo call?'],
+    ['Demo reminder', 'Hi {name}, a reminder from RoleBasedTraining about your enquiry{interest}. Let me know if you have any questions.']
+  ];
+  const fillTpl = (t, x) => t.replace('{name}', x.name || '').replace('{interest}', x.interest ? ' about ' + x.interest : '');
+  const todayIso = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  const dueCount = () => slData.filter(x => x.followUp && x.followUp <= todayIso() && !DONE.includes(x.status)).length;
+  const lastDate = x => (x.lastContactAt && x.lastContactAt.toDate) ? x.lastContactAt.toDate() : (x.lastContactAt instanceof Date ? x.lastContactAt : null);
+  const lastText = x => { const d = lastDate(x); return d ? d.toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) + (x.lastContactType ? ' (' + x.lastContactType + ')' : '') : '—'; };
+  async function logContact(x, type){
+    x.lastContactAt = new Date(); x.lastContactType = type;
+    $('sl-rows').querySelectorAll('[data-last]').forEach(td => { if (td.dataset.last === x.docId) td.textContent = lastText(x); });
+    try { await updateDoc(doc(db, 'sheet_leads', x.docId), { lastContactAt: serverTimestamp(), lastContactType: type }); }
+    catch (e) { $('sl-count').textContent = 'Could not log contact: ' + e.message; }
+  }
   function el(tag, text, attrs){ const n = document.createElement(tag); if (text !== undefined) n.textContent = text; Object.assign(n, attrs || {}); return n; }
   function renderKpis(){
     const count = s => slData.filter(x => x.status === s).length;
-    const cards = [['Total', slData.length], ['Follow-up needed', count('Follow-up needed')], ['Contacted', count('Contacted')], ['Qualified', count('Qualified')], ['Enrolled', count('Enrolled')]];
+    const cards = [['Total', slData.length], ['Follow-up needed', count('Follow-up needed')], ['Contacted', count('Contacted')], ['Qualified', count('Qualified')], ['Enrolled', count('Enrolled')], ['Follow-ups due', dueCount()]];
     $('kpis').textContent = '';
     cards.forEach(([label, val]) => {
       const c = el('div', '', { style: 'background:#fff;border:1px solid #e3ded3;border-radius:12px;padding:12px' });
@@ -117,15 +135,22 @@
       sel.addEventListener('change', () => saveLead(x.docId, { status: sel.value }));
       sTd.appendChild(sel); tr.appendChild(sTd);
       tr.appendChild(el('td', x.nextAction || ''));
+      const fTd = el('td', ''); const fInp = el('input', '', { type: 'date', value: x.followUp || '', style: 'height:36px;border:1px solid #cdd7de;border-radius:8px;padding:0 6px;font:inherit' });
+      if (x.followUp && x.followUp <= todayIso() && !DONE.includes(x.status)) fInp.style.borderColor = '#c0392b';
+      fInp.addEventListener('change', () => saveLead(x.docId, { followUp: fInp.value || '' }));
+      fTd.appendChild(fInp); tr.appendChild(fTd);
+      const lTd = el('td', lastText(x)); lTd.dataset.last = x.docId; tr.appendChild(lTd);
       const nTd = el('td', ''); const inp = el('input', '', { value: x.notes || '', style: 'height:36px;width:180px;border:1px solid #cdd7de;border-radius:8px;padding:0 8px;font:inherit' });
       inp.addEventListener('change', () => saveLead(x.docId, { notes: inp.value.trim().slice(0, 1000) }));
       nTd.appendChild(inp); tr.appendChild(nTd);
       const cTd = el('td', '');
       const d = digitsOf(x.phone);
       if (d) {
-        const msg = encodeURIComponent('Hi ' + (x.name || '') + ', this is Abhi from RoleBasedTraining regarding your enquiry' + (x.interest ? ' about ' + x.interest : '') + '.');
+        const msg = encodeURIComponent(fillTpl(TEMPLATES[Number($('f-tpl').value) || 0][1], x));
         const wa = el('a', 'WhatsApp', { href: 'https://wa.me/' + d + '?text=' + msg, target: '_blank', rel: 'noopener', style: 'margin-right:10px;color:#0e2b43;font-weight:700' });
+        wa.addEventListener('click', () => logContact(x, 'WhatsApp'));
         const call = el('a', 'Call', { href: 'tel:+' + d, style: 'color:#0e2b43;font-weight:700' });
+        call.addEventListener('click', () => logContact(x, 'Call'));
         cTd.appendChild(wa); cTd.appendChild(call);
       }
       tr.appendChild(cTd);
@@ -151,6 +176,8 @@
   }
   $('f-search').addEventListener('input', renderSheetLeads);
   $('f-status').addEventListener('change', renderSheetLeads);
+  TEMPLATES.forEach(([name], i) => $('f-tpl').appendChild(el('option', name, { value: String(i) })));
+  $('f-tpl').addEventListener('change', renderSheetLeads);
   $('login').addEventListener('submit', async e => {
     e.preventDefault(); $('msg').textContent = '';
     try { await signInWithEmailAndPassword(auth, e.target.email.value.trim(), e.target.password.value); }
