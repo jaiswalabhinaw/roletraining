@@ -23,6 +23,10 @@
 .adm form label{display:grid;gap:6px;font-weight:600;color:#0e2b43;font-size:.92rem}
 .adm input,.adm select{height:40px;padding:0 10px;border:1px solid #cdd7de;border-radius:10px;font:inherit;background:#fff}
 .adm .msg{color:#b03a2e;font-weight:700;min-height:1.2em}
+.adm .cards{display:none;flex-direction:column;gap:10px;margin-top:12px}
+.adm .card{background:#fff;border:1px solid #e3e8ee;border-left:4px solid #c8962e;border-radius:12px;padding:12px}
+.adm .card a.wa,.adm .card a.call{display:inline-block;margin-right:16px;font-size:1rem}
+@media (max-width:640px){.adm .scroll{display:none}.adm .cards{display:flex}.adm .panel{padding:14px}.adm h1{font-size:1.5rem}}
 </style></head><body>
 <div class="adm">
   <div class="bar">
@@ -59,6 +63,7 @@
           <tbody id="due-rows"></tbody>
         </table>
       </div>
+      <div id="due-cards" class="cards"></div>
     </div>
 
     <div class="panel">
@@ -119,6 +124,7 @@
 
     const tplText = TEMPLATES[Number($('tpl').value) || 0][1];
     $('due-rows').textContent = '';
+    $('due-cards').textContent = '';
     due.slice(0, 300).forEach(x => {
       const tr = el('tr', '');
       tr.appendChild(el('td', x.name || ''));
@@ -136,8 +142,22 @@
       }
       tr.appendChild(cTd);
       $('due-rows').appendChild(tr);
+      // Phone view: the same contact as a card (the table is hidden on small screens).
+      const card = el('div', '', { className: 'card' });
+      card.appendChild(el('div', (x.name || 'No name') + '  ·  ' + (x.phone || ''), { style: 'font-weight:700;color:#0e2b43;margin-bottom:4px' }));
+      card.appendChild(el('div', 'Status: ' + stageOf(x) + '   |   Follow-up: ' + (x.followUp || '-'), { style: 'color:#5b6b78;font-size:.9rem;margin-bottom:8px' }));
+      if (d) {
+        const cw = el('a', 'WhatsApp', { href: 'https://wa.me/' + d + '?text=' + encodeURIComponent(fill(tplText, x)), target: '_blank', rel: 'noopener', className: 'wa' });
+        cw.addEventListener('click', () => logContact(x, 'WhatsApp'));
+        const cc = el('a', 'Call', { href: 'tel:+' + d, className: 'call' });
+        cc.addEventListener('click', () => logContact(x, 'Call'));
+        card.appendChild(cw); card.appendChild(cc);
+      }
+      $('due-cards').appendChild(card);
     });
     if (!due.length) $('due-rows').appendChild(el('tr', '')).appendChild(el('td', 'Aaj ke liye koi follow-up due nahi hai.', { colSpan: 5, style: 'color:#5b6b78' }));
+
+    if (!due.length) $('due-cards').appendChild(el('div', 'Aaj ke liye koi follow-up due nahi hai.', { style: 'color:#5b6b78' }));
 
     $('stages').textContent = '';
     STAGES.forEach(s => {
