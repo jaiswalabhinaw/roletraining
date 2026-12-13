@@ -70,6 +70,7 @@
     <p style="color:#5b6b78;margin:0 0 12px">CSV ya Excel (.xlsx) file chuniye. Pehli line mein headers hon: name, phone, interest, notes (koi bhi order chalega). Jo number pehle se hai wo skip ho jayega.</p>
     <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
       <input id="ct-file" type="file" accept=".csv,.xlsx,.xls,text/csv">
+      <input id="ct-listname" type="text" placeholder="List name (e.g. UAE jobs Dec)" style="height:40px;padding:0 10px;border:1px solid #cdd7de;border-radius:10px;font:inherit;min-width:220px">
       <button id="ct-upload" class="out" type="button">Upload CSV</button>
       <span id="ct-msg" class="msg" role="status"></span>
     </div>
@@ -78,6 +79,8 @@
       <input id="ct-search" type="search" placeholder="Search name or phone" style="flex:1;min-width:180px;height:40px;padding:0 12px;border:1px solid #cdd7de;border-radius:10px;font:inherit">
       <select id="ct-status" style="height:40px;padding:0 10px;border:1px solid #cdd7de;border-radius:10px;font:inherit;background:#fff"><option value="">All statuses</option></select>
       <select id="ct-tpl" title="Message template" style="height:40px;padding:0 10px;border:1px solid #cdd7de;border-radius:10px;font:inherit;background:#fff"></select>
+      <select id="ct-list" title="Choose list" style="height:40px;padding:0 10px;border:1px solid #cdd7de;border-radius:10px;font:inherit;background:#fff"></select>
+      <button id="ct-hide" class="out" type="button">Hide this list</button>
       <button id="ct-today" class="out" type="button">Aaj ke 5 (fresh)</button>
       <button id="ct-all" class="out" type="button">Sab dikhao (contacted bhi)</button>
     </div>
@@ -100,7 +103,7 @@
 <script type="module">
   import { auth, db } from './js/firebase.js';
   import { signInWithEmailAndPassword, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js';
-  import { collection, query, orderBy, limit, getDocs, addDoc, getDoc, updateDoc, doc, serverTimestamp, writeBatch } from 'https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js';
+  import { collection, query, orderBy, limit, getDocs, addDoc, getDoc, updateDoc, doc, serverTimestamp, writeBatch, setDoc } from 'https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js';
   const $ = id => document.getElementById(id);
   async function loadLeads(){
     $('rows').textContent = '';
@@ -243,12 +246,42 @@
   let ctData = [];
   let ctToday = false;
   let ctAll = false;
+  let ctList = 'all';
+  let ctMeta = {};
+  const listOf = x => x.list || '_old';
+  const listName = id => (ctMeta[id] && ctMeta[id].name) || (id === '_old' ? 'Earlier upload' : id);
+  const isHidden = id => !!(ctMeta[id] && ctMeta[id].hidden);
+  function renderListSelect(){
+    const ids = [...new Set([...Object.keys(ctMeta), ...ctData.map(listOf)])];
+    const sel = $('ct-list');
+    sel.textContent = '';
+    sel.appendChild(el('option', 'All active lists', { value: 'all' }));
+    ids.forEach(id => {
+      const n = ctData.filter(x => listOf(x) === id).length;
+      sel.appendChild(el('option', listName(id) + ' (' + n + ')' + (isHidden(id) ? ' - hidden' : ''), { value: id }));
+    });
+    if (!(ctList === 'all' || ids.includes(ctList))) ctList = 'all';
+    sel.value = ctList;
+    const hb = $('ct-hide');
+    hb.textContent = ctList === 'all' ? 'Select a list to hide' : (isHidden(ctList) ? 'Show this list' : 'Hide this list');
+    hb.disabled = ctList === 'all';
+    hb.style.opacity = ctList === 'all' ? '.5' : '1';
+  }
+  async function toggleList(){
+    if (ctList === 'all') return;
+    const id = ctList;
+    ctMeta[id] = { name: listName(id), hidden: !isHidden(id) };
+    try { await setDoc(doc(db, 'config', 'contactLists'), { lists: { [id]: ctMeta[id] } }, { merge: true }); ctRender(); }
+    catch (e) { ctSay('Could not save list setting: ' + e.message); }
+  }
   const ctSay = t => { $('ct-msg').textContent = t; };
   const ctCol = 'contacts';
   async function loadContacts(){
     try {
       const snap = await getDocs(collection(db, ctCol));
       ctData = snap.docs.map(d => ({ ...d.data(), docId: d.id })).sort((a, b) => (a.seq || 0) - (b.seq || 0));
+      const meta = await getDoc(doc(db, 'config', 'contactLists'));
+      ctMeta = meta.exists() ? (meta.data().lists || {}) : {};
       ctRender();
     } catch (e) { $('ct-count').textContent = 'Could not load contacts: ' + e.message; }
   }
@@ -286,6 +319,8 @@
       if (iP < 0) return ctSay('CSV mein phone/mobile wala column nahi mila.');
       const have = new Set(ctData.map(x => String(x.phoneKey || '')));
       const base = Date.now();
+      const listId = 'L' + base;
+      const listLabel = $('ct-listname').value.trim().slice(0, 80) || 'List ' + new Date().toLocaleDateString('en-IN');
       const fresh = []; let dup = 0, bad = 0;
       rows.slice(1).forEach(r => {
         let d = digitsOf(r[iP]);
@@ -293,12 +328,17 @@
         if (d.length < 10) { bad++; return; }
         if (have.has(d)) { dup++; return; }
         have.add(d);
-        fresh.push({ name: (iN >= 0 ? r[iN] : '').trim().slice(0, 100), phone: '+' + d, phoneKey: d, interest: (iI >= 0 ? r[iI] : '').trim().slice(0, 100), notes: (iO >= 0 ? r[iO] : '').trim().slice(0, 1000), headers: rows[0].map((h, i) => (h.trim() || 'Column ' + (i + 1)).slice(0, 60)), values: r.map(v => String(v).trim().slice(0, 300)), status: 'New', seq: base + fresh.length, createdAt: serverTimestamp() });
+        fresh.push({ name: (iN >= 0 ? r[iN] : '').trim().slice(0, 100), phone: '+' + d, phoneKey: d, interest: (iI >= 0 ? r[iI] : '').trim().slice(0, 100), notes: (iO >= 0 ? r[iO] : '').trim().slice(0, 1000), list: listId, headers: rows[0].map((h, i) => (h.trim() || 'Column ' + (i + 1)).slice(0, 60)), values: r.map(v => String(v).trim().slice(0, 300)), status: 'New', seq: base + fresh.length, createdAt: serverTimestamp() });
       });
       for (let i = 0; i < fresh.length; i += 400) {
         const b = writeBatch(db);
         fresh.slice(i, i + 400).forEach(c => b.set(doc(collection(db, ctCol)), c));
         await b.commit();
+      }
+      if (fresh.length) {
+        ctMeta[listId] = { name: listLabel, hidden: false };
+        await setDoc(doc(db, 'config', 'contactLists'), { lists: { [listId]: ctMeta[listId] } }, { merge: true });
+        ctList = listId;
       }
       await loadContacts();
       ctSay(fresh.length + ' added, ' + dup + ' duplicate skipped, ' + bad + ' invalid number skipped.');
@@ -319,10 +359,11 @@
     catch (e) { ctSay('Could not log contact: ' + e.message); }
   }
   // Column names come from the uploaded file itself; older rows fall back to name/phone/interest.
-  const headersOf = () => (ctData.find(x => Array.isArray(x.headers)) || {}).headers || ['Name', 'Phone', 'Interest'];
+  const headersOf = arr => ((arr || []).find(x => Array.isArray(x.headers)) || {}).headers || ['Name', 'Phone', 'Interest'];
   const legacyField = h => { const s = h.toLowerCase(); if (/name/.test(s)) return 'name'; if (/phone|mobile|number|contact/.test(s)) return 'phone'; if (/interest|course|topic/.test(s)) return 'interest'; return null; };
   const cellOf = (x, i, h) => Array.isArray(x.values) ? (x.values[i] || '') : (x[legacyField(h)] || '');
   function ctRender(){
+    renderListSelect();
     const cnt = s => ctData.filter(x => x.status === s).length;
     const due = ctData.filter(x => x.followUp && x.followUp <= todayIso() && !DONE.includes(x.status)).length;
     const cards = [['Total', ctData.length], ['New (fresh)', cnt('New')], ['Contacted', cnt('Contacted')], ['Follow-ups due', due]];
@@ -337,10 +378,12 @@
     const qd = digitsOf(q);
     const st = $('ct-status').value;
     let shown = ctData.filter(x => (!st || x.status === st) && (!q || String(x.name || '').toLowerCase().includes(q) || (qd && String(x.phoneKey || '').includes(qd))));
+    // Hidden lists stay out of "All", but can still be opened from the list dropdown.
+    shown = ctList === 'all' ? shown.filter(x => !isHidden(listOf(x))) : shown.filter(x => listOf(x) === ctList);
     // Default view: only leads nobody has contacted yet. Contacted ones leave this list.
     if (!ctAll && !st) shown = shown.filter(x => !lastDate(x) && x.status === 'New');
     if (ctToday) shown = shown.filter(x => x.status === 'New').slice(0, 5);
-    const H = headersOf();
+    const H = headersOf(shown);
     const hr = el('tr', '');
     H.forEach(h => hr.appendChild(el('th', h)));
     ['Status', 'Follow-up date', 'Last contact', 'Notes', 'Contact'].forEach(h => hr.appendChild(el('th', h)));
@@ -389,6 +432,8 @@
   $('ct-tpl').addEventListener('change', ctRender);
   $('ct-today').addEventListener('click', () => { ctToday = true; ctAll = false; ctRender(); });
   $('ct-all').addEventListener('click', () => { ctToday = false; ctAll = true; ctRender(); });
+  $('ct-list').addEventListener('change', () => { ctList = $('ct-list').value; ctRender(); });
+  $('ct-hide').addEventListener('click', toggleList);
   $('tab-leads').addEventListener('click', () => showTab('leads'));
   $('tab-contacts').addEventListener('click', () => showTab('contacts'));
 
