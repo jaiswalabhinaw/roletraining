@@ -30,9 +30,17 @@
     <div style="overflow-x:auto"><table class="resp"><thead><tr><th>Date</th><th>Name</th><th>Phone</th><th>Interest</th><th>Source page</th></tr></thead><tbody id="rows"></tbody></table></div>
   </div>
   <div id="sheetleads" hidden style="margin-top:32px">
-    <h2 style="font-family:Georgia,serif;color:#0e2b43;margin:0 0 6px;font-size:1.3rem">Sheet leads (Google Sheet)</h2>
+    <h2 style="font-family:Georgia,serif;color:#0e2b43;margin:0 0 12px;font-size:1.3rem">Sheet leads (CRM)</h2>
+    <div id="kpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:14px"></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+      <input id="f-search" type="search" placeholder="Search name or phone" style="flex:1;min-width:180px;height:40px;padding:0 12px;border:1px solid #cdd7de;border-radius:10px;font:inherit">
+      <select id="f-status" style="height:40px;padding:0 10px;border:1px solid #cdd7de;border-radius:10px;font:inherit;background:#fff">
+        <option value="">All statuses</option>
+        <option>New</option><option>Follow-up needed</option><option>Contacted</option><option>Qualified</option><option>Enrolled</option><option>Not interested</option>
+      </select>
+    </div>
     <p id="sl-count" style="color:#5b6b78"></p>
-    <div style="overflow-x:auto"><table class="resp"><thead><tr><th>ID</th><th>Name</th><th>Phone</th><th>Interest</th><th>Status</th><th>Next action</th><th>Last contacted</th></tr></thead><tbody id="sl-rows"></tbody></table></div>
+    <div style="overflow-x:auto"><table class="resp"><thead><tr><th>ID</th><th>Name</th><th>Phone</th><th>Interest</th><th>Status</th><th>Next action</th><th>Notes</th><th>Contact</th></tr></thead><tbody id="sl-rows"></tbody></table></div>
   </div>
   <div id="postbox" hidden style="margin-top:32px;background:#fff;border:1px solid #e3ded3;border-radius:14px;padding:24px">
     <h2 style="font-family:Georgia,serif;color:#0e2b43;margin:0 0 6px;font-size:1.3rem">LinkedIn post</h2>
@@ -50,7 +58,7 @@
 <script type="module">
   import { auth, db } from './js/firebase.js';
   import { signInWithEmailAndPassword, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js';
-  import { collection, query, orderBy, limit, getDocs, addDoc, getDoc, doc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js';
+  import { collection, query, orderBy, limit, getDocs, addDoc, getDoc, updateDoc, doc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js';
   const $ = id => document.getElementById(id);
   async function loadLeads(){
     $('rows').textContent = '';
@@ -72,19 +80,77 @@
     $('sheetleads').hidden = !signedIn;
     if (signedIn) { loadLeads(); loadSheetLeads(); }
   });
-  async function loadSheetLeads(){
+  let slData = [];
+  const STATUSES = ['New','Follow-up needed','Contacted','Qualified','Enrolled','Not interested'];
+  const digitsOf = p => String(p || '').replace(/\D/g, '');
+  function el(tag, text, attrs){ const n = document.createElement(tag); if (text !== undefined) n.textContent = text; Object.assign(n, attrs || {}); return n; }
+  function renderKpis(){
+    const count = s => slData.filter(x => x.status === s).length;
+    const cards = [['Total', slData.length], ['Follow-up needed', count('Follow-up needed')], ['Contacted', count('Contacted')], ['Qualified', count('Qualified')], ['Enrolled', count('Enrolled')]];
+    $('kpis').textContent = '';
+    cards.forEach(([label, val]) => {
+      const c = el('div', '', { style: 'background:#fff;border:1px solid #e3ded3;border-radius:12px;padding:12px' });
+      c.appendChild(el('div', String(val), { style: 'font-size:1.5rem;font-weight:700;color:#0e2b43' }));
+      c.appendChild(el('div', label, { style: 'color:#5b6b78;font-size:.85rem' }));
+      $('kpis').appendChild(c);
+    });
+  }
+  function renderSheetLeads(){
+    renderKpis();
+    const q = $('f-search').value.trim().toLowerCase();
+    const qd = digitsOf(q);
+    const st = $('f-status').value;
+    const shown = slData.filter(x =>
+      (!st || x.status === st) &&
+      (!q || String(x.name || '').toLowerCase().includes(q) || (qd && digitsOf(x.phone).includes(qd)))
+    );
     $('sl-rows').textContent = '';
+    shown.forEach(x => {
+      const tr = el('tr', '');
+      tr.appendChild(el('td', x.leadId || ''));
+      tr.appendChild(el('td', x.name || ''));
+      tr.appendChild(el('td', x.phone || ''));
+      tr.appendChild(el('td', x.interest || ''));
+      const sTd = el('td', ''); const sel = el('select', '', { style: 'height:36px;border:1px solid #cdd7de;border-radius:8px;font:inherit;background:#fff' });
+      const opts = STATUSES.includes(x.status) ? STATUSES : [x.status || 'New', ...STATUSES];
+      opts.forEach(o => sel.appendChild(el('option', o, { value: o, selected: o === x.status })));
+      sel.addEventListener('change', () => saveLead(x.docId, { status: sel.value }));
+      sTd.appendChild(sel); tr.appendChild(sTd);
+      tr.appendChild(el('td', x.nextAction || ''));
+      const nTd = el('td', ''); const inp = el('input', '', { value: x.notes || '', style: 'height:36px;width:180px;border:1px solid #cdd7de;border-radius:8px;padding:0 8px;font:inherit' });
+      inp.addEventListener('change', () => saveLead(x.docId, { notes: inp.value.trim().slice(0, 1000) }));
+      nTd.appendChild(inp); tr.appendChild(nTd);
+      const cTd = el('td', '');
+      const d = digitsOf(x.phone);
+      if (d) {
+        const msg = encodeURIComponent('Hi ' + (x.name || '') + ', this is Abhi from RoleBasedTraining regarding your enquiry' + (x.interest ? ' about ' + x.interest : '') + '.');
+        const wa = el('a', 'WhatsApp', { href: 'https://wa.me/' + d + '?text=' + msg, target: '_blank', rel: 'noopener', style: 'margin-right:10px;color:#0e2b43;font-weight:700' });
+        const call = el('a', 'Call', { href: 'tel:+' + d, style: 'color:#0e2b43;font-weight:700' });
+        cTd.appendChild(wa); cTd.appendChild(call);
+      }
+      tr.appendChild(cTd);
+      $('sl-rows').appendChild(tr);
+    });
+    $('sl-count').textContent = shown.length + ' of ' + slData.length + ' lead(s) shown';
+  }
+  async function loadSheetLeads(){
     try {
       const snap = await getDocs(collection(db, 'sheet_leads'));
-      const list = snap.docs.map(d => d.data()).sort((a, b) => String(a.leadId).localeCompare(String(b.leadId)));
-      list.forEach(x => {
-        const tr = document.createElement('tr');
-        [[x.leadId, 'ID'], [x.name, 'Name'], [x.phone, 'Phone'], [x.interest, 'Interest'], [x.status, 'Status'], [x.nextAction, 'Next action'], [x.lastContacted, 'Last contacted']].forEach(([v, label]) => { const td = document.createElement('td'); td.dataset.label = label; td.textContent = v || ''; tr.appendChild(td); });
-        $('sl-rows').appendChild(tr);
-      });
-      $('sl-count').textContent = list.length + ' lead(s) from the sheet';
+      slData = snap.docs.map(d => ({ ...d.data(), docId: d.id })).sort((a, b) => String(a.leadId).localeCompare(String(b.leadId)));
+      renderSheetLeads();
     } catch (e) { $('sl-count').textContent = 'Could not load sheet leads: ' + e.message; }
   }
+  async function saveLead(docId, patch){
+    try {
+      await updateDoc(doc(db, 'sheet_leads', docId), { ...patch, updatedAt: serverTimestamp() });
+      const x = slData.find(d => d.docId === docId);
+      if (x) Object.assign(x, patch);
+      renderSheetLeads();
+      $('sl-count').textContent = 'Saved. ' + $('sl-count').textContent;
+    } catch (e) { $('sl-count').textContent = 'Could not save: ' + e.message; }
+  }
+  $('f-search').addEventListener('input', renderSheetLeads);
+  $('f-status').addEventListener('change', renderSheetLeads);
   $('login').addEventListener('submit', async e => {
     e.preventDefault(); $('msg').textContent = '';
     try { await signInWithEmailAndPassword(auth, e.target.email.value.trim(), e.target.password.value); }
