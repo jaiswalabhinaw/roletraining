@@ -484,3 +484,14 @@ body.dark .home-course h2,body.dark .home-course h3,body.dark .home-course p{col
 .role-community .home-button{flex-shrink:0;text-align:center}
 @media(max-width:760px){.workplace-theme .new-home .role-intro{padding:32px 0 42px}.role-slide{padding:23px;min-height:245px}.role-community{flex-direction:column;align-items:stretch;padding:23px}.role-intro-video{margin-top:35px}}
 @media(prefers-reduced-motion:reduce){.role-slider-track{transition:none}}
+
+/* Image-led role promises */
+.workplace-theme .new-home .role-image-slide{position:relative;padding:0;min-height:380px;overflow:hidden;display:flex;align-items:flex-end;isolation:isolate}
+.role-image-slide>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.role-image-slide:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(3,22,36,.97) 0%,rgba(3,22,36,.83) 40%,rgba(3,22,36,.18) 100%);z-index:-1}
+.role-image-copy{padding:42px;max-width:720px}
+.role-image-copy>span{color:#8ef4d7;text-transform:uppercase;font-size:.76rem;letter-spacing:.1em;font-weight:800}
+.role-image-copy h2{color:#fff;font-size:clamp(1.7rem,3vw,2.5rem);line-height:1.17;margin:14px 0}
+.role-image-copy p{color:#e1efef;max-width:560px}
+.role-video-sound{font-size:.85rem;color:#c6dce1}
+@media(max-width:760px){.workplace-theme .new-home .role-image-slide{min-height:350px}.role-image-copy{padding:24px}.role-image-slide:after{background:linear-gradient(0deg,rgba(3,22,36,.98),rgba(3,22,36,.78) 60%,rgba(3,22,36,.25))}.role-image-copy h2{font-size:1.65rem}.role-image-copy p{font-size:.94rem}}
