@@ -13,6 +13,15 @@
 .adm .msg{color:#b03a2e;font-weight:700;min-height:1.2em}
 .adm .bar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .adm .out{background:#0e2b43;color:#fff;height:40px;padding:0 16px;border-radius:10px;border:0;cursor:pointer}
+@media (max-width:700px){
+.adm table.resp thead{display:none}
+.adm table.resp, .adm table.resp tbody{display:block;width:100%}
+.adm table.resp tr{display:block;border:1px solid #e3ded3;border-radius:12px;margin:10px 0;padding:6px 14px;background:#fff}
+.adm table.resp td{display:flex;justify-content:space-between;gap:14px;border:0;padding:7px 0;border-bottom:1px solid #f2eee6}
+.adm table.resp td:last-child{border-bottom:0}
+.adm table.resp td::before{content:attr(data-label);font-weight:700;color:#0e2b43;flex:0 0 105px}
+.adm table.resp td{text-align:right}
+}
 </style></head><body>
 <div class="adm">
   <div class="bar"><h1>Leads</h1><div style="display:flex;gap:10px"><button id="refresh" class="out" type="button" hidden>Refresh</button><button id="signout" class="out" type="button" hidden>Sign out</button></div></div>
@@ -25,19 +34,19 @@
   <div id="list" hidden>
     <p><button id="load-sheet" class="out" type="button" hidden>Load sheet data</button> <span id="sheet-msg" style="color:#b03a2e"></span></p>
     <p id="count" style="color:#5b6b78"></p>
-    <div style="overflow-x:auto"><table><thead><tr><th>Date</th><th>Name</th><th>Phone</th><th>Interest</th><th>Source page</th></tr></thead><tbody id="rows"></tbody></table></div>
+    <div style="overflow-x:auto"><table class="resp"><thead><tr><th>Date</th><th>Name</th><th>Phone</th><th>Interest</th><th>Source page</th></tr></thead><tbody id="rows"></tbody></table></div>
   </div>
   <div id="sheetleads" hidden style="margin-top:32px">
     <h2 style="font-family:Georgia,serif;color:#0e2b43;margin:0 0 6px;font-size:1.3rem">Sheet leads (Google Sheet)</h2>
     <p id="sl-count" style="color:#5b6b78"></p>
-    <div style="overflow-x:auto"><table><thead><tr><th>ID</th><th>Name</th><th>Phone</th><th>Interest</th><th>Status</th><th>Next action</th><th>Last contacted</th></tr></thead><tbody id="sl-rows"></tbody></table></div>
+    <div style="overflow-x:auto"><table class="resp"><thead><tr><th>ID</th><th>Name</th><th>Phone</th><th>Interest</th><th>Status</th><th>Next action</th><th>Last contacted</th></tr></thead><tbody id="sl-rows"></tbody></table></div>
   </div>
   <div id="tracker" hidden style="margin-top:32px;background:#fff;border:1px solid #e3ded3;border-radius:14px;padding:24px">
     <h2 style="font-family:Georgia,serif;color:#0e2b43;margin:0 0 6px;font-size:1.3rem">Tracking sheet</h2>
     <p style="color:#5b6b78;margin:0 0 12px">Press "Load sheet data" above to fill this table from your Google Sheet. Or pick a CSV file (File → Download → .csv in Google Sheets). Shown only in this browser; nothing is saved.</p>
     <input id="csv" type="file" accept=".csv,text/csv" style="max-width:100%">
     <p id="csv-msg" style="color:#5b6b78"></p>
-    <div style="overflow-x:auto"><table id="csv-table"></table></div>
+    <div style="overflow-x:auto"><table id="csv-table" class="resp"></table></div>
   </div>
   <div id="postbox" hidden style="margin-top:32px;background:#fff;border:1px solid #e3ded3;border-radius:14px;padding:24px">
     <h2 style="font-family:Georgia,serif;color:#0e2b43;margin:0 0 6px;font-size:1.3rem">LinkedIn post</h2>
@@ -65,7 +74,7 @@
         const x = d.data();
         const tr = document.createElement('tr');
         const when = x.createdAt && x.createdAt.toDate ? x.createdAt.toDate().toLocaleString('en-IN') : '';
-        [when, x.name, x.phone, x.interest, x.source].forEach(v => { const td = document.createElement('td'); td.textContent = v || ''; tr.appendChild(td); });
+        [[when, 'Date'], [x.name, 'Name'], [x.phone, 'Phone'], [x.interest, 'Interest'], [x.source, 'Source page']].forEach(([v, label]) => { const td = document.createElement('td'); td.dataset.label = label; td.textContent = v || ''; tr.appendChild(td); });
         $('rows').appendChild(tr);
       });
       $('count').textContent = snap.size + ' lead(s)';
@@ -84,7 +93,7 @@
       const list = snap.docs.map(d => d.data()).sort((a, b) => String(a.leadId).localeCompare(String(b.leadId)));
       list.forEach(x => {
         const tr = document.createElement('tr');
-        [x.leadId, x.name, x.phone, x.interest, x.status, x.nextAction, x.lastContacted].forEach(v => { const td = document.createElement('td'); td.textContent = v || ''; tr.appendChild(td); });
+        [[x.leadId, 'ID'], [x.name, 'Name'], [x.phone, 'Phone'], [x.interest, 'Interest'], [x.status, 'Status'], [x.nextAction, 'Next action'], [x.lastContacted, 'Last contacted']].forEach(([v, label]) => { const td = document.createElement('td'); td.dataset.label = label; td.textContent = v || ''; tr.appendChild(td); });
         $('sl-rows').appendChild(tr);
       });
       $('sl-count').textContent = list.length + ' lead(s) from the sheet';
@@ -129,7 +138,7 @@
     rows[0].forEach(h => { const th = document.createElement('th'); th.textContent = h; hr.appendChild(th); });
     thead.appendChild(hr); t.appendChild(thead);
     const tbody = document.createElement('tbody');
-    rows.slice(1).forEach(r => { const tr = document.createElement('tr'); r.forEach(v => { const td = document.createElement('td'); td.textContent = v; tr.appendChild(td); }); tbody.appendChild(tr); });
+    rows.slice(1).forEach(r => { const tr = document.createElement('tr'); r.forEach((v, i) => { const td = document.createElement('td'); td.dataset.label = rows[0][i] || ''; td.textContent = v; tr.appendChild(td); }); tbody.appendChild(tr); });
     t.appendChild(tbody);
     $('csv-msg').textContent = (rows.length - 1) + ' row(s) shown. Not saved anywhere.';
   }
