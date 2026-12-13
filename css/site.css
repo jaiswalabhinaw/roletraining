@@ -495,3 +495,10 @@ body.dark .home-course h2,body.dark .home-course h3,body.dark .home-course p{col
 .role-image-copy p{color:#e1efef;max-width:560px}
 .role-video-sound{font-size:.85rem;color:#c6dce1}
 @media(max-width:760px){.workplace-theme .new-home .role-image-slide{min-height:350px}.role-image-copy{padding:24px}.role-image-slide:after{background:linear-gradient(0deg,rgba(3,22,36,.98),rgba(3,22,36,.78) 60%,rgba(3,22,36,.25))}.role-image-copy h2{font-size:1.65rem}.role-image-copy p{font-size:.94rem}}
+
+/* Mobile call-out button (blinks to attract attention) */
+.rc-blink-cta{display:none;position:fixed;left:12px;right:96px;bottom:12px;z-index:95;background:#f0b44c;color:#0e2b43;text-align:center;font:800 .95rem system-ui,sans-serif;padding:13px 16px;border-radius:999px;text-decoration:none;box-shadow:0 10px 24px rgba(0,0,0,.25);animation:rcBlink 1.2s steps(2,start) infinite}
+.rc-blink-cta:hover{text-decoration:none;filter:brightness(1.05)}
+@keyframes rcBlink{50%{opacity:.35}}
+@media(max-width:720px){.rc-blink-cta{display:block}}
+@media (prefers-reduced-motion:reduce){.rc-blink-cta{animation:none}}
