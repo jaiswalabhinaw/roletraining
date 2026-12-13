@@ -1,0 +1,61 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Admin: Leads | RoleBasedTraining.in</title>
+<link rel="stylesheet" href="css/site.css">
+<style>
+.adm{max-width:1100px;margin:0 auto;padding:32px 20px;color:#172b3d}
+.adm h1{font-family:Georgia,serif;color:#0e2b43;font-size:1.8rem}
+.adm form{display:grid;gap:12px;max-width:380px;background:#fff;border:1px solid #e3ded3;border-radius:14px;padding:24px;margin-top:18px}
+.adm input{height:46px;padding:0 12px;border:1px solid #cdd7de;border-radius:10px;font:inherit}
+.adm button{height:46px;border:0;border-radius:10px;background:#0e2b43;color:#fff;font:700 1rem system-ui;cursor:pointer}
+.adm table{width:100%;border-collapse:collapse;margin-top:18px;background:#fff;font-size:.92rem}
+.adm th,.adm td{border-bottom:1px solid #eee;padding:10px 8px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+.adm th{background:#f2eee6;color:#0e2b43}
+.adm .msg{color:#b03a2e;font-weight:700;min-height:1.2em}
+.adm .bar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.adm .out{background:#0e2b43;color:#fff;height:40px;padding:0 16px;border-radius:10px;border:0;cursor:pointer}
+</style></head><body>
+<div class="adm">
+  <div class="bar"><h1>Leads</h1><button id="signout" class="out" type="button" hidden>Sign out</button></div>
+  <form id="login" hidden>
+    <label>Admin email<input name="email" type="email" autocomplete="username" required></label>
+    <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+    <button type="submit">Sign in</button>
+    <div id="msg" class="msg" role="status"></div>
+  </form>
+  <div id="list" hidden>
+    <p id="count" style="color:#5b6b78"></p>
+    <table><thead><tr><th>Date</th><th>Name</th><th>Phone</th><th>Interest</th><th>Source page</th></tr></thead><tbody id="rows"></tbody></table>
+  </div>
+</div>
+<script type="module">
+  import { auth, db } from './js/firebase.js';
+  import { signInWithEmailAndPassword, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js';
+  import { collection, query, orderBy, limit, getDocs } from 'https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js';
+  const $ = id => document.getElementById(id);
+  async function loadLeads(){
+    $('rows').textContent = '';
+    try {
+      const snap = await getDocs(query(collection(db, 'leads'), orderBy('createdAt', 'desc'), limit(300)));
+      snap.forEach(d => {
+        const x = d.data();
+        const tr = document.createElement('tr');
+        const when = x.createdAt && x.createdAt.toDate ? x.createdAt.toDate().toLocaleString('en-IN') : '';
+        [when, x.name, x.phone, x.interest, x.source].forEach(v => { const td = document.createElement('td'); td.textContent = v || ''; tr.appendChild(td); });
+        $('rows').appendChild(tr);
+      });
+      $('count').textContent = snap.size + ' lead(s)';
+    } catch (e) { $('count').textContent = 'Could not load leads: ' + e.message; }
+  }
+  onAuthStateChanged(auth, user => {
+    const signedIn = !!user;
+    $('login').hidden = signedIn; $('list').hidden = !signedIn; $('signout').hidden = !signedIn;
+    if (signedIn) loadLeads();
+  });
+  $('login').addEventListener('submit', async e => {
+    e.preventDefault(); $('msg').textContent = '';
+    try { await signInWithEmailAndPassword(auth, e.target.email.value.trim(), e.target.password.value); }
+    catch (err) { $('msg').textContent = 'Sign-in failed. Check the email and password.'; }
+  });
+  $('signout').addEventListener('click', () => signOut(auth));
+</script>
+</body></html>
