@@ -125,7 +125,7 @@
     const tplText = TEMPLATES[Number($('tpl').value) || 0][1];
     $('due-rows').textContent = '';
     $('due-cards').textContent = '';
-    due.slice(0, 300).forEach(x => {
+    due.slice(0, 100).forEach(x => {
       const tr = el('tr', '');
       tr.appendChild(el('td', x.name || ''));
       tr.appendChild(el('td', x.phone || ''));
@@ -167,7 +167,7 @@
       $('stages').appendChild(c);
     });
 
-    $('status').textContent = 'Updated ' + new Date().toLocaleTimeString('en-IN');
+    $('status').textContent = 'Updated ' + new Date().toLocaleTimeString('en-IN') + (due.length > 100 ? ' · showing first 100 of ' + due.length + ' follow-ups' : '');
   }
 
   async function logContact(x, type){
