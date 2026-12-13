@@ -349,7 +349,7 @@ var track=root.querySelector('.role-slider-track'),slides=Array.from(root.queryS
 var pause=document.getElementById('role-slide-pause');
 function show(n){index=(n+slides.length)%slides.length;track.style.transform='translateX('+(-index*100)+'%)';slides.forEach(function(s,i){s.setAttribute('aria-hidden',i===index?'false':'true');});document.getElementById('role-slide-count').textContent=(index+1)+' / '+slides.length;}
 function stop(){clearInterval(timer);timer=null;}
-function run(){stop();if(!paused&&!document.hidden)timer=setInterval(function(){show(index-1);},7000);}
+function run(){stop();if(!paused&&!document.hidden)timer=setInterval(function(){show(index+1);},2000);}
 function sync(){pause.textContent=paused?'Play slides':'Pause slides';pause.setAttribute('aria-pressed',String(paused));}
 document.getElementById('role-slide-prev').onclick=function(){show(index-1);run();};
 document.getElementById('role-slide-next').onclick=function(){show(index+1);run();};
