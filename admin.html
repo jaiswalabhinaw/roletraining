@@ -26,7 +26,6 @@
     <div id="msg" class="msg" role="status"></div>
   </form>
   <div id="list" hidden>
-    <p><button id="load-sheet" class="out" type="button" hidden>Load sheet data</button> <span id="sheet-msg" style="color:#b03a2e"></span></p>
     <p id="count" style="color:#5b6b78"></p>
     <div style="overflow-x:auto"><table class="resp"><thead><tr><th>Date</th><th>Name</th><th>Phone</th><th>Interest</th><th>Source page</th></tr></thead><tbody id="rows"></tbody></table></div>
   </div>
@@ -34,13 +33,6 @@
     <h2 style="font-family:Georgia,serif;color:#0e2b43;margin:0 0 6px;font-size:1.3rem">Sheet leads (Google Sheet)</h2>
     <p id="sl-count" style="color:#5b6b78"></p>
     <div style="overflow-x:auto"><table class="resp"><thead><tr><th>ID</th><th>Name</th><th>Phone</th><th>Interest</th><th>Status</th><th>Next action</th><th>Last contacted</th></tr></thead><tbody id="sl-rows"></tbody></table></div>
-  </div>
-  <div id="tracker" hidden style="margin-top:32px;background:#fff;border:1px solid #e3ded3;border-radius:14px;padding:24px">
-    <h2 style="font-family:Georgia,serif;color:#0e2b43;margin:0 0 6px;font-size:1.3rem">Tracking sheet</h2>
-    <p style="color:#5b6b78;margin:0 0 12px">Press "Load sheet data" above to fill this table from your Google Sheet. Or pick a CSV file (File → Download → .csv in Google Sheets). Shown only in this browser; nothing is saved.</p>
-    <input id="csv" type="file" accept=".csv,text/csv" style="max-width:100%">
-    <p id="csv-msg" style="color:#5b6b78"></p>
-    <div style="overflow-x:auto"><table id="csv-table" class="resp"></table></div>
   </div>
   <div id="postbox" hidden style="margin-top:32px;background:#fff;border:1px solid #e3ded3;border-radius:14px;padding:24px">
     <h2 style="font-family:Georgia,serif;color:#0e2b43;margin:0 0 6px;font-size:1.3rem">LinkedIn post</h2>
@@ -76,9 +68,9 @@
   }
   onAuthStateChanged(auth, user => {
     const signedIn = !!user;
-    $('login').hidden = signedIn; $('list').hidden = !signedIn; $('signout').hidden = !signedIn; $('refresh').hidden = !signedIn; $('postbox').hidden = !signedIn; $('tracker').hidden = !signedIn;
+    $('login').hidden = signedIn; $('list').hidden = !signedIn; $('signout').hidden = !signedIn; $('refresh').hidden = !signedIn; $('postbox').hidden = !signedIn;
     $('sheetleads').hidden = !signedIn;
-    if (signedIn) { loadLeads(); loadSheetLink(); loadSheetLeads(); }
+    if (signedIn) { loadLeads(); loadSheetLeads(); }
   });
   async function loadSheetLeads(){
     $('sl-rows').textContent = '';
@@ -93,67 +85,6 @@
       $('sl-count').textContent = list.length + ' lead(s) from the sheet';
     } catch (e) { $('sl-count').textContent = 'Could not load sheet leads: ' + e.message; }
   }
-  let sheetUrl = '';
-  async function loadSheetLink(){
-    try {
-      const t = await getDoc(doc(db, 'config', 'tracking'));
-      const url = t.exists() ? t.data().url : '';
-      sheetUrl = (url && typeof url === 'string' && url.startsWith('https://')) ? url : '';
-      $('load-sheet').hidden = !sheetUrl; $('sheet-msg').textContent = '';
-    } catch (e) { $('sheet-msg').textContent = 'Could not read tracking link: ' + e.message; }
-  }
-  $('login').addEventListener('submit', async e => {
-    e.preventDefault(); $('msg').textContent = '';
-    try { await signInWithEmailAndPassword(auth, e.target.email.value.trim(), e.target.password.value); }
-    catch (err) { $('msg').textContent = 'Sign-in failed. Check the email and password.'; }
-  });
-  $('signout').addEventListener('click', () => signOut(auth));
-  $('refresh').addEventListener('click', () => { $('count').textContent = 'Loading...'; loadLeads(); });
-
-  // Tracking sheet: read a CSV the admin picks, shown in this browser only
-  function parseCSV(text){
-    const rows = []; let row = [], field = '', q = false;
-    for (let i = 0; i < text.length; i++) {
-      const c = text[i];
-      if (q) { if (c === '"') { if (text[i + 1] === '"') { field += '"'; i++; } else q = false; } else field += c; }
-      else if (c === '"') q = true;
-      else if (c === ',') { row.push(field); field = ''; }
-      else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(field); rows.push(row); row = []; field = ''; }
-      else field += c;
-    }
-    if (field || row.length) { row.push(field); rows.push(row); }
-    return rows.filter(r => r.some(v => v.trim() !== ''));
-  }
-  function renderRows(rows){
-    const t = $('csv-table');
-    t.textContent = '';
-    if (!rows.length) { $('csv-msg').textContent = 'The sheet is empty.'; return; }
-    const thead = document.createElement('thead'); const hr = document.createElement('tr');
-    rows[0].forEach(h => { const th = document.createElement('th'); th.textContent = h; hr.appendChild(th); });
-    thead.appendChild(hr); t.appendChild(thead);
-    const tbody = document.createElement('tbody');
-    rows.slice(1).forEach(r => { const tr = document.createElement('tr'); r.forEach((v, i) => { const td = document.createElement('td'); td.dataset.label = rows[0][i] || ''; td.textContent = v; tr.appendChild(td); }); tbody.appendChild(tr); });
-    t.appendChild(tbody);
-    $('csv-msg').textContent = (rows.length - 1) + ' row(s) shown. Not saved anywhere.';
-  }
-  async function loadSheetData(){
-    if (!sheetUrl) return;
-    $('csv-msg').textContent = 'Loading sheet...';
-    try {
-      const res = await fetch(sheetUrl);
-      const data = await res.json();
-      if (!data.rows) throw new Error(data.error || 'no data returned');
-      renderRows(data.rows);
-    } catch (e) { $('csv-msg').textContent = 'Could not load sheet: ' + e.message; }
-  }
-  $('load-sheet').addEventListener('click', loadSheetData);
-  $('csv').addEventListener('change', async e => {
-    const f = e.target.files[0];
-    if (!f) return;
-    const rows = parseCSV((await f.text()).replace(/^﻿/, ''));
-    renderRows(rows);
-  });
-
   // LinkedIn post box
   const JOIN_URL = 'https://rolebasedtraining.in/join.html';
   const PRESALES_URL = 'https://rolebasedtraining.in/presales.html';
