@@ -1,6 +1,6 @@
 /* Google Analytics (GA4). Set GA_ID to your Measurement ID (starts with G-). Empty = nothing is sent. */
 (function(){
-  var GA_ID = '';
+  var GA_ID = 'G-8BQCYCR3HR';
   if (!GA_ID) return;
   var s = document.createElement('script');
   s.async = true;
