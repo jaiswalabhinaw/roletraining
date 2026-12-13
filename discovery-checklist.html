@@ -50,11 +50,17 @@
 .dc .join{background:linear-gradient(135deg,#0e2b43,#123a58);color:#fff;border-radius:26px;padding:50px;text-align:center}
 .dc .join h2{color:#fff;font-size:2.2rem}
 .dc .join p{color:#c7d9e8;max-width:680px;margin:12px auto 24px;font-size:1.05rem}
+.dc .ctabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.dc .ctabs button{border:1px solid #cfd9e0;background:#fff;color:#0e2b43;padding:9px 14px;border-radius:999px;font:700 .9rem system-ui;cursor:pointer}
+.dc .ctabs button.on{background:#0e2b43;color:#fff;border-color:#0e2b43}
+.dc .cpanel.hidden{display:none}
+.dc select{width:100%;padding:8px 10px;border:1px solid #cfd9e0;border-radius:8px;font:inherit;background:#fff}
+.dc .field select{grid-column:1/-1}
 @media(max-width:900px){.dc .calc{grid-template-columns:1fr}.dc .hero h1{font-size:2.2rem}.dc .join{padding:30px 20px}}
 @media(max-width:600px){.dc .wrap{padding:0 18px}.dc .field{grid-template-columns:1fr}.dc .field input{width:100%}}
 </style>
 </head><body>
-<header class="site-header"><div class="wrap nav-shell"><a href="index.html" class="site-brand" aria-label="rolebasedtraining.in home"><span class="brand-domain">rolebasedtraining.in</span><small>ROLE-BASED LEARNING</small></a><button class="menu-btn" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="navLinks" id="menuBtn"><span class="menu-icon" aria-hidden="true">☰</span><span class="menu-label">Menu</span></button><nav class="site-nav" id="navLinks" aria-label="Main navigation"><a href="index.html">Home</a><details class="nav-group"><summary>Learn</summary><div class="nav-panel"><a href="presales.html">Cloud Presales</a><a href="sdm.html">Service Delivery Manager</a><a href="day-one.html">First 90 Days</a></div></details><details class="nav-group"><summary>Resources</summary><div class="nav-panel"><a href="tools.html">Tools library</a><a href="case-studies.html">Case studies</a><a href="books.html">Books & workbooks</a><a href="blog.html">Insights & articles</a></div></details><details class="nav-group"><summary>For teams</summary><div class="nav-panel"><a href="companies.html">Companies</a><a href="colleges.html">Colleges & universities</a><a href="trainers.html">Become a trainer</a></div></details><a href="about.html">About</a><a class="nav-cta" href="discovery-checklist.html" aria-current="page">Discovery checklist</a></nav></div></header>
+<header class="site-header"><div class="wrap nav-shell"><a href="index.html" class="site-brand" aria-label="rolebasedtraining.in home"><span class="brand-domain">rolebasedtraining.in</span><small>ROLE-BASED LEARNING</small></a><button class="menu-btn" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="navLinks" id="menuBtn"><span class="menu-icon" aria-hidden="true">☰</span><span class="menu-label">Menu</span></button><nav class="site-nav" id="navLinks" aria-label="Main navigation"><a href="index.html">Home</a><details class="nav-group"><summary>Learn</summary><div class="nav-panel"><a href="presales.html">Cloud Presales</a><a href="sdm.html">Service Delivery Manager</a><a href="day-one.html">First 90 Days</a></div></details><details class="nav-group"><summary>Resources</summary><div class="nav-panel"><a href="tools.html">Tools library</a><a href="case-studies.html">Case studies</a><a href="books.html">Books & workbooks</a><a href="blog.html">Insights & articles</a></div></details><details class="nav-group"><summary>For teams</summary><div class="nav-panel"><a href="companies.html">Companies</a><a href="colleges.html">Colleges & universities</a><a href="trainers.html">Become a trainer</a></div></details><a href="about.html">About</a><a class="nav-cta" href="discovery-checklist.html">Discovery checklist</a></nav></div></header>
 <main class="dc">
 <section class="hero"><div class="wrap">
   <span class="eyebrow">Free tool · Discovery and sizing</span>
@@ -74,9 +80,11 @@
 </div></section>
 
 <section id="calculator" style="background:#f2eee6"><div class="wrap">
-  <span class="eyebrow">Online sizing calculator</span>
+  <span class="eyebrow">Online calculators</span>
   <h2 style="font-size:2.1rem;margin:10px 0 10px">Estimate first. Then validate with the OEM.</h2>
-  <p style="color:#5b6b78;max-width:780px;margin-bottom:26px">Results update as you type. The figures are planning estimates. Confirm the final numbers with your OEM sizing tool, your licence contract and a test backup before you commit to a bid.</p>
+  <p style="color:#5b6b78;max-width:780px;margin-bottom:22px">Pick a calculator. Results update as you type, and every formula is shown. These are planning estimates: confirm final numbers with your OEM sizing tool, your licence contract and a test backup before you commit to a bid.</p>
+  <div class="ctabs" id="ctabs"><button type="button" data-tab="sizing" class="on">Sizing</button><button type="button" data-tab="bw">Bandwidth</button><button type="button" data-tab="backup">Backup storage</button><button type="button" data-tab="raid">RAID capacity</button><button type="button" data-tab="sla">SLA uptime</button><button type="button" data-tab="rpo">RPO and RTO</button><button type="button" data-tab="dc">Power and rack</button><button type="button" data-tab="iops">Storage IOPS</button><button type="button" data-tab="lic">Licence cores</button><button type="button" data-tab="cloud">Cloud cost</button></div>
+  <div class="cpanel" id="p-sizing">
   <div class="calc">
     <div class="panel"><h3>Your assumptions</h3><div id="inputs">
 <div class="field"><label for="vms">Number of VMs / servers<small>Include every server in scope.</small></label><input id="vms" type="number" step="any" value="40" inputmode="decimal"><div class="u">Unit: count</div></div>
@@ -108,12 +116,13 @@
       <p class="note">Assumptions to check: vCPU-to-core ratio, RAID layout, backup compression, change rate and bandwidth per user should come from measurements in the customer's environment. Licence rules differ by product and contract; confirm them in the licence terms.</p>
     </div>
   </div>
+  </div>
+<div class="cpanel hidden" id="p-bw"></div><div class="cpanel hidden" id="p-backup"></div><div class="cpanel hidden" id="p-raid"></div><div class="cpanel hidden" id="p-sla"></div><div class="cpanel hidden" id="p-rpo"></div><div class="cpanel hidden" id="p-dc"></div><div class="cpanel hidden" id="p-iops"></div><div class="cpanel hidden" id="p-lic"></div><div class="cpanel hidden" id="p-cloud"></div>
 </div></section>
-
 <section style="padding-top:0"><div class="wrap">
   <div class="panel" style="padding:22px 26px">
     <strong style="color:#0e2b43">Optional offline copies</strong>
-    <p class="note" style="margin-top:6px">The online calculator above is the main tool. If you prefer to work offline, download the same checklist and sizing formulas:</p>
+    <p class="note" style="margin-top:6px">The online calculators above are the main tools. If you prefer to work offline, download the checklist and sizing formulas:</p>
     <div class="dl"><a class="btn" href="assets/downloads/discovery-checklist.docx" download>Checklist (Word)</a><a class="btn" href="assets/downloads/discovery-sizing.xlsx" download>Sizing sheet (Excel)</a></div>
   </div>
 </div></section>
@@ -189,5 +198,132 @@ document.addEventListener('DOMContentLoaded',function(){
   document.getElementById('printBtn').addEventListener('click',function(){window.print();});
 });
 })();
+</script>
+<script>var CALCS={
+bw:{title:'Bandwidth for a data transfer',inputs:[
+ {k:'gb',label:'Data to move',def:100,unit:'GB'},
+ {k:'hours',label:'Window available',def:4,unit:'hours'},
+ {k:'link',label:'Link speed to test',def:100,unit:'Mbps'},
+ {k:'ov',label:'Overhead for protocol and retries',def:30,unit:'%'}],
+ run:function(v){var req=v.hours>0?v.gb*8000/(v.hours*3600)*(1+v.ov/100):Infinity;
+  var t=v.link>0?v.gb*8000/(v.link*3600)*(1+v.ov/100):Infinity;
+  return [['Average Mbps needed within the window',fmtN(req,1)+' Mbps','GB × 8,000 ÷ (hours × 3,600) × (1 + overhead)'],
+  ['Time to move at the link speed',fmtN(t,2)+' hours','GB × 8,000 ÷ (link Mbps × 3,600) × (1 + overhead)'],
+  ['Fits the window at this link speed?',(v.link>=req?'Yes':'No'),'Link speed ≥ required Mbps']];}},
+backup:{title:'Backup storage',inputs:[
+ {k:'source',label:'Source data',def:10,unit:'TB'},
+ {k:'comp',label:'Size after compression',def:50,unit:'% of source',note:'From a test backup'},
+ {k:'change',label:'Daily change rate',def:2,unit:'% per day'},
+ {k:'fulls',label:'Full backups kept',def:4,unit:'copies'},
+ {k:'days',label:'Days of incrementals kept',def:30,unit:'days'}],
+ run:function(v){var cap=v.source*v.comp/100*(v.fulls+v.change/100*v.days);
+  var fullsTB=v.source*v.comp/100*v.fulls; var dailyGB=v.source*1024*v.change/100*v.comp/100;
+  return [['Backup capacity',fmtN(cap,2)+' TB','Source × compression × (full copies + change × days)'],
+  ['Full copies only',fmtN(fullsTB,2)+' TB','Source × compression × full copies'],
+  ['Compressed daily change',fmtN(dailyGB,1)+' GB','Source GB × change % × compression']];}},
+raid:{title:'RAID usable capacity',inputs:[
+ {k:'disks',label:'Number of disks',def:8,unit:'disks'},
+ {k:'size',label:'Size per disk',def:4,unit:'TB'},
+ {k:'level',label:'RAID level',type:'select',def:'R5',opts:[['R0','RAID 0 (striping, no protection)'],['R1','RAID 1 (mirror pairs)'],['R5','RAID 5 (one disk of parity)'],['R6','RAID 6 (two disks of parity)'],['R10','RAID 10 (striped mirrors)']]}],
+ run:function(v){var n=v.disks,s=v.size,L=v.level;var min={R0:1,R1:2,R5:3,R6:4,R10:4}[L];
+  var tol={R0:'None',R1:'One disk per mirror pair',R5:'One disk',R6:'Two disks',R10:'One disk per mirror pair'}[L];
+  if(n<min) return [['Check disk count','Needs at least '+min+' disks','RAID level minimum'],['Fault tolerance',tol,'']];
+  var usable={R0:n*s,R1:Math.floor(n/2)*s,R10:Math.floor(n/2)*s,R5:(n-1)*s,R6:(n-2)*s}[L];
+  var rows=[['Usable capacity',fmtN(usable,2)+' TB','Depends on RAID level (see the rules below)'],
+  ['Capacity lost to protection',fmtN(n*s-usable,2)+' TB','Raw capacity − usable capacity'],
+  ['Efficiency',fmtN(n*s>0?usable/(n*s)*100:0,1)+' %','Usable ÷ raw'],
+  ['Fault tolerance',tol,'Disks that can fail without data loss']];
+  if((L==='R10'||L==='R1')&&n%2===1) rows.push(['Note','One disk is unused','Mirrors need an even number of disks']);
+  return rows;}},
+sla:{title:'SLA uptime and allowed downtime',inputs:[
+ {k:'avail',label:'Availability promised',def:99.9,unit:'%'}],
+ run:function(v){var down=(100-v.avail)/100;var lv=[99,99.5,99.9,99.95,99.99,99.999];
+  var txt=lv.map(function(a){return a+'%: '+fmtDur((100-a)/100*525600);}).join(' · ');
+  return [['Downtime per year',fmtDur(down*525600),'Minutes in a year (525,600) × (1 − availability)'],
+  ['Downtime per month (average month)',fmtDur(down*43833.6),'Average month = 30.44 days (43,833.6 minutes)'],
+  ['Downtime per week',fmtDur(down*10080),'Minutes in a week (10,080) × (1 − availability)'],
+  ['Common levels, per year',txt,'Same formula for each level']];}},
+rpo:{title:'RPO and RTO check',inputs:[
+ {k:'change',label:'Data changed per day',def:240,unit:'GB'},
+ {k:'rpo',label:'RPO (maximum data loss)',def:15,unit:'minutes'},
+ {k:'rto',label:'RTO (maximum downtime)',def:4,unit:'hours'},
+ {k:'link',label:'Link speed for replication and restore',def:100,unit:'Mbps'},
+ {k:'restore',label:'Data to restore',def:2000,unit:'GB'},
+ {k:'ov',label:'Overhead',def:30,unit:'%'}],
+ run:function(v){var risk=v.change*v.rpo/1440;var req=v.change*8000/86400*(1+v.ov/100);
+  var rh=v.link>0?v.restore*8000/(v.link*3600)*(1+v.ov/100):Infinity;
+  return [['Data at risk within one RPO',fmtN(risk,2)+' GB','Daily change × RPO minutes ÷ 1,440'],
+  ['Replication bandwidth needed',fmtN(req,1)+' Mbps','Daily change GB × 8,000 ÷ 86,400 × (1 + overhead)'],
+  ['Link meets replication need?',(v.link>=req?'Yes':'No'),'Link speed ≥ required Mbps'],
+  ['Time to restore over this link',fmtN(rh,2)+' hours','Restore GB × 8,000 ÷ (link Mbps × 3,600) × (1 + overhead)'],
+  ['Meets RTO?',(rh<=v.rto?'Yes':'No'),'Restore time ≤ RTO']];}},
+dc:{title:'Data centre power, UPS and cooling',inputs:[
+ {k:'racks',label:'Number of racks',def:10,unit:'racks'},
+ {k:'kw',label:'Average power per rack',def:5,unit:'kW'},
+ {k:'pf',label:'UPS power factor',def:0.9,unit:'ratio'},
+ {k:'headroom',label:'Headroom for growth',def:20,unit:'%'},
+ {k:'pue',label:'Planned PUE (facility efficiency)',def:1.6,unit:'ratio',note:'Total facility power ÷ IT power'}],
+ run:function(v){var it=v.racks*v.kw;var ups=v.pf>0?it/v.pf*(1+v.headroom/100):Infinity;
+  return [['IT load',fmtN(it,1)+' kW','Racks × kW per rack'],
+  ['UPS capacity needed',fmtN(ups,1)+' kVA','IT kW ÷ power factor × (1 + headroom)'],
+  ['Heat to remove',fmtN(it*3412,0)+' BTU/hr','IT kW × 3,412 (all IT power becomes heat)'],
+  ['Cooling needed',fmtN(it/3.517,1)+' tons of refrigeration','IT kW ÷ 3.517'],
+  ['Total facility power',fmtN(it*v.pue,1)+' kW','IT kW × PUE']];}},
+iops:{title:'Storage IOPS',inputs:[
+ {k:'disks',label:'Number of disks',def:8,unit:'disks'},
+ {k:'type',label:'Disk type',type:'select',def:'180',opts:[['80','7.2K HDD (planning value)'],['140','10K HDD (planning value)'],['180','15K HDD (planning value)'],['5000','SATA SSD (planning value)'],['50000','NVMe SSD (planning value)']],note:'Replace with the vendor datasheet value'},
+ {k:'raid',label:'RAID write penalty',type:'select',def:'4',opts:[['1','RAID 0 (penalty 1)'],['2','RAID 1 / RAID 10 (penalty 2)'],['4','RAID 5 (penalty 4)'],['6','RAID 6 (penalty 6)']]},
+ {k:'read',label:'Read share of the workload',def:70,unit:'%'},
+ {k:'demand',label:'Front-end IOPS needed',def:5000,unit:'IOPS'}],
+ run:function(v){var back=v.disks*parseFloat(v.type);var pen=parseFloat(v.raid);var r=v.read/100;var eff=r+(1-r)*pen;
+  var maxF=eff>0?back/eff:0;
+  return [['Back-end IOPS of the disks',fmtN(back,0)+' IOPS','Disks × IOPS per disk'],
+  ['Maximum front-end IOPS',fmtN(maxF,0)+' IOPS','Back-end ÷ (read share + write share × penalty)'],
+  ['Meets the demand?',(maxF>=v.demand?'Yes':'No'),'Max front-end IOPS ≥ IOPS needed']];}},
+lic:{title:'Software licence cores',inputs:[
+ {k:'hosts',label:'Physical hosts',def:4,unit:'hosts'},
+ {k:'cores',label:'Physical cores per host',def:32,unit:'cores'},
+ {k:'minc',label:'Minimum licensed cores per host',def:16,unit:'cores',note:'Set by the product licence terms; check them'},
+ {k:'price',label:'Price per 2-core pack',def:0,unit:'INR',note:'Enter your quote; 0 means no cost is shown'}],
+ run:function(v){var per=Math.max(v.cores,v.minc);var total=v.hosts*per;var packs=Math.ceil(total/2);
+  return [['Licensed cores',fmtN(total,0)+' cores','Hosts × max(cores per host, minimum per host)'],
+  ['Licence packs (2 cores each)',fmtN(packs,0)+' packs','Licensed cores ÷ 2, rounded up'],
+  ['Licence cost',(v.price>0?'INR '+fmtN(packs*v.price,0):'Enter a price per pack'),'Packs × price per pack']];}},
+cloud:{title:'Cloud monthly cost estimate',inputs:[
+ {k:'inst',label:'Number of instances',def:10,unit:'count'},
+ {k:'rate',label:'Price per instance-hour',def:0,unit:'INR',note:'Your provider’s current rate'},
+ {k:'hours',label:'Hours per month',def:730,unit:'hours'},
+ {k:'storage',label:'Storage',def:5000,unit:'GB'},
+ {k:'sp',label:'Storage price',def:0,unit:'INR per GB-month'},
+ {k:'transfer',label:'Data transfer out',def:1000,unit:'GB'},
+ {k:'tp',label:'Transfer price',def:0,unit:'INR per GB',note:'Zeros are placeholders until you enter rates'}],
+ run:function(v){var c=v.inst*v.rate*v.hours;var s=v.storage*v.sp;var t=v.transfer*v.tp;var m=c+s+t;
+  return [['Compute per month',fmtN(c,0)+' INR','Instances × rate × hours'],
+  ['Storage per month',fmtN(s,0)+' INR','GB × price'],
+  ['Transfer per month',fmtN(t,0)+' INR','GB × price'],
+  ['Total per month',fmtN(m,0)+' INR','Sum of the above'],
+  ['Total per year',fmtN(m*12,0)+' INR','Monthly × 12']];}}
+};
+function fmtN(n,d){if(!isFinite(n))return '–';var p=Math.pow(10,d);return (Math.round(n*p)/p).toLocaleString('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d});}
+function fmtDur(m){m=Math.round(m);var h=Math.floor(m/60),mm=m%60;return h>0?(h+' h '+mm+' min'):(mm+' min');}
+function readInputs(id){var v={};CALCS[id].inputs.forEach(function(i){var el=document.getElementById(id+'-'+i.k);v[i.k]=i.type==='select'?el.value:(parseFloat(el.value)||0);});return v;}
+function renderCalc(id){var c=CALCS[id];var rows=c.run(readInputs(id));
+ var t='<table><thead><tr><th>Result</th><th>Value</th><th>How it is calculated</th></tr></thead><tbody>';
+ rows.forEach(function(r){t+='<tr><td>'+r[0]+'</td><td class="n">'+r[1]+'</td><td class="how">'+r[2]+'</td></tr>';});
+ document.getElementById('r-'+id).innerHTML=t+'</tbody></table>';}
+function buildCalc(id){var c=CALCS[id];var h='<div class="calc"><div class="panel"><h3>Your assumptions</h3>';
+ c.inputs.forEach(function(i){var lbl='<label for="'+id+'-'+i.k+'">'+i.label+(i.note?'<small>'+i.note+'</small>':'')+'</label>';
+  if(i.type==='select'){h+='<div class="field">'+lbl+'<select id="'+id+'-'+i.k+'">'+i.opts.map(function(o){return '<option value="'+o[0]+'"'+(o[0]===i.def?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select></div>';}
+  else{h+='<div class="field">'+lbl+'<input id="'+id+'-'+i.k+'" type="number" step="any" value="'+i.def+'" inputmode="decimal"><div class="u">Unit: '+i.unit+'</div></div>';}});
+ h+='</div><div class="panel"><h3>Estimate</h3><div id="r-'+id+'"></div></div></div>';
+ document.getElementById('p-'+id).innerHTML=h;
+ c.inputs.forEach(function(i){var el=document.getElementById(id+'-'+i.k);el.addEventListener('input',function(){renderCalc(id);});el.addEventListener('change',function(){renderCalc(id);});});
+ renderCalc(id);}
+document.addEventListener('DOMContentLoaded',function(){
+ Object.keys(CALCS).forEach(buildCalc);
+ document.querySelectorAll('#ctabs button').forEach(function(b){b.addEventListener('click',function(){
+  document.querySelectorAll('#ctabs button').forEach(function(x){x.classList.toggle('on',x===b);});
+  document.querySelectorAll('.cpanel').forEach(function(p){p.classList.toggle('hidden',p.id!=='p-'+b.dataset.tab);});});});
+});
 </script>
 </body></html>
