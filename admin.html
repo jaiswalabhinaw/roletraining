@@ -45,7 +45,7 @@
   </form>
   <div id="tabs" hidden style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">
     <button id="tab-leads" class="out" type="button">Leads (website + Zapier sheet)</button>
-    <button id="tab-contacts" class="out" type="button">Contacts (CSV / Excel)</button>
+    <button id="tab-contacts" class="out" type="button">Uncontacted leads (CSV / Excel)</button>
   </div>
   <div id="list" class="panel" hidden style="margin-top:18px">
     <p id="count" style="color:#5b6b78"></p>
@@ -79,7 +79,7 @@
       <select id="ct-status" style="height:40px;padding:0 10px;border:1px solid #cdd7de;border-radius:10px;font:inherit;background:#fff"><option value="">All statuses</option></select>
       <select id="ct-tpl" title="Message template" style="height:40px;padding:0 10px;border:1px solid #cdd7de;border-radius:10px;font:inherit;background:#fff"></select>
       <button id="ct-today" class="out" type="button">Aaj ke 5 (fresh)</button>
-      <button id="ct-all" class="out" type="button">Sab dikhao</button>
+      <button id="ct-all" class="out" type="button">Sab dikhao (contacted bhi)</button>
     </div>
     <p id="ct-count" style="color:#5b6b78"></p>
     <div class="scroll"><table class="resp"><thead id="ct-head"></thead><tbody id="ct-rows"></tbody></table></div>
@@ -241,6 +241,7 @@
   // ---- Contacts module: CSV upload and daily calling ----
   let ctData = [];
   let ctToday = false;
+  let ctAll = false;
   const ctSay = t => { $('ct-msg').textContent = t; };
   const ctCol = 'contacts';
   async function loadContacts(){
@@ -335,6 +336,8 @@
     const qd = digitsOf(q);
     const st = $('ct-status').value;
     let shown = ctData.filter(x => (!st || x.status === st) && (!q || String(x.name || '').toLowerCase().includes(q) || (qd && String(x.phoneKey || '').includes(qd))));
+    // Default view: only leads nobody has contacted yet. Contacted ones leave this list.
+    if (!ctAll && !st) shown = shown.filter(x => !lastDate(x) && x.status === 'New');
     if (ctToday) shown = shown.filter(x => x.status === 'New').slice(0, 5);
     const H = headersOf();
     const hr = el('tr', '');
@@ -375,7 +378,7 @@
       tr.appendChild(cTd);
       $('ct-rows').appendChild(tr);
     });
-    $('ct-count').textContent = shown.length + ' of ' + ctData.length + ' contact(s) shown' + (ctToday ? ' (aaj ke 5 fresh)' : '');
+    $('ct-count').textContent = shown.length + ' of ' + ctData.length + ' contact(s) shown' + (ctToday ? ' (aaj ke 5 fresh)' : (!ctAll && !st ? ' (uncontacted only)' : ''));
   }
   STATUSES.forEach(s => $('ct-status').appendChild(el('option', s, { value: s })));
   TEMPLATES.forEach(([name], i) => $('ct-tpl').appendChild(el('option', name, { value: String(i) })));
@@ -383,8 +386,8 @@
   $('ct-search').addEventListener('input', ctRender);
   $('ct-status').addEventListener('change', ctRender);
   $('ct-tpl').addEventListener('change', ctRender);
-  $('ct-today').addEventListener('click', () => { ctToday = true; ctRender(); });
-  $('ct-all').addEventListener('click', () => { ctToday = false; ctRender(); });
+  $('ct-today').addEventListener('click', () => { ctToday = true; ctAll = false; ctRender(); });
+  $('ct-all').addEventListener('click', () => { ctToday = false; ctAll = true; ctRender(); });
   $('tab-leads').addEventListener('click', () => showTab('leads'));
   $('tab-contacts').addEventListener('click', () => showTab('contacts'));
 
