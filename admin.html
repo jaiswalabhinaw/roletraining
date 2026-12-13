@@ -13,15 +13,9 @@
 .adm .msg{color:#b03a2e;font-weight:700;min-height:1.2em}
 .adm .bar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .adm .out{background:#0e2b43;color:#fff;height:40px;padding:0 16px;border-radius:10px;border:0;cursor:pointer}
-@media (max-width:700px){
-.adm table.resp thead{display:none}
-.adm table.resp, .adm table.resp tbody{display:block;width:100%}
-.adm table.resp tr{display:block;border:1px solid #e3ded3;border-radius:12px;margin:10px 0;padding:6px 14px;background:#fff}
-.adm table.resp td{display:flex;justify-content:space-between;gap:14px;border:0;padding:7px 0;border-bottom:1px solid #f2eee6}
-.adm table.resp td:last-child{border-bottom:0}
-.adm table.resp td::before{content:attr(data-label);font-weight:700;color:#0e2b43;flex:0 0 105px}
-.adm table.resp td{text-align:right}
-}
+.adm table.resp{width:max-content;min-width:100%}
+.adm table.resp th,.adm table.resp td{white-space:nowrap;min-width:130px;overflow-wrap:normal;border-right:1px solid #eee}
+.adm table.resp th{position:sticky;top:0;z-index:1}
 </style></head><body>
 <div class="adm">
   <div class="bar"><h1>Leads</h1><div style="display:flex;gap:10px"><button id="refresh" class="out" type="button" hidden>Refresh</button><button id="signout" class="out" type="button" hidden>Sign out</button></div></div>
