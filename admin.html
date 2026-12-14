@@ -60,7 +60,16 @@
 .adm .kpi > div:first-child{font-size:1.5rem}
 .adm table.resp th{font-size:.74rem;letter-spacing:.06em}
 .adm table.resp td{font-size:.86rem}
-@media (max-width:640px){.adm{padding:18px 12px}.adm .panel{padding:16px}.adm .bar h1{font-size:1.4rem}#ct-toolbar{grid-template-columns:1fr 1fr}}
+@media (max-width:640px){.adm{padding:18px 12px}.adm .panel{padding:16px}.adm .bar h1{font-size:1.4rem}#ct-toolbar{grid-template-columns:1fr 1fr}
+#ct-table{width:100%!important;min-width:0!important;margin-top:8px}
+#ct-table thead{display:none}
+#ct-table tbody tr{display:block;border:1px solid #e3e8ee;border-radius:12px;margin:10px 0;padding:8px 12px;background:#fff;box-shadow:0 2px 8px rgba(14,43,67,.06)}
+#ct-table td{display:flex;justify-content:space-between;align-items:center;gap:10px;border:0!important;border-bottom:1px solid #f0f3f6!important;padding:7px 0!important;white-space:normal!important;min-width:0!important;overflow-wrap:anywhere}
+#ct-table td:last-child{border-bottom:0!important}
+#ct-table td::before{content:attr(data-label);font-size:.72rem;font-weight:700;color:#5b6b78;text-transform:uppercase;letter-spacing:.04em;flex:0 0 auto}
+#ct-table td select,#ct-table td input[type=date]{width:58%!important;max-width:58%}
+#ct-table td textarea.notes{width:58%!important;min-height:44px}
+#ct-table td:first-child{font-weight:700;color:#0e2b43;font-size:1rem}}
 </style></head><body>
 <div class="adm">
   <div class="bar"><h1>Leads</h1><div style="display:flex;gap:10px"><button id="refresh" class="out" type="button" hidden>Refresh</button><button id="signout" class="out" type="button" hidden>Sign out</button></div></div>
@@ -115,7 +124,7 @@
     </div>
     <div id="ct-stages" style="display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 12px"></div>
     <p id="ct-count" style="color:#5b6b78"></p>
-    <div class="scroll"><table class="resp"><thead id="ct-head"></thead><tbody id="ct-rows"></tbody></table></div>
+    <div class="scroll"><table class="resp" id="ct-table"><thead id="ct-head"></thead><tbody id="ct-rows"></tbody></table></div>
   </div>
   <div id="postbox" hidden style="margin-top:32px;background:#fff;border:1px solid #e3ded3;border-radius:14px;padding:24px">
     <h2 style="font-family:Georgia,serif;color:#0e2b43;margin:0 0 6px;font-size:1.3rem">LinkedIn post</h2>
@@ -525,6 +534,9 @@
         cTd.appendChild(wa); cTd.appendChild(call);
       }
       tr.appendChild(cTd);
+      // Labels for the phone card view (each cell shows its column name on small screens).
+      const labels = [...H, 'Status', 'Follow-up date', 'Last contact', 'Notes', 'Contact'];
+      [...tr.children].forEach((td, i) => { td.dataset.label = labels[i] || ''; });
       $('ct-rows').appendChild(tr);
     });
     $('ct-count').textContent = shown.length + ' of ' + ctData.length + ' contact(s) shown' + (ctToday ? ' (aaj ke 5 fresh)' : (!ctAll && !st ? ' (uncontacted only)' : ''));
