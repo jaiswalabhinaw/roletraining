@@ -133,12 +133,17 @@
 <script type="module">
   import { auth, db } from './js/firebase.js';
   import { signInWithEmailAndPassword, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js';
-  import { collection, query, orderBy, limit, getDocs, addDoc, getDoc, updateDoc, doc, serverTimestamp, writeBatch, setDoc } from 'https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js';
+  import { collection, query, orderBy, limit, getDocs, getDocsFromCache, addDoc, getDoc, updateDoc, doc, serverTimestamp, writeBatch, setDoc } from 'https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js';
   const $ = id => document.getElementById(id);
-  async function loadLeads(){
+  // Read from the browser cache first (no Firebase reads). Go to the server only when forced (Refresh) or the cache is empty.
+  async function readDocs(ref, force){
+    if (!force) { try { const c = await getDocsFromCache(ref); if (!c.empty) return c; } catch (e) {} }
+    return getDocs(ref);
+  }
+  async function loadLeads(force){
     $('rows').textContent = '';
     try {
-      const snap = await getDocs(query(collection(db, 'leads'), orderBy('createdAt', 'desc'), limit(300)));
+      const snap = await readDocs(query(collection(db, 'leads'), orderBy('createdAt', 'desc'), limit(300)), force);
       snap.forEach(d => {
         const x = d.data();
         const tr = document.createElement('tr');
@@ -154,7 +159,7 @@
     $('login').hidden = signedIn; $('signout').hidden = !signedIn; $('refresh').hidden = !signedIn;
     $('tabs').hidden = !signedIn;
     showTab(activeTab);
-    if (signedIn) { loadLeads(); loadSheetLeads(); loadContacts(); }
+    if (signedIn) { loadLeads(false); loadSheetLeads(false); loadContacts(false); }
   });
   let activeTab = 'leads';
   function showTab(t){
@@ -250,9 +255,9 @@
     });
     $('sl-count').textContent = shown.length + ' of ' + slData.length + ' lead(s) shown';
   }
-  async function loadSheetLeads(){
+  async function loadSheetLeads(force){
     try {
-      const snap = await getDocs(collection(db, 'sheet_leads'));
+      const snap = await readDocs(collection(db, 'sheet_leads'), force);
       slData = snap.docs.map(d => ({ ...d.data(), docId: d.id })).sort((a, b) => String(a.leadId).localeCompare(String(b.leadId)));
       renderSheetLeads();
     } catch (e) { $('sl-count').textContent = 'Could not load sheet leads: ' + e.message; }
@@ -276,7 +281,7 @@
     catch (err) { $('msg').textContent = 'Sign-in failed. Check the email and password.'; }
   });
   $('signout').addEventListener('click', () => signOut(auth));
-  $('refresh').addEventListener('click', () => { $('count').textContent = 'Loading...'; $('sl-count').textContent = 'Loading...'; loadLeads(); loadSheetLeads(); loadContacts(); });
+  $('refresh').addEventListener('click', () => { $('count').textContent = 'Loading...'; $('sl-count').textContent = 'Loading...'; loadLeads(true); loadSheetLeads(true); loadContacts(true); });
 
   // ---- Contacts module: CSV upload and daily calling ----
   let ctData = [];
@@ -338,9 +343,9 @@
   }
   const ctSay = t => { $('ct-msg').textContent = t; };
   const ctCol = 'contacts';
-  async function loadContacts(){
+  async function loadContacts(force){
     try {
-      const snap = await getDocs(collection(db, ctCol));
+      const snap = await readDocs(collection(db, ctCol), force);
       ctData = snap.docs.map(d => ({ ...d.data(), docId: d.id })).sort((a, b) => (a.seq || 0) - (b.seq || 0));
       const meta = await getDoc(doc(db, 'config', 'contactLists'));
       ctMeta = meta.exists() ? (meta.data().lists || {}) : {};
