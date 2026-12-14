@@ -60,7 +60,14 @@
 .adm .kpi > div:first-child{font-size:1.5rem}
 .adm table.resp th{font-size:.74rem;letter-spacing:.06em}
 .adm table.resp td{font-size:.86rem}
+/* Contacts table fits the panel on laptops (no hidden sideways scroll). */
+#ct-table{width:100%!important;min-width:0!important}
+#ct-table th,#ct-table td{white-space:normal!important;min-width:0!important;padding:6px 8px!important}
+#ct-table td textarea.notes{width:100%;min-width:140px}
 @media (max-width:640px){.adm{padding:18px 12px}.adm .panel{padding:16px}.adm .bar h1{font-size:1.4rem}#ct-toolbar{grid-template-columns:1fr 1fr}
+#ct-table{min-width:720px!important;width:auto!important}
+#ct-table th,#ct-table td{white-space:nowrap!important}
+#ct-table td textarea.notes{white-space:normal!important}
 #ct-table th:first-child,#ct-table td:first-child{position:sticky;left:0;background:#fff;z-index:2;box-shadow:2px 0 4px rgba(14,43,67,.08)}
 #ct-table th:first-child{z-index:3}}
 </style></head><body>
