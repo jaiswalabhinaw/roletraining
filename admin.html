@@ -163,8 +163,11 @@
       $('count').textContent = snap.size + ' lead(s)';
     } catch (e) { $('count').textContent = 'Could not load leads: ' + e.message; }
   }
+  const ADMIN_EMAIL = 'jaiswal.abhinaw@gmail.com';
+  const isAdmin = user => !!user && String(user.email || '').toLowerCase() === ADMIN_EMAIL;
   onAuthStateChanged(auth, user => {
-    const signedIn = !!user;
+    const signedIn = isAdmin(user);
+    if (user && !signedIn) { $('msg').textContent = 'Access denied. Administrator account required.'; signOut(auth).catch(() => {}); }
     $('login').hidden = signedIn; $('signout').hidden = !signedIn; $('refresh').hidden = !signedIn;
     $('tabs').hidden = !signedIn;
     showTab(activeTab);
@@ -173,7 +176,7 @@
   let activeTab = 'leads';
   function showTab(t){
     activeTab = t;
-    const on = !!auth.currentUser;
+    const on = isAdmin(auth.currentUser);
     const leadsOn = on && t === 'leads', contactsOn = on && t === 'contacts';
     $('list').hidden = !leadsOn; $('sheetleads').hidden = !leadsOn; $('postbox').hidden = !leadsOn;
     $('contacts').hidden = !contactsOn;
@@ -286,6 +289,7 @@
   $('f-tpl').addEventListener('change', renderSheetLeads);
   $('login').addEventListener('submit', async e => {
     e.preventDefault(); $('msg').textContent = '';
+    if (e.target.email.value.trim().toLowerCase() !== ADMIN_EMAIL) { $('msg').textContent = 'Access denied. Administrator account required.'; return; }
     try { await signInWithEmailAndPassword(auth, e.target.email.value.trim(), e.target.password.value); }
     catch (err) { $('msg').textContent = 'Sign-in failed. Check the email and password.'; }
   });
