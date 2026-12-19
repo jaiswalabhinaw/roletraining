@@ -12,7 +12,8 @@
     "recruiter": "Darshan Sonawane",
     "email": "rec2@myhtptech.com",
     "applyUrl": "https://ae.linkedin.com/in/darshan-sonawane-951572222",
-    "verification": "Public recruiter activity checked 19 December 2026; exact post date and current vacancy status unconfirmed."
+    "verification": "Public recruiter activity checked 19 December 2026; exact post date and current vacancy status unconfirmed.",
+    "detailUrl": "jobs/htp-global-technologies-presales-solution-architect-microsoft-365-cloud.html"
   },
   {
     "title": "AWS / GCP Architect",
@@ -25,7 +26,8 @@
     "applyUrl": "https://in.linkedin.com/jobs/view/cloud-architect-at-hcltech-4500301196",
     "sourceDate": "4 hours ago at source crawl",
     "publishedDate": "2026-12-19",
-    "verification": "Public job listing contains recruitment email. Current availability and exact posting date not independently confirmed."
+    "verification": "Public job listing contains recruitment email. Current availability and exact posting date not independently confirmed.",
+    "detailUrl": "jobs/hcltech-aws-gcp-architect.html"
   },
   {
     "title": "Cloud Platform Architect – GCP",
@@ -38,7 +40,8 @@
     "applyUrl": "https://in.linkedin.com/jobs/view/cloud-platform-architect-at-virtusa-4491918912",
     "sourceDate": "2 weeks ago at source crawl",
     "publishedDate": "2026-12-19",
-    "verification": "Public job listing contains recruitment email. Current availability and exact posting date not independently confirmed."
+    "verification": "Public job listing contains recruitment email. Current availability and exact posting date not independently confirmed.",
+    "detailUrl": "jobs/virtusa-cloud-platform-architect-gcp.html"
   },
   {
     "title": "Senior Cloud Engineer – Multi-Cloud",
@@ -51,7 +54,8 @@
     "applyUrl": "https://in.linkedin.com/jobs/view/senior-cloud-engineer-at-infovish-4493773253",
     "sourceDate": "3 weeks ago at source crawl",
     "publishedDate": "2026-12-19",
-    "verification": "Public job listing contains recruitment email. Current availability and exact posting date not independently confirmed."
+    "verification": "Public job listing contains recruitment email. Current availability and exact posting date not independently confirmed.",
+    "detailUrl": "jobs/infovish-senior-cloud-engineer-multi-cloud.html"
   },
   {
     "title": "Infrastructure, Cloud & Security Architect",
@@ -64,6 +68,7 @@
     "applyUrl": "https://in.linkedin.com/jobs/view/infrastructure-cloud-security-architect-at-knowledge-artisans-private-limited-4496421846",
     "sourceDate": "23 minutes ago at source crawl",
     "publishedDate": "2026-12-19",
-    "verification": "Public job listing contains recruitment email. Current availability and exact posting date not independently confirmed."
+    "verification": "Public job listing contains recruitment email. Current availability and exact posting date not independently confirmed.",
+    "detailUrl": "jobs/knowledge-artisans-infrastructure-cloud-security-architect.html"
   }
 ]
