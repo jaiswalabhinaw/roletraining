@@ -13,5 +13,57 @@
     "email": "rec2@myhtptech.com",
     "applyUrl": "https://ae.linkedin.com/in/darshan-sonawane-951572222",
     "verification": "Public recruiter activity checked 19 December 2026; exact post date and current vacancy status unconfirmed."
+  },
+  {
+    "title": "AWS / GCP Architect",
+    "company": "HCLTech",
+    "location": "Chennai, Hyderabad, Noida, Bengaluru",
+    "experience": "14+ years",
+    "skills": "AWS, GCP, Azure data services, cloud migration, data engineering",
+    "recruiter": "Sivasakthi Sivaraj",
+    "email": "sivasakthi-s@hcltech.com",
+    "applyUrl": "https://in.linkedin.com/jobs/view/cloud-architect-at-hcltech-4500301196",
+    "sourceDate": "4 hours ago at source crawl",
+    "publishedDate": "2026-12-19",
+    "verification": "Public job listing contains recruitment email. Current availability and exact posting date not independently confirmed."
+  },
+  {
+    "title": "Cloud Platform Architect – GCP",
+    "company": "Virtusa",
+    "location": "PAN India (listing: Mumbai)",
+    "experience": "10+ years",
+    "skills": "GCP, Terraform, IDP, CDK, Kubernetes, platform engineering",
+    "recruiter": "Recruitment team",
+    "email": "Sowmyaambore@virtusa.com",
+    "applyUrl": "https://in.linkedin.com/jobs/view/cloud-platform-architect-at-virtusa-4491918912",
+    "sourceDate": "2 weeks ago at source crawl",
+    "publishedDate": "2026-12-19",
+    "verification": "Public job listing contains recruitment email. Current availability and exact posting date not independently confirmed."
+  },
+  {
+    "title": "Senior Cloud Engineer – Multi-Cloud",
+    "company": "InfoVish",
+    "location": "Noida / Bengaluru",
+    "experience": "8–10+ years",
+    "skills": "AWS, Azure, GCP, Terraform, Kubernetes, IAM, networking, DR",
+    "recruiter": "Recruitment team",
+    "email": "yash.k@infovish.com",
+    "applyUrl": "https://in.linkedin.com/jobs/view/senior-cloud-engineer-at-infovish-4493773253",
+    "sourceDate": "3 weeks ago at source crawl",
+    "publishedDate": "2026-12-19",
+    "verification": "Public job listing contains recruitment email. Current availability and exact posting date not independently confirmed."
+  },
+  {
+    "title": "Infrastructure, Cloud & Security Architect",
+    "company": "Knowledge Artisans",
+    "location": "Bengaluru",
+    "experience": "10+ years",
+    "skills": "Azure, AWS, Kubernetes, Terraform, security, HA/DR",
+    "recruiter": "Lakshmi Sukanya",
+    "email": "lakshmis@theknowledgeartisans.com",
+    "applyUrl": "https://in.linkedin.com/jobs/view/infrastructure-cloud-security-architect-at-knowledge-artisans-private-limited-4496421846",
+    "sourceDate": "23 minutes ago at source crawl",
+    "publishedDate": "2026-12-19",
+    "verification": "Public job listing contains recruitment email. Current availability and exact posting date not independently confirmed."
   }
 ]
