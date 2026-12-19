@@ -85,5 +85,20 @@
     "publishedDate": "2026-12-19",
     "verification": "Public job listing contains recruitment email. Current availability and exact posting date not independently confirmed.",
     "detailUrl": "jobs/knowledge-artisans-infrastructure-cloud-security-architect.html"
+  },
+  {
+    "title": "AWS Cloud DevOps Engineer",
+    "company": "Carnation Infotech (recruitment source; end employer not stated)",
+    "location": "Metropolitan cities across India",
+    "experience": "4–6 years",
+    "publishedDate": "2026-12-19",
+    "sourceDate": "Approximately 3–4 days before verification; original date unconfirmed",
+    "description": "Contract role for immediate joiners with AWS operations, infrastructure automation, CI/CD and container security experience.",
+    "skills": "AWS, GitHub Actions, Terraform, Docker, ECS, Kubernetes, Prisma Cloud, AWS Config",
+    "recruiter": "Savita Arya",
+    "email": "savita.arya@carnationit.com",
+    "applyUrl": "https://in.linkedin.com/in/savita-arya-9637666a",
+    "verification": "Public recruiter profile activity checked 19 December 2026. Recruitment email explicitly advertised; original post URL, exact date, end employer and current vacancy status not independently confirmed.",
+    "detailUrl": "jobs/carnation-infotech-aws-cloud-devops-engineer.html"
   }
 ]
