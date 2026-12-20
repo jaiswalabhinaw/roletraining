@@ -190,7 +190,7 @@
   }
 
   // ---- Widgets, placed before the footer on the right pages ----
-  var ROUTES = { 'presales.html': ['sizing'], 'tools.html': ['roi'], 'index.html': [], '': [] };
+  var ROUTES = { 'presales.html': ['sizing'], 'tools.html': ['sizing','roi'], 'index.html': [], '': [] };
   function mount(html) {
     var footer = document.querySelector('footer') || document.querySelector('.rc-foot');
     var sec = document.createElement('section');
