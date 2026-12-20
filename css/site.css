@@ -514,3 +514,6 @@ body.dark .home-course h2,body.dark .home-course h3,body.dark .home-course p{col
 .lead-form .note{margin:0;font-size:.85rem;color:#6b7a86}
 .lead-form #lead-status{min-height:1.2em;color:#0f766e;font-weight:700;margin:0}
 @media(max-width:600px){.lead-wrap{padding:48px 0}.lead-form{padding:24px 20px;gap:18px}}
+
+/* Consistent Job Alerts header */
+.job-alert-link{display:none;background:#92e9d7;color:#09243b!important;border-radius:9px;padding:8px 10px;font:700 .82rem system-ui,sans-serif;white-space:nowrap;text-decoration:none}.site-nav .job-desktop{font-weight:800;color:#09243b!important;background:#92e9d7;border-radius:9px;padding:8px 10px!important}@media(max-width:1040px){.nav-shell{gap:8px}.job-alert-link{display:inline-flex;margin-left:auto}.site-nav .job-desktop{display:none}}@media(max-width:420px){.nav-shell{gap:6px}.job-alert-link{padding:7px;font-size:.75rem}.menu-label{display:none}}
