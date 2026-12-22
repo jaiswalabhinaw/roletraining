@@ -706,5 +706,36 @@
     "category": "IT",
     "verification": "Public source read 21 December 2026; recruitment email published by the company. Current vacancy availability not independently confirmed.",
     "detailUrl": "jobs/procain-consulting-soc-l2-analyst.html"
+  },
+  {
+    "title": "Data Analytics Trainer (Part-Time) – Python, SQL, Excel, Power BI",
+    "company": "NDMIT",
+    "location": "New Delhi",
+    "experience": "1–3 years in data science or training",
+    "skills": "Python, SQL, Excel, Power BI, pandas, NumPy, data visualization",
+    "description": "Part-time guest trainer (visiting faculty) at NDMIT, a career training institute. Teach Python, SQL, Excel and Power BI through hands-on sessions, projects and doubt-solving. Work from office; prior teaching experience is an advantage.",
+    "email": "rafia@ndmit.com",
+    "applyUrl": "https://freehire.me/jobs/data-science-trainer-ndmit-s7woajv6",
+    "sourceDate": "Posted about 20 December 2026",
+    "publishedDate": "2026-12-22",
+    "category": "Trainer",
+    "verification": "Public hiring source checked 22 December 2026; recruitment email published in the post. Current vacancy availability not independently confirmed.",
+    "detailUrl": "jobs/ndmit-data-analytics-trainer-delhi.html"
+  },
+  {
+    "title": "Advanced Excel, Power BI and SQL Trainer",
+    "company": "The XL Academy",
+    "location": "Jayanagar, Bengaluru",
+    "experience": "3+ years of full-time teaching",
+    "skills": "Advanced Excel, Power BI, SQL",
+    "description": "Full-time trainer delivering sessions, hands-on exercises and doubt-clearing in Advanced Excel, Power BI and SQL. Six days a week including weekends, Tuesday off. Salary budget up to ₹40,000 a month.",
+    "email": "hr@thexlacademy.com",
+    "phone": "+91 8076930565",
+    "applyUrl": "https://freehire.me/jobs/adv-excel-sql-server-trainer-the-xl-academy-eslpi7xa",
+    "sourceDate": "Posted about 19 December 2026",
+    "publishedDate": "2026-12-22",
+    "category": "Trainer",
+    "verification": "Public hiring source checked 22 December 2026; recruitment email and phone published in the post. Current vacancy availability not independently confirmed.",
+    "detailUrl": "jobs/the-xl-academy-excel-power-bi-sql-trainer-bengaluru.html"
   }
 ]
