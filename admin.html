@@ -199,7 +199,7 @@
     $('login').hidden = signedIn; $('signout').hidden = !signedIn; $('refresh').hidden = !signedIn; $('full-backup').hidden = !signedIn;
     $('tabs').hidden = !signedIn;
     showTab(activeTab);
-    if (!signedIn) { loadedModules.clear(); batchData={};batchLoaded=false;$('batch-rows').replaceChildren();$('student-rows').replaceChildren();$('batch-kpis').textContent=''; corpData=[]; $('corp-rows').replaceChildren(); $('corp-kpis').textContent=''; bizData=[]; $('biz-rows').replaceChildren(); $('biz-kpis').replaceChildren(); webData=[]; $('rows').replaceChildren(); $('web-kpis').replaceChildren(); $('web-demand').textContent=''; } if (signedIn) { showTab('leads'); }
+    if (!signedIn) { const prepared=$('backup-ready');if(prepared){URL.revokeObjectURL(prepared.dataset.url);prepared.remove()} loadedModules.clear(); batchData={};batchLoaded=false;$('batch-rows').replaceChildren();$('student-rows').replaceChildren();$('batch-kpis').textContent=''; corpData=[]; $('corp-rows').replaceChildren(); $('corp-kpis').textContent=''; bizData=[]; $('biz-rows').replaceChildren(); $('biz-kpis').replaceChildren(); webData=[]; $('rows').replaceChildren(); $('web-kpis').replaceChildren(); $('web-demand').textContent=''; } if (signedIn) { showTab('leads'); }
   });
   const loadedModules=new Set(), pendingLoads=new Map();
   function onceLoad(key,fn,force=false){if(pendingLoads.has(key))return force?pendingLoads.get(key).then(()=>onceLoad(key,fn,false)):pendingLoads.get(key);const p=Promise.resolve().then(fn).finally(()=>pendingLoads.delete(key));pendingLoads.set(key,p);return p}
@@ -648,7 +648,16 @@
       const failures=report.filter(x=>x.status!=='Loaded');
       if(!isAdmin(auth.currentUser))throw Error('Session ended');
       X.utils.book_append_sheet(wb,X.utils.json_to_sheet(report),'Backup Status');
-      X.writeFile(wb,'RBT-'+(failures.length?'PARTIAL-':'Full-')+'Backup-'+new Date().toISOString().slice(0,10)+'.xlsx');
+      const filename='RBT-'+(failures.length?'PARTIAL-':'Full-')+'Backup-'+new Date().toISOString().slice(0,10)+'.xlsx';
+      const bytes=X.write(wb,{bookType:'xlsx',type:'array'});
+      if(!isAdmin(auth.currentUser))throw Error('Session ended');
+      const blob=new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+      const old=$('backup-ready');if(old){URL.revokeObjectURL(old.dataset.url);old.remove()}
+      const url=URL.createObjectURL(blob),panel=el('div','',{id:'backup-ready'});panel.dataset.url=url;
+      panel.append(el('p',(failures.length?'Partial backup':'Backup')+' ready: '+filename+' ('+Math.ceil(blob.size/1024)+' KB). Tap Save Excel File.'));
+      const link=el('a','Save Excel File',{href:url,download:filename});link.style.cssText='display:inline-block;padding:10px 14px;background:#086b63;color:white;border-radius:6px;margin:6px';panel.append(link);
+      if(navigator.canShare&&typeof File==='function'){const file=new File([blob],filename,{type:blob.type});if(navigator.canShare({files:[file]})){const share=el('button','Share / Save to Files',{type:'button'});share.onclick=async()=>{try{await navigator.share({files:[file]})}catch(e){if(e.name!=='AbortError')alert('Share failed: '+e.message)}};panel.append(share)}}
+      const close=el('button','Clear prepared backup',{type:'button'});close.onclick=()=>{URL.revokeObjectURL(url);panel.remove()};panel.append(close);btn.insertAdjacentElement('afterend',panel);
       if(failures.length)alert('Partial backup: '+failures.map(x=>x.module).join(', ')+' could not load. See Backup Status sheet.');
     }catch(e){alert('Backup failed: '+e.message)}finally{btn.disabled=false;btn.textContent='Download Full Backup (.xlsx)'}
   };
