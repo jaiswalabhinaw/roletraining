@@ -27,3 +27,6 @@ var main=document.querySelector('main')||h.parentElement;var apply=Array.from(ma
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
+
+/* Free Career Kit CTA — independent of existing promotion */
+(function(){function kit(){if(document.getElementById('career-kit-cta')||/admin|career-kit|privacy|terms/i.test(location.pathname))return;var a=document.createElement('a');a.id='career-kit-cta';a.href='https://rolebasedtraining.in/career-kit.html?source=roletraining';a.textContent='🎁 Free Career Kit';a.style.cssText='position:fixed;left:10px;bottom:76px;z-index:9000;background:#15803d;color:white;padding:10px 14px;border-radius:24px;font:700 13px system-ui;text-decoration:none;box-shadow:0 3px 12px #0003';document.body.appendChild(a)}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',kit);else kit()})();
