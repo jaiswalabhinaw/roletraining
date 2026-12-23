@@ -1,0 +1,47 @@
+name: Recruitment history
+on:
+  push:
+    branches: [main]
+    paths: [jobs.json]
+  schedule:
+    - cron: '15 1,7,13,19 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: recruitment-history
+  cancel-in-progress: false
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Merge public vacancy metadata
+        run: |
+          python3 - <<'PY'
+          import json, urllib.request
+          from pathlib import Path
+          p=Path('data/recruitment-history.json')
+          fields=['site','company','title','location','category','skills','publishedDate','applyUrl','sourceUrl','slug','requirementType']
+          def key(x):
+              return tuple(str(x.get(k,'')).strip().lower() for k in ['site','company','title','location','publishedDate'])
+          old=json.loads(p.read_text())
+          remote=json.load(urllib.request.urlopen('https://raw.githubusercontent.com/jaiswalabhinaw/jobjila/main/data/jobs.json',timeout=30))
+          local=json.loads(Path('jobs.json').read_text())
+          assert isinstance(remote,list) and isinstance(local,list)
+          merged={key(x):x for x in old}
+          for site,records in [('Role Based Training',local),('Jobjila',remote)]:
+              for x in records:
+                  row={k:x[k] for k in fields if k in x}
+                  row['site']=site
+                  merged[key(row)]=row
+          p.write_text(json.dumps(list(merged.values()),ensure_ascii=False,indent=2)+'\n')
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/recruitment-history.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'Update recruitment history'
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
