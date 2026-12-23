@@ -84,8 +84,8 @@
     <button id="tab-contacts" class="out" type="button">Uncontacted leads (CSV / Excel)</button>
   </div>
   <div id="list" class="panel" hidden style="margin-top:18px">
-    <p id="count" style="color:#5b6b78"></p>
-    <div class="scroll"><table class="resp"><thead><tr><th>Date</th><th>Name</th><th>Phone</th><th>Interest</th><th>Source page</th></tr></thead><tbody id="rows"></tbody></table></div>
+    <h2>Website Training CRM</h2><p>Latest 300 enquiries. Priority reflects expressed interest, not skill level. Duplicate numbers are flagged, never deleted.</p><div id="web-kpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px"></div><div class="bar" style="margin-top:12px"><input id="web-search" type="search" placeholder="Name, phone, course or source"><select id="web-filter"><option value="">All leads</option><option>Hot</option><option>Warm</option><option>New</option><option>Due</option><option>Enrolled</option><option>Duplicate</option></select><button id="web-export" type="button">Export CSV</button></div><p id="web-demand"></p><p id="count" role="status" style="color:#5b6b78"></p>
+    <div class="scroll"><table class="resp"><thead><tr><th>Date</th><th>Name</th><th>Phone</th><th>Interest</th><th>Source page</th><th>Priority / assessment</th><th>Status</th><th>Follow-up</th><th>Notes</th><th>Fee received (INR)</th><th>Action</th></tr></thead><tbody id="rows"></tbody></table></div>
   </div>
   <div id="sheetleads" class="panel" hidden style="margin-top:32px">
     <h2 style="font-family:Georgia,serif;color:#0e2b43;margin:0 0 12px;font-size:1.3rem">Sheet leads (CRM)</h2>
@@ -149,20 +149,34 @@
     if (!force) { try { const c = await getDocsFromCache(ref); if (!c.empty) return c; } catch (e) {} }
     return getDocs(ref);
   }
-  async function loadLeads(force){
-    $('rows').textContent = '';
-    try {
-      const snap = await readDocs(query(collection(db, 'leads'), orderBy('createdAt', 'desc'), limit(300)), force);
-      snap.forEach(d => {
-        const x = d.data();
-        const tr = document.createElement('tr');
-        const when = x.createdAt && x.createdAt.toDate ? x.createdAt.toDate().toLocaleString('en-IN') : '';
-        [[when, 'Date'], [x.name, 'Name'], [x.phone, 'Phone'], [x.interest, 'Interest'], [x.source, 'Source page']].forEach(([v, label]) => { const td = document.createElement('td'); td.dataset.label = label; td.textContent = v || ''; tr.appendChild(td); });
-        $('rows').appendChild(tr);
-      });
-      $('count').textContent = snap.size + ' lead(s)';
-    } catch (e) { $('count').textContent = 'Could not load leads: ' + e.message; }
+  let webData=[];
+  const webPhone=x=>{let d=String(x.phone||'').replace(/\D/g,'');return d.length===10?'91'+d:d};
+  const webScore=x=>/demo|counselling/i.test(x.interest||'')?85:/assessment/i.test(x.interest||'')?60:50;
+  const webPriority=x=>webScore(x)>=80?'Hot':'Warm';
+  const webDone=x=>['Enrolled','Not interested'].includes(x.status);
+  const webDue=x=>x.followUp&&x.followUp<=todayIso()&&!webDone(x);
+  const webCourse=x=>{let s=x.interest||'';return (/presales/i.test(s)?'Presales':/service delivery|sdm/i.test(s)?'SDM':/\bAWS\b/i.test(s)?'AWS':/azure/i.test(s)?'Azure':/\bOCI\b/i.test(s)?'OCI':/cloud|architect|infra/i.test(s)?'Cloud / Infrastructure':'Other')};
+  async function webSave(x,patch){if(!isAdmin(auth.currentUser))return;try{await updateDoc(doc(db,'leads',x.docId),{...patch,updatedAt:serverTimestamp()});Object.assign(x,patch);webRender();$('count').textContent+=' · Saved'}catch(e){webRender();$('count').textContent='Save failed: '+e.message}}
+  function webRender(){
+    if(!isAdmin(auth.currentUser))return;
+    const counts={};webData.forEach(x=>{let k=webPhone(x);if(k)counts[k]=(counts[k]||0)+1});
+    const dup=x=>!!webPhone(x)&&counts[webPhone(x)]>1;
+    const cards=[['Enquiries',webData.length],['Hot open',webData.filter(x=>!webDone(x)&&webPriority(x)==='Hot').length],['Due',webData.filter(webDue).length],['Enrolled',webData.filter(x=>x.status==='Enrolled').length],['Fee received INR',webData.filter(x=>x.status==='Enrolled').reduce((s,x)=>s+(Number(x.feeReceived)||0),0).toLocaleString('en-IN')],['Duplicate records',webData.filter(dup).length]];
+    $('web-kpis').replaceChildren();cards.forEach(([k,v])=>{let n=el('div','',{className:'kpi'});n.append(el('strong',String(v)),el('div',k));$('web-kpis').append(n)});
+    const demand={};webData.forEach(x=>{let k=webCourse(x);demand[k]=(demand[k]||0)+1});$('web-demand').textContent='Enquiry demand: '+Object.entries(demand).map(([k,v])=>k+' '+v).join(' · ');
+    let q=$('web-search').value.toLowerCase(),f=$('web-filter').value;
+    let shown=webData.filter(x=>[x.name,x.phone,x.interest,x.source].join(' ').toLowerCase().includes(q)&&(!f||(f==='Duplicate'?dup(x):f==='Due'?webDue(x):f==='Hot'||f==='Warm'?webPriority(x)===f&&!webDone(x):(x.status||'New')===f))).sort((a,b)=>Number(webDue(b))-Number(webDue(a))+0||Number(webDone(a))-Number(webDone(b))||webScore(b)-webScore(a));
+    $('rows').replaceChildren();shown.forEach(x=>{let tr=el('tr','');const cell=v=>{let td=el('td',String(v??''));tr.append(td);return td};cell(x.createdAt?.toDate?.().toLocaleString('en-IN'));cell(x.name);cell(x.phone);cell(x.interest);cell(x.source);cell(webPriority(x)+' '+webScore(x)+'/100 · '+(String(x.interest||'').match(/Assessment \d+%/i)?.[0]||'No assessment')+(dup(x)?' · Duplicate phone':''));
+    let s=el('select','');STATUSES.forEach(v=>s.append(el('option',v,{value:v,selected:v===(x.status||'New')})));s.onchange=()=>webSave(x,{status:s.value});cell('').append(s);
+    let d=el('input','',{type:'date',value:x.followUp||''});d.onchange=()=>webSave(x,{followUp:d.value});cell('').append(d);
+    let n=el('textarea','',{className:'notes',value:x.notes||'',placeholder:'Notes'});n.onchange=()=>webSave(x,{notes:n.value.slice(0,1000)});cell('').append(n);
+    let fee=el('input','',{type:'number',min:'0',step:'1',value:String(x.feeReceived||0),style:'width:110px'});fee.onchange=()=>{if(fee.checkValidity())webSave(x,{feeReceived:Number(fee.value)||0})};cell('').append(fee);
+    let a=cell('');if(x.status!=='Not interested'&&webPhone(x).length>=10){a.append(el('a','Review WhatsApp draft',{href:'https://wa.me/'+webPhone(x)+'?text='+encodeURIComponent('Hi '+(x.name||'there')+', this is Abhi from Role Based Training regarding your training enquiry. Would you like to discuss '+webCourse(x)+'?'),target:'_blank',rel:'noopener noreferrer'}))}$('rows').append(tr)});
+    $('count').textContent=shown.length+' of '+webData.length+' recent enquiries';
   }
+  async function loadLeads(force){$('rows').replaceChildren();try{const snap=await readDocs(query(collection(db,'leads'),orderBy('createdAt','desc'),limit(300)),force);if(!isAdmin(auth.currentUser))return;webData=snap.docs.map(d=>({...d.data(),docId:d.id}));webRender()}catch(e){$('count').textContent='Could not load leads: '+e.message}}
+  $('web-search').oninput=webRender;$('web-filter').onchange=webRender;
+  $('web-export').onclick=()=>{if(!isAdmin(auth.currentUser))return;const safe=v=>'"'+String(v??'').replace(/^[=+\-@\t\r]/,"'$&").replace(/"/g,'""')+'"';const rows=[['Name','Phone','Interest','Source','Priority','Status','Follow-up','Notes','Fee received INR'],...webData.map(x=>[x.name,x.phone,x.interest,x.source,webPriority(x),x.status||'New',x.followUp,x.notes,x.feeReceived||0])];const u=URL.createObjectURL(new Blob([rows.map(r=>r.map(safe).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));let a=el('a','',{href:u,download:'website-training-leads.csv'});a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
   const ADMIN_EMAIL = 'jaiswal.abhinaw@gmail.com';
   const isAdmin = user => !!user && String(user.email || '').toLowerCase() === ADMIN_EMAIL;
   onAuthStateChanged(auth, user => {
@@ -171,7 +185,7 @@
     $('login').hidden = signedIn; $('signout').hidden = !signedIn; $('refresh').hidden = !signedIn;
     $('tabs').hidden = !signedIn;
     showTab(activeTab);
-    if (signedIn) { loadLeads(false); loadSheetLeads(false); loadContacts(false); }
+    if (!signedIn) { webData=[]; $('rows').replaceChildren(); $('web-kpis').replaceChildren(); $('web-demand').textContent=''; } if (signedIn) { loadLeads(true); loadSheetLeads(false); loadContacts(false); }
   });
   let activeTab = 'leads';
   function showTab(t){
