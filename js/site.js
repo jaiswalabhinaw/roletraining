@@ -361,3 +361,26 @@ document.addEventListener('visibilitychange',run);show(0);run();
 
 /* Site-wide job navigation fallback */
 (function(){function add(){var nav=document.getElementById('navLinks'),btn=document.getElementById('menuBtn');if(nav&&!nav.querySelector('a[href$="jobs.html"]')){var a=document.createElement('a');a.href='/jobs.html';a.textContent='Job Alerts';a.className='job-desktop';nav.prepend(a)}if(btn&&!document.querySelector('.job-alert-link')){var a=document.createElement('a');a.href='/jobs.html';a.textContent='Job Alerts';a.className='job-alert-link';btn.before(a)}var s=document.createElement('style');s.textContent='.job-alert-link{display:none;background:#92e9d7;color:#09243b!important;border-radius:9px;padding:8px;font:700 .8rem system-ui;white-space:nowrap}.site-nav .job-desktop{font-weight:800}@media(max-width:1040px){.job-alert-link{display:inline-flex;margin-left:auto}.site-nav .job-desktop{display:none}}@media(max-width:420px){.nav-shell{gap:6px}.menu-label{display:none}.site-brand .brand-domain{font-size:.86rem}}';document.head.append(s)}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add);else add()})();
+
+
+/* Presales Talk promotion — isolated, dismissible, no tracking. */
+(function(){
+function init(){
+if(document.getElementById('pst-promo')||/\/(?:admin|job-admin-demo|post-job)(?:[./]|$)/i.test(location.pathname))return;
+var s=document.createElement('style');s.textContent='#pst-promo{position:fixed;right:12px;top:110px;z-index:900;max-width:min(245px,70vw);background:#a71924;color:white;border-radius:12px;padding:10px 28px 10px 12px;box-shadow:0 4px 18px #0003;font:600 13px/1.4 system-ui;animation:pstpulse 2s ease 3}#pst-promo a{color:white;text-decoration:none;display:block}#pst-promo button{position:absolute;right:5px;top:3px;background:none;border:0;color:white;font:22px system-ui;cursor:pointer}#pst-promo small{display:block;font-weight:400} .pst-role-promo{margin:20px 0;padding:16px;border:1px solid #cbd5e1;border-radius:12px;background:#f1f5f9;color:#10243c;font:15px/1.5 system-ui}.pst-role-promo a{color:#9b1720;font-weight:700;text-decoration:underline}@keyframes pstpulse{50%{box-shadow:0 0 0 6px #e5393540}}@media(prefers-reduced-motion:reduce){#pst-promo{animation:none}}@media(max-width:600px){#pst-promo{top:95px;max-width:190px;font-size:11px;padding:8px 24px 8px 10px}}';document.head.appendChild(s);
+var yt='https://www.youtube.com/@presalestalk';
+var closed=false;try{closed=sessionStorage.getItem('pst-dismissed')==='1'}catch(e){}
+if(!closed){var b=document.createElement('aside');b.id='pst-promo';b.innerHTML='<a target="_blank" rel="noopener noreferrer" href="'+yt+'"><small>▶ PRESALES TALK</small>Presales &amp; Solution Architect Training<small>Watch free on YouTube →</small></a><button type="button" aria-label="Close training promotion">×</button>';b.querySelector('button').onclick=function(){b.remove();try{sessionStorage.setItem('pst-dismissed','1')}catch(e){}};document.body.appendChild(b);}
+if(!/^\/(?:job\/[^/]+|jobs\/[^/]+\.html)/i.test(location.pathname))return;
+var h=document.querySelector('h1');if(!h)return;var t=h.textContent.toLowerCase(),url='',label='';
+if(/pre.?sales|solution architect/.test(t)){url=yt;label='Presales & Solution Architect Training';}
+else if(/service delivery|\bsdm\b/.test(t)){url='https://rolebasedtraining.in/sdm.html';label='Service Delivery Management Training';}
+else if(/itsm|itil|service management/.test(t)){url='https://jobjila.com/training/itsm-service-management/';label='IT Service Management Training';}
+else if(/aws|amazon web/.test(t)){url='https://jobjila.com/training/aws-cloud/';label='AWS Cloud Training';}
+else if(/azure/.test(t)){url='https://jobjila.com/training/azure-cloud/';label='Azure Cloud Training';}
+else if(/\boci\b|oracle cloud/.test(t)){url='https://jobjila.com/training/oci-oracle-cloud/';label='Oracle Cloud Training';}
+else if(/cloud|infrastructure|it operations|devops|system admin/.test(t)){url='https://jobjila.com/training/it-infrastructure/';label='Cloud & IT Infrastructure Training';}
+if(url){var a=document.createElement('aside');a.className='pst-role-promo';a.innerHTML='<strong>Prepare for your next role</strong><br><a target="_blank" rel="noopener noreferrer" href="'+url+'">'+label+' →</a><br><small>Optional training promotion — not a requirement to apply.</small>';var main=document.querySelector('main')||h.parentElement;main.appendChild(a);}
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
