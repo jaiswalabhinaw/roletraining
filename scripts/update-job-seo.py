@@ -160,13 +160,16 @@ def update_sitemap(jobs):
 
 
 def ensure_training_promotions():
-    tag = '<script src="/js/presales-promo.js?v=20261223b" defer></script>'
+    tag = '<script src="/js/presales-promo.js?v=20261223yellow" defer></script>'
     excluded = {"admin.html", "job-admin-demo.html", "post-job.html"}
     for page in ROOT.rglob("*.html"):
         if page.name in excluded or any(p in {".git", "node_modules"} for p in page.parts):
             continue
         old = page.read_text(encoding="utf-8")
         if "/js/presales-promo.js" in old:
+            new = re.sub(r"/js/presales-promo\.js\?v=[^\"\s]+", "/js/presales-promo.js?v=20261223yellow", old)
+            if new != old:
+                page.write_text(new, encoding="utf-8")
             continue
         new = re.sub(r"</body\s*>", lambda m: tag + m.group(0), old, count=1, flags=re.I)
         if new != old:
