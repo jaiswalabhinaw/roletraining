@@ -72,7 +72,7 @@
 #ct-table th:first-child{z-index:3}}
 </style></head><body>
 <div class="adm">
-  <div class="bar"><h1>Business &amp; Recruitment Dashboard</h1><div style="display:flex;gap:10px"><span style="font-size:12px;color:#526478">Cache-first · Sync current tab for latest data</span><button id="full-backup" class="out" type="button" hidden>Download Full Backup (.xlsx)</button><button id="refresh" class="out" type="button" hidden>Sync Current Tab</button><button id="signout" class="out" type="button" hidden>Sign out</button></div></div>
+  <div class="bar"><h1>Business &amp; Recruitment Dashboard</h1><div style="display:flex;gap:10px"><span style="font-size:12px;color:#526478">Local archive · Sync current tab for latest data</span><button id="full-backup" class="out" type="button" hidden>Download Full Backup (.xlsx)</button><button id="refresh" class="out" type="button" hidden>Sync Current Tab</button><button id="signout" class="out" type="button" hidden>Sign out</button></div></div>
   <p id="boot-status" role="status">Loading secure sign-in…</p><form id="login" hidden>
     <p>Sign in using your authorized administrator Google account.</p><button type="submit">Continue with Google</button>
     <div id="msg" class="msg" role="status"></div>
@@ -143,11 +143,24 @@
   import { collection, query, orderBy, limit, getDocs, getDocsFromCache, getDocsFromServer, getDocFromCache, getDocFromServer, addDoc, getDoc, updateDoc, doc, serverTimestamp, writeBatch, setDoc } from 'https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js';
   const $ = id => document.getElementById(id);
   // Read from the browser cache first (no Firebase reads). Go to the server only when forced (Refresh) or the cache is empty.
-  async function cachedDoc(ref,force=false){if(!force){try{return await getDocFromCache(ref)}catch(e){}}return getDocFromServer(ref)}
-  async function readDocs(ref, force,key){
-    if (!force) { try { const c = await getDocsFromCache(ref); if (!c.empty || (key&&knownEmpty(key))) return c; } catch (e) {} }
-    const s=await getDocsFromServer(ref);if(key)markSynced(key);return s;
+
+  // Device-local archive, scoped to the verified administrator.
+  const localDb=()=>new Promise((resolve,reject)=>{const q=indexedDB.open('rbt-admin-local-v1',1);q.onupgradeneeded=()=>q.result.createObjectStore('snapshots');q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error)});
+  async function localAccess(key,value,write=false){if(!isAdmin(auth.currentUser))throw Error('Administrator required');const id=auth.currentUser.uid+':'+key,d=await localDb();try{return await new Promise((resolve,reject)=>{const t=d.transaction('snapshots',write?'readwrite':'readonly'),s=t.objectStore('snapshots'),q=write?s.put(value,id):s.get(id);t.oncomplete=()=>resolve(q.result);t.onerror=()=>reject(t.error);t.onabort=()=>reject(t.error)})}finally{d.close()}}
+  const localGet=key=>localAccess(key);
+  const localPut=(key,value)=>localAccess(key,value,true);
+  const plain=v=>v==null?v:typeof v.toDate==='function'?v.toDate().toISOString():Array.isArray(v)?v.map(plain):typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,plain(x)])):v;
+  const wrapRows=rows=>({docs:rows.map(({id,data})=>({id,data:()=>data})),empty:!rows.length});
+  async function cachedDoc(ref,force=false){const key='config:'+ref.path,old=await localGet(key);if(!force&&old!==undefined)return {exists:()=>old.exists,data:()=>old.data};const s=await getDocFromServer(ref);const next={exists:s.exists(),data:plain(s.data())};await localPut(key,next);return s}
+  async function readDocs(ref,force,key){
+    if(!key)return getDocsFromServer(ref);
+    const old=await localGet(key);
+    if(!force&&old!==undefined)return wrapRows(old);
+    const s=await getDocsFromServer(ref),merged=new Map((old||[]).map(x=>[x.id,x]));
+    for(const d of s.docs)merged.set(d.id,{id:d.id,data:plain(d.data())});
+    const rows=[...merged.values()];await localPut(key,rows);return wrapRows(rows);
   }
+  async function patchLocal(key,id,patch){const rows=await localGet(key);if(rows===undefined)return;const i=rows.findIndex(x=>x.id===id);if(i>=0)rows[i].data={...rows[i].data,...plain(patch)};else rows.push({id,data:plain(patch)});await localPut(key,rows)}
   let webData=[];
   const webPhone=x=>{let d=String(x.phone||'').replace(/\D/g,'');return d.length===10?'91'+d:d};
   const webScore=x=>/demo|counselling/i.test(x.interest||'')?85:/assessment/i.test(x.interest||'')?60:50;
@@ -155,7 +168,7 @@
   const webDone=x=>['Enrolled','Not interested'].includes(x.status);
   const webDue=x=>x.followUp&&x.followUp<=todayIso()&&!webDone(x);
   const webCourse=x=>{let s=x.interest||'';return (/presales/i.test(s)?'Presales':/service delivery|sdm/i.test(s)?'SDM':/\bAWS\b/i.test(s)?'AWS':/azure/i.test(s)?'Azure':/\bOCI\b/i.test(s)?'OCI':/cloud|architect|infra/i.test(s)?'Cloud / Infrastructure':'Other')};
-  async function webSave(x,patch){if(!isAdmin(auth.currentUser))return;try{await updateDoc(doc(db,'leads',x.docId),{...patch,updatedAt:serverTimestamp()});Object.assign(x,patch);webRender();if(activeTab==='batches')batchRender();$('count').textContent+=' · Saved'}catch(e){webRender();$('count').textContent='Save failed: '+e.message}}
+  async function webSave(x,patch){if(!isAdmin(auth.currentUser))return;try{await updateDoc(doc(db,'leads',x.docId),{...patch,updatedAt:serverTimestamp()});Object.assign(x,patch);await patchLocal('web',x.docId,patch);webRender();if(activeTab==='batches')batchRender();$('count').textContent+=' · Saved'}catch(e){webRender();$('count').textContent='Save failed: '+e.message}}
   function webRender(){
     if(!isAdmin(auth.currentUser))return;
     const counts={};webData.forEach(x=>{let k=webPhone(x);if(k)counts[k]=(counts[k]||0)+1});
@@ -304,7 +317,7 @@
       await updateDoc(doc(db, 'sheet_leads', docId), { ...patch, updatedAt: serverTimestamp() });
       const x = slData.find(d => d.docId === docId);
       if (x) Object.assign(x, patch);
-      renderSheetLeads();
+      await patchLocal('sheet',docId,patch);renderSheetLeads();
       $('sl-count').textContent = 'Saved. ' + $('sl-count').textContent;
     } catch (e) { $('sl-count').textContent = 'Could not save: ' + e.message; }
   }
@@ -317,7 +330,7 @@
     const button=e.target.querySelector('button');button.disabled=true;try { const provider=new GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account',login_hint:ADMIN_EMAIL});await signInWithPopup(auth,provider); } catch(err) { $('msg').textContent='Google sign-in failed: '+(err.code||'Unknown error')+'. Try Safari or Chrome.'; } finally {button.disabled=false;}
   });
   $('signout').addEventListener('click', () => signOut(auth));
-  $('refresh').addEventListener('click', async () => {const b=$('refresh');b.disabled=true;try{if(activeTab==='leads')await Promise.all([loadLeads(true),loadSheetLeads(true)]);else if(activeTab==='contacts')await loadContacts(true);else if(['business','trainers'].includes(activeTab))await loadBusiness();else if(activeTab==='corporate')await loadCorporate(true);else if(activeTab==='batches')await Promise.all([loadBatches(true),loadLeads(true)]);}finally{b.disabled=false}});
+  $('refresh').addEventListener('click', async () => {const b=$('refresh');b.disabled=true;try{if(activeTab==='leads')await Promise.all([loadLeads(true),loadSheetLeads(true)]);else if(activeTab==='contacts')await loadContacts(true);else if(['business','trainers'].includes(activeTab))await loadBusiness(true);else if(activeTab==='corporate')await loadCorporate(true);else if(activeTab==='batches')await Promise.all([loadBatches(true),loadLeads(true)]);}finally{b.disabled=false}});
 
   // ---- Contacts module: CSV upload and daily calling ----
   let ctData = [];
@@ -586,14 +599,14 @@
 
 
   let bizData=[],bizShown=[],bizRun=0;
-  async function loadBusiness(){
+  async function loadBusiness(force=false){
     if(!isAdmin(auth.currentUser))return;
-    const run=++bizRun;$('biz-status').textContent='Loading public job feeds…';
+    const run=++bizRun;const previous=await localGet('business');if(!force&&previous!==undefined){bizData=previous;loadedModules.add('business');bizRender();return}$('biz-status').textContent='Loading public job feeds…';
     const feeds=[['Role Based Training','/jobs.json'],['Jobjila','https://raw.githubusercontent.com/jaiswalabhinaw/jobjila/main/data/jobs.json'],['Historical archive','/data/recruitment-history.json']];
     const results=await Promise.allSettled(feeds.map(async ([site,url])=>{let r=await fetch(url,{cache:'no-cache'});if(!r.ok)throw Error(r.status);let a=await r.json();if(!Array.isArray(a))throw Error('Invalid feed');return a.map(x=>({...x,site:site==='Historical archive'?x.site:site,archived:site==='Historical archive'}))}));
     if(run!==bizRun||!isAdmin(auth.currentUser))return;
-    const merged=new Map();for(const x of results.flatMap(x=>x.status==='fulfilled'?x.value:[])){const key=[x.site,x.company,x.title,x.location,x.publishedDate].map(v=>String(v||'').trim().toLowerCase()).join('|');if(!merged.has(key)||!x.archived)merged.set(key,x)} bizData=[...merged.values()].sort((a,b)=>String(b.publishedDate||'').localeCompare(String(a.publishedDate||'')));
-    if(results.every(x=>x.status==='fulfilled'))loadedModules.add('business');bizRender();$('biz-status').textContent+=' · '+results.map((x,i)=>feeds[i][0]+': '+(x.status==='fulfilled'?'loaded':'unavailable')).join(' · ');
+    const merged=new Map((previous||[]).map(x=>[[x.site,x.company,x.title,x.location,x.publishedDate].map(v=>String(v||'').trim().toLowerCase()).join('|'),{...x,archived:true}]));for(const x of results.flatMap(x=>x.status==='fulfilled'?x.value:[])){const key=[x.site,x.company,x.title,x.location,x.publishedDate].map(v=>String(v||'').trim().toLowerCase()).join('|');if(!merged.has(key)||!x.archived)merged.set(key,x)} bizData=[...merged.values()].sort((a,b)=>String(b.publishedDate||'').localeCompare(String(a.publishedDate||'')));
+    await localPut('business',plain(bizData));if(results.every(x=>x.status==='fulfilled'))loadedModules.add('business');bizRender();$('biz-status').textContent+=' · '+results.map((x,i)=>feeds[i][0]+': '+(x.status==='fulfilled'?'loaded':'unavailable')).join(' · ');
   }
   const trainingType=x=>/trainer|instructor|faculty/i.test(String(x.title||'')+' '+String(x.category||''))?'Trainer required':/training (required|requirement|request|needed)|corporate training|training enquiry|training demand|looking for training/i.test([x.title,x.category,x.requirementType].join(' '))?'Training required':'';
   const contactName=x=>x.contactName||x.recruiterName||x.hrName||'';
@@ -653,7 +666,7 @@
     $('batch-rows').replaceChildren();if(!Object.keys(batchData).length){const tr=el('tr','');tr.append(el('td',batchLoaded?'No batches yet. Create your first batch above.':'Batch configuration not loaded. Check status above.',{colspan:'7'}));$('batch-rows').append(tr)}for(const [id,b] of Object.entries(batchData)){const tr=el('tr','');[b.name,b.course,b.trainer,b.start,b.timing,b.seats,students.filter(x=>x.batchId===id).length].forEach(v=>tr.append(el('td',String(v??''))));$('batch-rows').append(tr)}
     $('student-rows').replaceChildren();if(!students.length){const tr=el('tr','');tr.append(el('td','No enrolled website leads. Open Leads and set a student status to Enrolled.',{colspan:'7'}));$('student-rows').append(tr)}for(const x of students){const tr=el('tr','');[x.name,x.phone,x.interest].forEach(v=>tr.append(el('td',String(v||''))));const sel=el('select','');sel.append(el('option','Unassigned',{value:''}));for(const [id,b] of Object.entries(batchData))sel.append(el('option',b.name,{value:id}));sel.value=x.batchId||'';sel.disabled=!batchLoaded;sel.onchange=()=>webSave(x,{batchId:sel.value});let td=el('td','');td.append(sel);tr.append(td);for(const k of ['agreedFee','feeReceived']){const inp=el('input','',{type:'number',min:'0',step:'1',value:String(x[k]??'')});inp.onchange=()=>{if(inp.value!==''&&inp.checkValidity())webSave(x,{[k]:Number(inp.value)})};td=el('td','');td.append(inp);tr.append(td)}tr.append(el('td',x.agreedFee==null?'Unknown':String(Math.max(0,money(x.agreedFee)-money(x.feeReceived)))));$('student-rows').append(tr)}
   }
-  $('batch-form').onsubmit=async e=>{e.preventDefault();if(!isAdmin(auth.currentUser)||!batchLoaded){$('batch-status').textContent='Load batch configuration first';return}const b=e.target.querySelector('button');b.disabled=true;try{const x=Object.fromEntries(new FormData(e.target));x.seats=Number(x.seats);const id=doc(collection(db,'leads')).id;await setDoc(doc(db,'config','trainingBatches'),{batches:{[id]:x}},{merge:true});batchData[id]=x;e.target.reset();batchRender();$('batch-status').textContent='Batch saved'}catch(err){$('batch-status').textContent='Save failed: '+err.message}finally{b.disabled=false}};
+  $('batch-form').onsubmit=async e=>{e.preventDefault();if(!isAdmin(auth.currentUser)||!batchLoaded){$('batch-status').textContent='Load batch configuration first';return}const b=e.target.querySelector('button');b.disabled=true;try{const x=Object.fromEntries(new FormData(e.target));x.seats=Number(x.seats);const id=doc(collection(db,'leads')).id;await setDoc(doc(db,'config','trainingBatches'),{batches:{[id]:x}},{merge:true});batchData[id]=x;await localPut('config:config/trainingBatches',{exists:true,data:{batches:batchData}});e.target.reset();batchRender();$('batch-status').textContent='Batch saved'}catch(err){$('batch-status').textContent='Save failed: '+err.message}finally{b.disabled=false}};
 
   let corpData=[];
   const corpStages=['New enquiry','Discovery','Proposal','Negotiation','Won','Lost','Do not contact'];
@@ -663,7 +676,7 @@
   $('batch-go-leads').onclick=()=>showTab('leads');
   $('tab-batches').onclick=()=>showTab('batches');
   $('tab-corporate').onclick=()=>showTab('corporate');
-  $('corp-form').onsubmit=async e=>{e.preventDefault();if(!isAdmin(auth.currentUser))return;let b=e.target.querySelector('button');b.disabled=true;try{let data=Object.fromEntries(new FormData(e.target));const entry={...data,stage:'New enquiry'};const saved=await addDoc(collection(db,'corporate_training'),{...entry,createdAt:serverTimestamp()});corpData.push({...entry,id:saved.id});e.target.reset();corpRender()}catch(err){$('corp-status').textContent='Save failed: '+err.message}finally{b.disabled=false}};
+  $('corp-form').onsubmit=async e=>{e.preventDefault();if(!isAdmin(auth.currentUser))return;let b=e.target.querySelector('button');b.disabled=true;try{let data=Object.fromEntries(new FormData(e.target));const entry={...data,stage:'New enquiry'};const saved=await addDoc(collection(db,'corporate_training'),{...entry,createdAt:serverTimestamp()});await patchLocal('corporate',saved.id,entry);corpData.push({...entry,id:saved.id});e.target.reset();corpRender()}catch(err){$('corp-status').textContent='Save failed: '+err.message}finally{b.disabled=false}};
 
   // LinkedIn post box
   const JOIN_URL = 'https://rolebasedtraining.in/join.html';
