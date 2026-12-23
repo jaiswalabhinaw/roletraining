@@ -72,16 +72,16 @@
 #ct-table th:first-child{z-index:3}}
 </style></head><body>
 <div class="adm">
-  <div class="bar"><h1>Leads</h1><div style="display:flex;gap:10px"><button id="refresh" class="out" type="button" hidden>Refresh</button><button id="signout" class="out" type="button" hidden>Sign out</button></div></div>
+  <div class="bar"><h1>Business &amp; Recruitment Dashboard</h1><div style="display:flex;gap:10px"><button id="refresh" class="out" type="button" hidden>Refresh</button><button id="signout" class="out" type="button" hidden>Sign out</button></div></div>
   <form id="login" hidden>
     <p>Sign in using your authorized administrator Google account.</p><button type="submit">Continue with Google</button>
     <div id="msg" class="msg" role="status"></div>
   </form>
   <div id="tabs" hidden style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">
-    <button id="tab-leads" class="out" type="button">Leads (website + Zapier sheet)</button>
+    <button id="tab-business" class="out" type="button">Company &amp; Recruitment</button><button id="tab-leads" class="out" type="button">Leads (website + Zapier sheet)</button>
     <button id="tab-contacts" class="out" type="button">Uncontacted leads (CSV / Excel)</button>
   </div>
-  <div id="list" class="panel" hidden style="margin-top:18px">
+  <section id="business" class="panel" hidden style="margin-top:18px"><h2>Recruitment intelligence</h2><p>Company and vacancy-specific contacts from both public job feeds. Contacts are not independently reverified here.</p><div id="biz-kpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px"></div><div class="bar" style="margin:18px 0"><input id="biz-search" type="search" placeholder="Company, location, email or role"><select id="biz-source"><option value="">Both websites</option><option>Role Based Training</option><option>Jobjila</option></select><select id="biz-contact"><option value="">All listings</option><option value="yes">With contact</option><option value="no">Without contact</option></select><button id="biz-export" type="button">Export CSV</button></div><p id="biz-status" role="status"></p><div class="scroll"><table class="resp"><thead><tr><th>Company</th><th>Role</th><th>Location</th><th>Recruitment email</th><th>Phone</th><th>Website</th><th>Published</th><th>Source</th></tr></thead><tbody id="biz-rows"></tbody></table></div></section><div id="list" class="panel" hidden style="margin-top:18px">
     <h2>Website Training CRM</h2><p>Latest 300 enquiries. Priority reflects expressed interest, not skill level. Duplicate numbers are flagged, never deleted.</p><div id="web-kpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px"></div><div class="bar" style="margin-top:12px"><input id="web-search" type="search" placeholder="Name, phone, course or source"><select id="web-filter"><option value="">All leads</option><option>Hot</option><option>Warm</option><option>New</option><option>Due</option><option>Enrolled</option><option>Duplicate</option></select><button id="web-export" type="button">Export CSV</button></div><p id="web-demand"></p><p id="count" role="status" style="color:#5b6b78"></p>
     <div class="scroll"><table class="resp"><thead><tr><th>Date</th><th>Name</th><th>Phone</th><th>Interest</th><th>Source page</th><th>Priority / assessment</th><th>Status</th><th>Follow-up</th><th>Notes</th><th>Fee received (INR)</th><th>Action</th></tr></thead><tbody id="rows"></tbody></table></div>
   </div>
@@ -183,13 +183,14 @@
     $('login').hidden = signedIn; $('signout').hidden = !signedIn; $('refresh').hidden = !signedIn;
     $('tabs').hidden = !signedIn;
     showTab(activeTab);
-    if (!signedIn) { webData=[]; $('rows').replaceChildren(); $('web-kpis').replaceChildren(); $('web-demand').textContent=''; } if (signedIn) { loadLeads(true); loadSheetLeads(false); loadContacts(false); }
+    if (!signedIn) { bizData=[]; $('biz-rows').replaceChildren(); $('biz-kpis').replaceChildren(); webData=[]; $('rows').replaceChildren(); $('web-kpis').replaceChildren(); $('web-demand').textContent=''; } if (signedIn) { loadLeads(true); loadSheetLeads(false); loadContacts(false); }
   });
-  let activeTab = 'leads';
+  let activeTab = 'business';
   function showTab(t){
     activeTab = t;
     const on = isAdmin(auth.currentUser);
     const leadsOn = on && t === 'leads', contactsOn = on && t === 'contacts';
+    $('business').hidden = !(on && t === 'business'); $('tab-business').classList.toggle('on',t==='business'); if(on && t==='business') loadBusiness();
     $('list').hidden = !leadsOn; $('sheetleads').hidden = !leadsOn; $('postbox').hidden = !leadsOn;
     $('contacts').hidden = !contactsOn;
     $('tab-leads').classList.toggle('on', t === 'leads');
@@ -304,7 +305,7 @@
     const button=e.target.querySelector('button');button.disabled=true;try { const provider=new GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account',login_hint:ADMIN_EMAIL});await signInWithPopup(auth,provider); } catch(err) { $('msg').textContent='Google sign-in failed: '+(err.code||'Unknown error')+'. Try Safari or Chrome.'; } finally {button.disabled=false;}
   });
   $('signout').addEventListener('click', () => signOut(auth));
-  $('refresh').addEventListener('click', () => { $('count').textContent = 'Loading...'; $('sl-count').textContent = 'Loading...'; loadLeads(true); loadSheetLeads(true); loadContacts(true); });
+  $('refresh').addEventListener('click', () => { $('count').textContent = 'Loading...'; $('sl-count').textContent = 'Loading...'; loadLeads(true); loadSheetLeads(true); loadContacts(true); if(activeTab==='business')loadBusiness(); });
 
   // ---- Contacts module: CSV upload and daily calling ----
   let ctData = [];
@@ -569,6 +570,30 @@
   $('ct-dedupe').addEventListener('click', ctDedupe);
   $('tab-leads').addEventListener('click', () => showTab('leads'));
   $('tab-contacts').addEventListener('click', () => showTab('contacts'));
+
+
+  let bizData=[],bizShown=[],bizRun=0;
+  async function loadBusiness(){
+    if(!isAdmin(auth.currentUser))return;
+    const run=++bizRun;$('biz-status').textContent='Loading public job feeds…';
+    const feeds=[['Role Based Training','/jobs.json'],['Jobjila','https://jobjila.com/data/jobs.json']];
+    const results=await Promise.allSettled(feeds.map(async ([site,url])=>{let r=await fetch(url,{cache:'no-cache'});if(!r.ok)throw Error(r.status);let a=await r.json();if(!Array.isArray(a))throw Error('Invalid feed');return a.map(x=>({...x,site}))}));
+    if(run!==bizRun||!isAdmin(auth.currentUser))return;
+    bizData=results.flatMap(x=>x.status==='fulfilled'?x.value:[]).sort((a,b)=>String(b.publishedDate||'').localeCompare(String(a.publishedDate||'')));
+    bizRender();$('biz-status').textContent+=' · '+results.map((x,i)=>feeds[i][0]+': '+(x.status==='fulfilled'?'loaded':'unavailable')).join(' · ');
+  }
+  function bizRender(){
+    if(!isAdmin(auth.currentUser))return;
+    let q=$('biz-search').value.toLowerCase(),s=$('biz-source').value,k=$('biz-contact').value;
+    const contact=x=>!!(x.email||x.phone);
+    bizShown=bizData.filter(x=>(!s||x.site===s)&&(!k||(k==='yes')===contact(x))&&[x.company,x.title,x.location,x.email,x.phone].join(' ').toLowerCase().includes(q));
+    const unique=(key)=>new Set(bizShown.map(x=>String(x[key]||'').trim().toLowerCase()).filter(Boolean)).size;
+    $('biz-kpis').replaceChildren();[['Job records',bizShown.length],['Company names',unique('company')],['Email entries',unique('email')],['Phone entries',unique('phone')],['With contact',bizShown.filter(contact).length]].forEach(([k,v])=>{let n=el('div','',{className:'kpi'});n.append(el('div',String(v),{style:'font-size:1.7rem;font-weight:700'}),el('div',k));$('biz-kpis').append(n)});
+    $('biz-rows').replaceChildren();bizShown.forEach(x=>{let tr=el('tr','');[x.company,x.title,x.location,x.email,x.phone,x.site,x.publishedDate].forEach(v=>tr.append(el('td',String(v||'—'))));let td=el('td','');try{let u=new URL(x.applyUrl||x.sourceUrl);if(['https:','http:'].includes(u.protocol))td.append(el('a','View source',{href:u.href,target:'_blank',rel:'noopener noreferrer'}))}catch(e){}tr.append(td);$('biz-rows').append(tr)});$('biz-status').textContent=bizShown.length+' of '+bizData.length+' records; cross-site duplicates may appear.';
+  }
+  $('tab-business').onclick=()=>showTab('business');
+  ['biz-search','biz-source','biz-contact'].forEach(id=>$(id).addEventListener(id==='biz-search'?'input':'change',bizRender));
+  $('biz-export').onclick=()=>{if(!isAdmin(auth.currentUser))return;let safe=v=>'"'+String(v??'').replace(/^[=+\-@\t\r]/,"'  // LinkedIn post box").replace(/"/g,'""')+'"';let rows=[['Company','Role','Location','Email','Phone','Website','Published','Source'],...bizShown.map(x=>[x.company,x.title,x.location,x.email,x.phone,x.site,x.publishedDate,x.applyUrl||x.sourceUrl])];let u=URL.createObjectURL(new Blob([rows.map(r=>r.map(safe).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));el('a','',{href:u,download:'recruitment-directory.csv'}).click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
 
   // LinkedIn post box
   const JOIN_URL = 'https://rolebasedtraining.in/join.html';
