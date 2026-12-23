@@ -72,7 +72,7 @@
 #ct-table th:first-child{z-index:3}}
 </style></head><body>
 <div class="adm">
-  <div class="bar"><h1>Business &amp; Recruitment Dashboard</h1><div style="display:flex;gap:10px"><button id="full-backup" class="out" type="button" hidden>Download Full Backup (.xlsx)</button><button id="refresh" class="out" type="button" hidden>Refresh</button><button id="signout" class="out" type="button" hidden>Sign out</button></div></div>
+  <div class="bar"><h1>Business &amp; Recruitment Dashboard</h1><div style="display:flex;gap:10px"><span style="font-size:12px;color:#526478">Cache-first · Sync current tab for latest data</span><button id="full-backup" class="out" type="button" hidden>Download Full Backup (.xlsx)</button><button id="refresh" class="out" type="button" hidden>Sync Current Tab</button><button id="signout" class="out" type="button" hidden>Sign out</button></div></div>
   <p id="boot-status" role="status">Loading secure sign-in…</p><form id="login" hidden>
     <p>Sign in using your authorized administrator Google account.</p><button type="submit">Continue with Google</button>
     <div id="msg" class="msg" role="status"></div>
@@ -140,12 +140,13 @@
 <script>window.addEventListener("error",function(){var s=document.getElementById("boot-status");if(s&&!s.hidden)s.textContent="Unable to load secure sign-in. Refresh or open in Safari.";});setTimeout(function(){var s=document.getElementById("boot-status");if(s&&!s.hidden)s.textContent="Sign-in is taking longer than expected. Refresh or open in Safari.";},15000);</script><script type="module">
   import { auth, db } from './js/firebase.js';
   import { GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js';
-  import { collection, query, orderBy, limit, getDocs, getDocsFromCache, addDoc, getDoc, updateDoc, doc, serverTimestamp, writeBatch, setDoc } from 'https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js';
+  import { collection, query, orderBy, limit, getDocs, getDocsFromCache, getDocsFromServer, getDocFromCache, getDocFromServer, addDoc, getDoc, updateDoc, doc, serverTimestamp, writeBatch, setDoc } from 'https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js';
   const $ = id => document.getElementById(id);
   // Read from the browser cache first (no Firebase reads). Go to the server only when forced (Refresh) or the cache is empty.
+  async function cachedDoc(ref,force=false){if(!force){try{return await getDocFromCache(ref)}catch(e){}}return getDocFromServer(ref)}
   async function readDocs(ref, force){
     if (!force) { try { const c = await getDocsFromCache(ref); if (!c.empty) return c; } catch (e) {} }
-    return getDocs(ref);
+    return getDocsFromServer(ref);
   }
   let webData=[];
   const webPhone=x=>{let d=String(x.phone||'').replace(/\D/g,'');return d.length===10?'91'+d:d};
@@ -172,7 +173,7 @@
     let a=cell('');if(x.status!=='Not interested'&&webPhone(x).length>=10){a.append(el('a','Review WhatsApp draft',{href:'https://wa.me/'+webPhone(x)+'?text='+encodeURIComponent('Hi '+(x.name||'there')+', this is Abhi from Role Based Training regarding your training enquiry. Would you like to discuss '+webCourse(x)+'?'),target:'_blank',rel:'noopener noreferrer'}))}$('rows').append(tr)});
     $('count').textContent=shown.length+' of '+webData.length+' recent enquiries';
   }
-  async function loadLeads(force){$('rows').replaceChildren();try{const snap=await readDocs(query(collection(db,'leads'),orderBy('createdAt','desc'),limit(300)),force);if(!isAdmin(auth.currentUser))return;webData=snap.docs.map(d=>({...d.data(),docId:d.id}));webRender();if(activeTab==='batches')batchRender()}catch(e){$('count').textContent='Could not load leads: '+e.message}}
+  async function loadLeads(force){$('rows').replaceChildren();try{const snap=await readDocs(query(collection(db,'leads'),orderBy('createdAt','desc'),limit(300)),force);if(!isAdmin(auth.currentUser))return;webData=snap.docs.map(d=>({...d.data(),docId:d.id}));loadedModules.add('web');webRender();if(activeTab==='batches')batchRender()}catch(e){$('count').textContent='Could not load leads: '+e.message}}
   $('web-search').oninput=webRender;$('web-filter').onchange=webRender;
   $('web-export').onclick=()=>{if(!isAdmin(auth.currentUser))return;const safe=v=>'"'+String(v??'').replace(/^[=+\-@\t\r]/,"'$&").replace(/"/g,'""')+'"';const rows=[['Name','Phone','Interest','Source','Priority','Status','Follow-up','Notes','Fee received INR'],...webData.map(x=>[x.name,x.phone,x.interest,x.source,webPriority(x),x.status||'New',x.followUp,x.notes,x.feeReceived||0])];const u=URL.createObjectURL(new Blob([rows.map(r=>r.map(safe).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));let a=el('a','',{href:u,download:'website-training-leads.csv'});a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
   const ADMIN_EMAIL = 'jaiswal.abhinaw@gmail.com';
@@ -184,15 +185,17 @@
     $('login').hidden = signedIn; $('signout').hidden = !signedIn; $('refresh').hidden = !signedIn; $('full-backup').hidden = !signedIn;
     $('tabs').hidden = !signedIn;
     showTab(activeTab);
-    if (!signedIn) { batchData={};batchLoaded=false;$('batch-rows').replaceChildren();$('student-rows').replaceChildren();$('batch-kpis').textContent=''; corpData=[]; $('corp-rows').replaceChildren(); $('corp-kpis').textContent=''; bizData=[]; $('biz-rows').replaceChildren(); $('biz-kpis').replaceChildren(); webData=[]; $('rows').replaceChildren(); $('web-kpis').replaceChildren(); $('web-demand').textContent=''; } if (signedIn) { loadLeads(true); loadSheetLeads(false); loadContacts(false); }
+    if (!signedIn) { loadedModules.clear(); batchData={};batchLoaded=false;$('batch-rows').replaceChildren();$('student-rows').replaceChildren();$('batch-kpis').textContent=''; corpData=[]; $('corp-rows').replaceChildren(); $('corp-kpis').textContent=''; bizData=[]; $('biz-rows').replaceChildren(); $('biz-kpis').replaceChildren(); webData=[]; $('rows').replaceChildren(); $('web-kpis').replaceChildren(); $('web-demand').textContent=''; } if (signedIn) { showTab('leads'); }
   });
+  const loadedModules=new Set();
   let activeTab = 'leads';
   function showTab(t){
     activeTab = t;
     const on = isAdmin(auth.currentUser);
     const leadsOn = on && t === 'leads', contactsOn = on && t === 'contacts';
+    if(leadsOn){if(!loadedModules.has('web'))loadLeads(false);if(!loadedModules.has('sheet'))loadSheetLeads(false)} if(contactsOn&&!loadedModules.has('contacts'))loadContacts(false); if(on&&t==='batches'&&!loadedModules.has('web'))loadLeads(false);
     $('batches').hidden=!(on&&t==='batches'); $('tab-batches').classList.toggle('on',t==='batches'); if(on&&t==='batches')loadBatches();
-    $('corporate').hidden=!(on&&t==='corporate'); $('tab-corporate').classList.toggle('on',t==='corporate'); if(on&&t==='corporate')loadCorporate();
+    $('corporate').hidden=!(on&&t==='corporate'); $('tab-corporate').classList.toggle('on',t==='corporate'); if(on&&t==='corporate'){if(loadedModules.has('corporate'))corpRender();else loadCorporate(false)}
     $('business').hidden = !(on && ['business','trainers'].includes(t)); $('tab-business').classList.toggle('on',t==='business'); $('tab-trainers').classList.toggle('on',t==='trainers'); if(on && ['business','trainers'].includes(t)){ $('biz-table-title').textContent=t==='trainers'?'Training demand & trainer requirements':'Vacancy records'; loadBusiness(); }
     $('list').hidden = !leadsOn; $('sheetleads').hidden = !leadsOn; $('postbox').hidden = !leadsOn;
     $('contacts').hidden = !contactsOn;
@@ -287,7 +290,7 @@
     try {
       const snap = await readDocs(collection(db, 'sheet_leads'), force);
       slData = snap.docs.map(d => ({ ...d.data(), docId: d.id })).sort((a, b) => String(a.leadId).localeCompare(String(b.leadId)));
-      renderSheetLeads();
+      loadedModules.add('sheet');renderSheetLeads();
     } catch (e) { $('sl-count').textContent = 'Could not load sheet leads: ' + e.message; }
   }
   async function saveLead(docId, patch){
@@ -308,7 +311,7 @@
     const button=e.target.querySelector('button');button.disabled=true;try { const provider=new GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account',login_hint:ADMIN_EMAIL});await signInWithPopup(auth,provider); } catch(err) { $('msg').textContent='Google sign-in failed: '+(err.code||'Unknown error')+'. Try Safari or Chrome.'; } finally {button.disabled=false;}
   });
   $('signout').addEventListener('click', () => signOut(auth));
-  $('refresh').addEventListener('click', () => { $('count').textContent = 'Loading...'; $('sl-count').textContent = 'Loading...'; loadLeads(true); loadSheetLeads(true); loadContacts(true); if(['business','trainers'].includes(activeTab))loadBusiness(); if(activeTab==='corporate')loadCorporate(); if(activeTab==='batches')loadBatches(true); });
+  $('refresh').addEventListener('click', async () => {const b=$('refresh');b.disabled=true;try{if(activeTab==='leads')await Promise.all([loadLeads(true),loadSheetLeads(true)]);else if(activeTab==='contacts')await loadContacts(true);else if(['business','trainers'].includes(activeTab))await loadBusiness();else if(activeTab==='corporate')await loadCorporate(true);else if(activeTab==='batches')await Promise.all([loadBatches(true),loadLeads(true)]);}finally{b.disabled=false}});
 
   // ---- Contacts module: CSV upload and daily calling ----
   let ctData = [];
@@ -374,9 +377,9 @@
     try {
       const snap = await readDocs(collection(db, ctCol), force);
       ctData = snap.docs.map(d => ({ ...d.data(), docId: d.id })).sort((a, b) => (a.seq || 0) - (b.seq || 0));
-      const meta = await getDoc(doc(db, 'config', 'contactLists'));
+      const meta = await cachedDoc(doc(db, 'config', 'contactLists'),force);
       ctMeta = meta.exists() ? (meta.data().lists || {}) : {};
-      ctRender();
+      loadedModules.add('contacts');ctRender();
     } catch (e) { $('ct-count').textContent = 'Could not load contacts: ' + e.message; }
   }
   function parseCsv(text){
@@ -610,11 +613,11 @@
       const val=v=>v==null?'':typeof v.toDate==='function'?v.toDate().toISOString():typeof v==='object'?JSON.stringify(v):v;
       const add=(name,rows)=>{const keys=[...new Set(rows.flatMap(x=>Object.keys(x)))];const ws=X.utils.aoa_to_sheet(keys.length?[keys,...rows.map(x=>keys.map(k=>val(x[k])))]:[['No records']]);X.utils.book_append_sheet(wb,ws,name);report.push({module:name,status:'Loaded',records:rows.length})};
       const safe=async(name,fn)=>{try{add(name,await fn())}catch(e){report.push({module:name,status:'FAILED: '+e.message,records:0})}};
-      const docs=async n=>{const s=await getDocs(collection(db,n));return s.docs.map(d=>({...d.data(),docId:d.id}))};
+      const backupData={};const docs=async n=>{const s=await getDocsFromServer(collection(db,n));return backupData[n]=s.docs.map(d=>({...d.data(),docId:d.id}))};
       const feed=async(url,site)=>{const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const a=await r.json();if(!Array.isArray(a))throw Error('Invalid feed');return a.map(x=>({...x,site:site||x.site}))};
       await Promise.all([safe('Website Leads',()=>docs('leads')),safe('Zapier Leads',()=>docs('sheet_leads')),safe('Uncontacted Leads',()=>docs('contacts')),safe('Corporate Training',()=>docs('corporate_training')),safe('LinkedIn Posts',()=>docs('posts')),safe('Contact Lists',async()=>{const s=await getDoc(doc(db,'config','contactLists'));return Object.entries(s.data()?.lists||{}).map(([id,x])=>({id,...x}))})]);
       await safe('Training Batches',async()=>{const s=await getDoc(doc(db,'config','trainingBatches'));return Object.entries(s.data()?.batches||{}).map(([id,x])=>({id,...x}))});
-      await safe('Enrolled Students',async()=>{const s=await getDocs(query(collection(db,'leads')));return s.docs.map(d=>({...d.data(),docId:d.id})).filter(x=>x.status==='Enrolled')});
+      await safe('Enrolled Students',async()=>{if(!backupData.leads)throw Error('Website Leads backup unavailable');return backupData.leads.filter(x=>x.status==='Enrolled')});
       let current=[];
       for(const [name,url,site] of [['RBT Jobs','/jobs.json','Role Based Training'],['Jobjila Jobs','https://raw.githubusercontent.com/jaiswalabhinaw/jobjila/main/data/jobs.json','Jobjila']])await safe(name,async()=>{const a=await feed(url,site);current.push(...a);return a});
       await safe('Historical Records',()=>feed('/data/recruitment-history.json'));
@@ -633,7 +636,7 @@
   async function loadBatches(force=false){
     if(!isAdmin(auth.currentUser))return;
     if(batchLoaded&&!force){batchRender();return}
-    try{const s=await getDoc(doc(db,'config','trainingBatches'));if(!isAdmin(auth.currentUser))return;batchData=s.data()?.batches||{};batchLoaded=true;$('batch-status').textContent='Loaded';batchRender()}catch(e){$('batch-status').textContent='Batch configuration unavailable: '+e.message;batchRender()}
+    try{const s=await cachedDoc(doc(db,'config','trainingBatches'),force);if(!isAdmin(auth.currentUser))return;batchData=s.data()?.batches||{};batchLoaded=true;$('batch-status').textContent='Loaded';batchRender()}catch(e){$('batch-status').textContent='Batch configuration unavailable: '+e.message;batchRender()}
   }
   function batchRender(){
     if(!isAdmin(auth.currentUser))return;
@@ -646,12 +649,12 @@
 
   let corpData=[];
   const corpStages=['New enquiry','Discovery','Proposal','Negotiation','Won','Lost','Do not contact'];
-  async function loadCorporate(){if(!isAdmin(auth.currentUser))return;$('corp-status').textContent='Loading…';try{let snap=await getDocs(collection(db,'corporate_training'));if(!isAdmin(auth.currentUser))return;corpData=snap.docs.map(d=>({...d.data(),id:d.id}));corpRender()}catch(e){$('corp-status').textContent='Cannot load corporate records: '+e.message}}
+  async function loadCorporate(force=false){if(!isAdmin(auth.currentUser))return;$('corp-status').textContent='Loading…';try{let snap=await readDocs(collection(db,'corporate_training'),force);if(!isAdmin(auth.currentUser))return;corpData=snap.docs.map(d=>({...d.data(),id:d.id}));loadedModules.add('corporate');corpRender()}catch(e){$('corp-status').textContent='Cannot load corporate records: '+e.message}}
   function corpRender(){if(!isAdmin(auth.currentUser))return;$('corp-kpis').textContent=corpData.length+' opportunities · '+corpData.filter(x=>x.stage==='Won').length+' won · '+corpData.filter(x=>x.followUp&&x.followUp<=todayIso()&&!['Won','Lost','Do not contact'].includes(x.stage)).length+' due';$('corp-rows').replaceChildren();corpData.forEach(x=>{let tr=el('tr','');['company','email','location','requirement','basis'].forEach(k=>tr.append(el('td',x[k]||'')));let s=el('select','');corpStages.forEach(v=>s.append(el('option',v,{value:v,selected:v===x.stage})));let d=el('input','',{type:'date',value:x.followUp||''}),n=el('textarea','',{value:x.notes||'',className:'notes'});for(const [k,a] of [['stage',s],['followUp',d],['notes',n]]){let td=el('td','');td.append(a);tr.append(td);a.onchange=async()=>{if(!isAdmin(auth.currentUser))return;try{await updateDoc(doc(db,'corporate_training',x.id),{[k]:a.value.slice(0,1000),updatedAt:serverTimestamp()});await loadCorporate()}catch(e){$('corp-status').textContent='Save failed: '+e.message}}}$('corp-rows').append(tr)});$('corp-status').textContent='Loaded '+corpData.length+' opportunities'}
   $('batch-go-leads').onclick=()=>showTab('leads');
   $('tab-batches').onclick=()=>showTab('batches');
   $('tab-corporate').onclick=()=>showTab('corporate');
-  $('corp-form').onsubmit=async e=>{e.preventDefault();if(!isAdmin(auth.currentUser))return;let b=e.target.querySelector('button');b.disabled=true;try{let data=Object.fromEntries(new FormData(e.target));await addDoc(collection(db,'corporate_training'),{...data,stage:'New enquiry',createdAt:serverTimestamp()});e.target.reset();await loadCorporate()}catch(err){$('corp-status').textContent='Save failed: '+err.message}finally{b.disabled=false}};
+  $('corp-form').onsubmit=async e=>{e.preventDefault();if(!isAdmin(auth.currentUser))return;let b=e.target.querySelector('button');b.disabled=true;try{let data=Object.fromEntries(new FormData(e.target));await addDoc(collection(db,'corporate_training'),{...data,stage:'New enquiry',createdAt:serverTimestamp()});e.target.reset();await loadCorporate(true)}catch(err){$('corp-status').textContent='Save failed: '+err.message}finally{b.disabled=false}};
 
   // LinkedIn post box
   const JOIN_URL = 'https://rolebasedtraining.in/join.html';
