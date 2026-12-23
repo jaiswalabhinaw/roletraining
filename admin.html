@@ -78,8 +78,8 @@
     <div id="msg" class="msg" role="status"></div>
   </form>
   <div id="tabs" hidden style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">
-    <button id="tab-business" class="out" type="button">Company &amp; Recruitment</button><button id="tab-leads" class="out" type="button">Leads (website + Zapier sheet)</button>
-    <button id="tab-contacts" class="out" type="button">Uncontacted leads (CSV / Excel)</button>
+    <button id="tab-leads" class="out" type="button">Leads (website + Zapier sheet)</button>
+    <button id="tab-contacts" class="out" type="button">Uncontacted leads (CSV / Excel)</button><button id="tab-business" class="out" type="button">Company &amp; Recruitment</button>
   </div>
   <section id="business" class="panel" hidden style="margin-top:18px"><h2>Recruitment intelligence</h2><p>Company and vacancy-specific contacts from both public job feeds. Contacts are not independently reverified here.</p><div id="biz-kpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px"></div><div class="bar" style="margin:18px 0"><input id="biz-search" type="search" placeholder="Company, location, email or role"><select id="biz-source"><option value="">Both websites</option><option>Role Based Training</option><option>Jobjila</option></select><select id="biz-contact"><option value="">All listings</option><option value="yes">With contact</option><option value="no">Without contact</option></select><button id="biz-export" type="button">Export CSV</button></div><p id="biz-status" role="status"></p><div class="scroll"><table class="resp"><thead><tr><th>Company</th><th>Role</th><th>Location</th><th>Recruitment email</th><th>Phone</th><th>Website</th><th>Published</th><th>Source</th></tr></thead><tbody id="biz-rows"></tbody></table></div></section><div id="list" class="panel" hidden style="margin-top:18px">
     <h2>Website Training CRM</h2><p>Latest 300 enquiries. Priority reflects expressed interest, not skill level. Duplicate numbers are flagged, never deleted.</p><div id="web-kpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px"></div><div class="bar" style="margin-top:12px"><input id="web-search" type="search" placeholder="Name, phone, course or source"><select id="web-filter"><option value="">All leads</option><option>Hot</option><option>Warm</option><option>New</option><option>Due</option><option>Enrolled</option><option>Duplicate</option></select><button id="web-export" type="button">Export CSV</button></div><p id="web-demand"></p><p id="count" role="status" style="color:#5b6b78"></p>
@@ -185,7 +185,7 @@
     showTab(activeTab);
     if (!signedIn) { bizData=[]; $('biz-rows').replaceChildren(); $('biz-kpis').replaceChildren(); webData=[]; $('rows').replaceChildren(); $('web-kpis').replaceChildren(); $('web-demand').textContent=''; } if (signedIn) { loadLeads(true); loadSheetLeads(false); loadContacts(false); }
   });
-  let activeTab = 'business';
+  let activeTab = 'leads';
   function showTab(t){
     activeTab = t;
     const on = isAdmin(auth.currentUser);
