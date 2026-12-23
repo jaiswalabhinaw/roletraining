@@ -149,7 +149,7 @@
   async function localAccess(key,value,write=false){if(!isAdmin(auth.currentUser))throw Error('Administrator required');const id=auth.currentUser.uid+':'+key,d=await localDb();try{return await new Promise((resolve,reject)=>{const t=d.transaction('snapshots',write?'readwrite':'readonly'),s=t.objectStore('snapshots'),q=write?s.put(value,id):s.get(id);t.oncomplete=()=>resolve(q.result);t.onerror=()=>reject(t.error);t.onabort=()=>reject(t.error)})}finally{d.close()}}
   const localGet=key=>localAccess(key);
   const localPut=(key,value)=>localAccess(key,value,true);
-  const plain=v=>v==null?v:typeof v.toDate==='function'?v.toDate().toISOString():Array.isArray(v)?v.map(plain):typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,plain(x)])):v;
+  const plain=v=>v==null?v:v instanceof Date?v.toISOString():typeof v.toDate==='function'?v.toDate().toISOString():Array.isArray(v)?v.map(plain):typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,plain(x)])):v;
   const wrapRows=rows=>({docs:rows.map(({id,data})=>({id,data:()=>data})),empty:!rows.length});
   async function cachedDoc(ref,force=false){const key='config:'+ref.path,old=await localGet(key);if(!force&&old!==undefined)return {exists:()=>old.exists,data:()=>old.data};const s=await getDocFromServer(ref);const next={exists:s.exists(),data:plain(s.data())};await localPut(key,next);return s}
   async function readDocs(ref,force,key){
@@ -178,7 +178,7 @@
     const demand={};webData.forEach(x=>{let k=webCourse(x);demand[k]=(demand[k]||0)+1});$('web-demand').textContent='Enquiry demand: '+Object.entries(demand).map(([k,v])=>k+' '+v).join(' · ');
     let q=$('web-search').value.toLowerCase(),f=$('web-filter').value;
     let shown=webData.filter(x=>[x.name,x.phone,x.interest,x.source].join(' ').toLowerCase().includes(q)&&(!f||(f==='Duplicate'?dup(x):f==='Due'?webDue(x):f==='Hot'||f==='Warm'?webPriority(x)===f&&!webDone(x):(x.status||'New')===f))).sort((a,b)=>Number(webDue(b))-Number(webDue(a))+0||Number(webDone(a))-Number(webDone(b))||webScore(b)-webScore(a));
-    $('rows').replaceChildren();shown.forEach(x=>{let tr=el('tr','');const cell=v=>{let td=el('td',String(v??''));tr.append(td);return td};cell(x.createdAt?.toDate?.().toLocaleString('en-IN'));cell(x.name);cell(x.phone);cell(x.interest);cell(x.source);cell(webPriority(x)+' '+webScore(x)+'/100 · '+(String(x.interest||'').match(/Assessment \d+%/i)?.[0]||'No assessment')+(dup(x)?' · Duplicate phone':''));
+    $('rows').replaceChildren();shown.forEach(x=>{let tr=el('tr','');const cell=v=>{let td=el('td',String(v??''));tr.append(td);return td};cell(x.createdAt?new Date(x.createdAt?.toDate?.()||x.createdAt).toLocaleString('en-IN'):'');cell(x.name);cell(x.phone);cell(x.interest);cell(x.source);cell(webPriority(x)+' '+webScore(x)+'/100 · '+(String(x.interest||'').match(/Assessment \d+%/i)?.[0]||'No assessment')+(dup(x)?' · Duplicate phone':''));
     let s=el('select','');STATUSES.forEach(v=>s.append(el('option',v,{value:v,selected:v===(x.status||'New')})));s.onchange=()=>webSave(x,{status:s.value});cell('').append(s);
     let d=el('input','',{type:'date',value:x.followUp||''});d.onchange=()=>webSave(x,{followUp:d.value});cell('').append(d);
     let n=el('textarea','',{className:'notes',value:x.notes||'',placeholder:'Notes'});n.onchange=()=>webSave(x,{notes:n.value.slice(0,1000)});cell('').append(n);
@@ -245,7 +245,7 @@
   async function logContact(x, type){
     x.lastContactAt = new Date(); x.lastContactType = type;
     $('sl-rows').querySelectorAll('[data-last]').forEach(td => { if (td.dataset.last === x.docId) td.textContent = lastText(x); });
-    try { await updateDoc(doc(db, 'sheet_leads', x.docId), { lastContactAt: serverTimestamp(), lastContactType: type }); }
+    try { await updateDoc(doc(db, 'sheet_leads', x.docId), { lastContactAt: serverTimestamp(), lastContactType: type }); await patchLocal('sheet',x.docId,{lastContactAt:x.lastContactAt,lastContactType:type}); }
     catch (e) { $('sl-count').textContent = 'Could not log contact: ' + e.message; }
   }
   function el(tag, text, attrs){ const n = document.createElement(tag); if (text !== undefined) n.textContent = text; Object.assign(n, attrs || {}); return n; }
@@ -331,7 +331,7 @@
     const button=e.target.querySelector('button');button.disabled=true;try { const provider=new GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account',login_hint:ADMIN_EMAIL});await signInWithPopup(auth,provider); } catch(err) { $('msg').textContent='Google sign-in failed: '+(err.code||'Unknown error')+'. Try Safari or Chrome.'; } finally {button.disabled=false;}
   });
   $('signout').addEventListener('click', () => signOut(auth));
-  $('refresh').addEventListener('click', async () => {const b=$('refresh');b.disabled=true;try{if(activeTab==='leads')await Promise.all([loadLeads(true),loadSheetLeads(true)]);else if(activeTab==='contacts')await loadContacts(true);else if(['business','trainers'].includes(activeTab))await loadBusiness(true);else if(activeTab==='corporate')await loadCorporate(true);else if(activeTab==='batches')await Promise.all([loadBatches(true),loadLeads(true),loadSheetLeads(true),loadContacts(true)]);}finally{b.disabled=false}});
+  $('refresh').addEventListener('click', async () => {const b=$('refresh');b.disabled=true;try{if(activeTab==='leads')await Promise.all([loadLeads(true),loadSheetLeads(true)]);else if(activeTab==='candidates')await loadLeads(true);else if(activeTab==='contacts')await loadContacts(true);else if(['business','trainers'].includes(activeTab))await loadBusiness(true);else if(activeTab==='corporate')await loadCorporate(true);else if(activeTab==='batches')await Promise.all([loadBatches(true),loadLeads(true),loadSheetLeads(true),loadContacts(true)]);}finally{b.disabled=false}});
 
   // ---- Contacts module: CSV upload and daily calling ----
   let ctData = [];
@@ -495,7 +495,7 @@
       await updateDoc(doc(db, ctCol, docId), { ...patch, updatedAt: serverTimestamp() });
       const x = ctData.find(d => d.docId === docId);
       if (x) Object.assign(x, patch);
-      ctRender();
+      await patchLocal('contacts',docId,patch);ctRender();
     } catch (e) { ctSay('Could not save: ' + e.message); }
   }
   async function ctLog(x, type){
@@ -503,7 +503,7 @@
     $('ct-rows').querySelectorAll('[data-ctlast]').forEach(td => { if (td.dataset.ctlast === x.docId) td.textContent = lastText(x); });
     const promote = !x.status || x.status === 'New';
     if (promote) { x.status = 'Contacted'; renderStages(); }
-    try { await updateDoc(doc(db, ctCol, x.docId), { lastContactAt: serverTimestamp(), lastContactType: type, ...(promote ? { status: 'Contacted' } : {}) }); }
+    try { await updateDoc(doc(db, ctCol, x.docId), { lastContactAt: serverTimestamp(), lastContactType: type, ...(promote ? { status: 'Contacted' } : {}) }); await patchLocal('contacts',x.docId,{lastContactAt:x.lastContactAt,lastContactType:type,...(promote?{status:'Contacted'}:{})}); }
     catch (e) { ctSay('Could not log contact: ' + e.message); }
   }
   // Column names come from the uploaded file itself; older rows fall back to name/phone/interest.
@@ -606,8 +606,8 @@
     const feeds=[['Role Based Training','/jobs.json'],['Jobjila','https://raw.githubusercontent.com/jaiswalabhinaw/jobjila/main/data/jobs.json'],['Historical archive','/data/recruitment-history.json']];
     const results=await Promise.allSettled(feeds.map(async ([site,url])=>{let r=await fetch(url,{cache:'no-cache'});if(!r.ok)throw Error(r.status);let a=await r.json();if(!Array.isArray(a))throw Error('Invalid feed');return a.map(x=>({...x,site:site==='Historical archive'?x.site:site,archived:site==='Historical archive'}))}));
     if(run!==bizRun||!isAdmin(auth.currentUser))return;
-    const merged=new Map((previous||[]).map(x=>[[x.site,x.company,x.title,x.location,x.publishedDate].map(v=>String(v||'').trim().toLowerCase()).join('|'),{...x,archived:true}]));for(const x of results.flatMap(x=>x.status==='fulfilled'?x.value:[])){const key=[x.site,x.company,x.title,x.location,x.publishedDate].map(v=>String(v||'').trim().toLowerCase()).join('|');if(!merged.has(key)||!x.archived)merged.set(key,x)} bizData=[...merged.values()].sort((a,b)=>String(b.publishedDate||'').localeCompare(String(a.publishedDate||'')));
-    await localPut('business',plain(bizData));if(results.every(x=>x.status==='fulfilled'))loadedModules.add('business');bizRender();$('biz-status').textContent+=' · '+results.map((x,i)=>feeds[i][0]+': '+(x.status==='fulfilled'?'loaded':'unavailable')).join(' · ');
+    const merged=new Map((previous||[]).map(x=>[[x.site,x.company,x.title,x.location,x.publishedDate].map(v=>String(v||'').trim().toLowerCase()).join('|'),{...x,archived:results[feeds.findIndex(f=>f[0]===x.site)]?.status==='fulfilled'?true:x.archived}]));for(const x of results.flatMap(x=>x.status==='fulfilled'?x.value:[])){const key=[x.site,x.company,x.title,x.location,x.publishedDate].map(v=>String(v||'').trim().toLowerCase()).join('|');if(!merged.has(key)||!x.archived)merged.set(key,x)} bizData=[...merged.values()].sort((a,b)=>String(b.publishedDate||'').localeCompare(String(a.publishedDate||'')));
+    if(results.every(x=>x.status==='fulfilled')){await localPut('business',plain(bizData));loadedModules.add('business');}bizRender();$('biz-status').textContent+=' · '+results.map((x,i)=>feeds[i][0]+': '+(x.status==='fulfilled'?'loaded':'unavailable')).join(' · ');
   }
   const trainingType=x=>/trainer|instructor|faculty/i.test(String(x.title||'')+' '+String(x.category||''))?'Trainer required':/training (required|requirement|request|needed)|corporate training|training enquiry|training demand|looking for training/i.test([x.title,x.category,x.requirementType].join(' '))?'Training required':'';
   const contactName=x=>x.contactName||x.recruiterName||x.hrName||'';
@@ -681,7 +681,7 @@
   const corpStages=['New enquiry','Discovery','Proposal','Negotiation','Won','Lost','Do not contact'];
   function loadCorporate(force=false){return onceLoad('corporate',()=>loadCorporateImpl(force))}
   async function loadCorporateImpl(force){if(!isAdmin(auth.currentUser))return;$('corp-status').textContent='Loading…';try{let snap=await readDocs(collection(db,'corporate_training'),force,'corporate');if(!isAdmin(auth.currentUser))return;corpData=snap.docs.map(d=>({...d.data(),id:d.id}));loadedModules.add('corporate');corpRender()}catch(e){$('corp-status').textContent='Cannot load corporate records: '+e.message}}
-  function corpRender(){if(!isAdmin(auth.currentUser))return;$('corp-kpis').textContent=corpData.length+' opportunities · '+corpData.filter(x=>x.stage==='Won').length+' won · '+corpData.filter(x=>x.followUp&&x.followUp<=todayIso()&&!['Won','Lost','Do not contact'].includes(x.stage)).length+' due';$('corp-rows').replaceChildren();corpData.forEach(x=>{let tr=el('tr','');['company','email','location','requirement','basis'].forEach(k=>tr.append(el('td',x[k]||'')));let s=el('select','');corpStages.forEach(v=>s.append(el('option',v,{value:v,selected:v===x.stage})));let d=el('input','',{type:'date',value:x.followUp||''}),n=el('textarea','',{value:x.notes||'',className:'notes'});for(const [k,a] of [['stage',s],['followUp',d],['notes',n]]){let td=el('td','');td.append(a);tr.append(td);a.onchange=async()=>{if(!isAdmin(auth.currentUser))return;try{await updateDoc(doc(db,'corporate_training',x.id),{[k]:a.value.slice(0,1000),updatedAt:serverTimestamp()});await loadCorporate()}catch(e){$('corp-status').textContent='Save failed: '+e.message}}}$('corp-rows').append(tr)});$('corp-status').textContent='Loaded '+corpData.length+' opportunities'}
+  function corpRender(){if(!isAdmin(auth.currentUser))return;$('corp-kpis').textContent=corpData.length+' opportunities · '+corpData.filter(x=>x.stage==='Won').length+' won · '+corpData.filter(x=>x.followUp&&x.followUp<=todayIso()&&!['Won','Lost','Do not contact'].includes(x.stage)).length+' due';$('corp-rows').replaceChildren();corpData.forEach(x=>{let tr=el('tr','');['company','email','location','requirement','basis'].forEach(k=>tr.append(el('td',x[k]||'')));let s=el('select','');corpStages.forEach(v=>s.append(el('option',v,{value:v,selected:v===x.stage})));let d=el('input','',{type:'date',value:x.followUp||''}),n=el('textarea','',{value:x.notes||'',className:'notes'});for(const [k,a] of [['stage',s],['followUp',d],['notes',n]]){let td=el('td','');td.append(a);tr.append(td);a.onchange=async()=>{if(!isAdmin(auth.currentUser))return;try{await updateDoc(doc(db,'corporate_training',x.id),{[k]:a.value.slice(0,1000),updatedAt:serverTimestamp()});x[k]=a.value.slice(0,1000);await patchLocal('corporate',x.id,{[k]:x[k]});corpRender()}catch(e){$('corp-status').textContent='Save failed: '+e.message}}}$('corp-rows').append(tr)});$('corp-status').textContent='Loaded '+corpData.length+' opportunities'}
   $('batch-go-leads').onclick=()=>showTab('leads');
   $('tab-batches').onclick=()=>showTab('batches');
   $('tab-corporate').onclick=()=>showTab('corporate');
