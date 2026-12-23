@@ -72,7 +72,7 @@
 #ct-table th:first-child{z-index:3}}
 </style></head><body>
 <div class="adm">
-  <div class="bar"><h1>Business &amp; Recruitment Dashboard</h1><div style="display:flex;gap:10px"><button id="refresh" class="out" type="button" hidden>Refresh</button><button id="signout" class="out" type="button" hidden>Sign out</button></div></div>
+  <div class="bar"><h1>Business &amp; Recruitment Dashboard</h1><div style="display:flex;gap:10px"><button id="full-backup" class="out" type="button" hidden>Download Full Backup (.xlsx)</button><button id="refresh" class="out" type="button" hidden>Refresh</button><button id="signout" class="out" type="button" hidden>Sign out</button></div></div>
   <p id="boot-status" role="status">Loading secure sign-in…</p><form id="login" hidden>
     <p>Sign in using your authorized administrator Google account.</p><button type="submit">Continue with Google</button>
     <div id="msg" class="msg" role="status"></div>
@@ -181,7 +181,7 @@
     $('boot-status').hidden=true;
     const signedIn = isAdmin(user);
     if (user && !signedIn) { $('msg').textContent = 'Access denied. Administrator account required.'; signOut(auth).catch(() => {}); }
-    $('login').hidden = signedIn; $('signout').hidden = !signedIn; $('refresh').hidden = !signedIn;
+    $('login').hidden = signedIn; $('signout').hidden = !signedIn; $('refresh').hidden = !signedIn; $('full-backup').hidden = !signedIn;
     $('tabs').hidden = !signedIn;
     showTab(activeTab);
     if (!signedIn) { corpData=[]; $('corp-rows').replaceChildren(); $('corp-kpis').textContent=''; bizData=[]; $('biz-rows').replaceChildren(); $('biz-kpis').replaceChildren(); webData=[]; $('rows').replaceChildren(); $('web-kpis').replaceChildren(); $('web-demand').textContent=''; } if (signedIn) { loadLeads(true); loadSheetLeads(false); loadContacts(false); }
@@ -599,6 +599,32 @@
   $('tab-business').onclick=()=>showTab('business'); $('tab-trainers').onclick=()=>showTab('trainers');
   ['biz-search','biz-source','biz-contact'].forEach(id=>$(id).addEventListener(id==='biz-search'?'input':'change',bizRender));
   $('biz-export').onclick=()=>{if(!isAdmin(auth.currentUser))return;const safe=v=>'"'+String(v??'').replace(/^[=+\-@\t\r]/,m=>"'"+m).replace(/"/g,'""')+'"';const rows=activeTab==='trainers'?[['Company','Contact name','Role','Requirement type','Skills','Location','Email','Phone','Website','Published','Source'],...bizShown.map(x=>[x.company,contactName(x),x.title,trainingType(x),x.skills,x.location,x.email,x.phone,x.site,x.publishedDate,x.applyUrl||x.sourceUrl])]:[['Company','Role','Location','Email','Phone','Website','Published','Source'],...bizShown.map(x=>[x.company,x.title,x.location,x.email,x.phone,x.site,x.publishedDate,x.applyUrl||x.sourceUrl])];const u=URL.createObjectURL(new Blob([rows.map(r=>r.map(safe).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));el('a','',{href:u,download:activeTab==='trainers'?'trainer-directory.csv':'recruitment-directory.csv'}).click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
+
+  $('full-backup').onclick=async()=>{
+    if(!isAdmin(auth.currentUser))return;
+    const btn=$('full-backup');btn.disabled=true;btn.textContent='Preparing backup…';
+    try{
+      const X=await import('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/xlsx.mjs');
+      const wb=X.utils.book_new(),report=[];
+      const val=v=>v==null?'':typeof v.toDate==='function'?v.toDate().toISOString():typeof v==='object'?JSON.stringify(v):v;
+      const add=(name,rows)=>{const keys=[...new Set(rows.flatMap(x=>Object.keys(x)))];const ws=X.utils.aoa_to_sheet(keys.length?[keys,...rows.map(x=>keys.map(k=>val(x[k])))]:[['No records']]);X.utils.book_append_sheet(wb,ws,name);report.push({module:name,status:'Loaded',records:rows.length})};
+      const safe=async(name,fn)=>{try{add(name,await fn())}catch(e){report.push({module:name,status:'FAILED: '+e.message,records:0})}};
+      const docs=async n=>{const s=await getDocs(collection(db,n));return s.docs.map(d=>({...d.data(),docId:d.id}))};
+      const feed=async(url,site)=>{const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const a=await r.json();if(!Array.isArray(a))throw Error('Invalid feed');return a.map(x=>({...x,site:site||x.site}))};
+      await Promise.all([safe('Website Leads',()=>docs('leads')),safe('Zapier Leads',()=>docs('sheet_leads')),safe('Uncontacted Leads',()=>docs('contacts')),safe('Corporate Training',()=>docs('corporate_training')),safe('LinkedIn Posts',()=>docs('posts')),safe('Contact Lists',async()=>{const s=await getDoc(doc(db,'config','contactLists'));return Object.entries(s.data()?.lists||{}).map(([id,x])=>({id,...x}))})]);
+      let current=[];
+      for(const [name,url,site] of [['RBT Jobs','/jobs.json','Role Based Training'],['Jobjila Jobs','https://raw.githubusercontent.com/jaiswalabhinaw/jobjila/main/data/jobs.json','Jobjila']])await safe(name,async()=>{const a=await feed(url,site);current.push(...a);return a});
+      await safe('Historical Records',()=>feed('/data/recruitment-history.json'));
+      add('Company Recruitment',current);
+      add('Trainer Directory',current.filter(x=>trainingType(x)).map(x=>({...x,contactName:contactName(x),requirementType:trainingType(x)})));
+      const failures=report.filter(x=>x.status!=='Loaded');
+      if(!isAdmin(auth.currentUser))throw Error('Session ended');
+      X.utils.book_append_sheet(wb,X.utils.json_to_sheet(report),'Backup Status');
+      X.writeFile(wb,'RBT-'+(failures.length?'PARTIAL-':'Full-')+'Backup-'+new Date().toISOString().slice(0,10)+'.xlsx');
+      if(failures.length)alert('Partial backup: '+failures.map(x=>x.module).join(', ')+' could not load. See Backup Status sheet.');
+    }catch(e){alert('Backup failed: '+e.message)}finally{btn.disabled=false;btn.textContent='Download Full Backup (.xlsx)'}
+  };
+
   let corpData=[];
   const corpStages=['New enquiry','Discovery','Proposal','Negotiation','Won','Lost','Do not contact'];
   async function loadCorporate(){if(!isAdmin(auth.currentUser))return;$('corp-status').textContent='Loading…';try{let snap=await getDocs(collection(db,'corporate_training'));if(!isAdmin(auth.currentUser))return;corpData=snap.docs.map(d=>({...d.data(),id:d.id}));corpRender()}catch(e){$('corp-status').textContent='Cannot load corporate records: '+e.message}}
