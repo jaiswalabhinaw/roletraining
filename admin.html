@@ -43,7 +43,7 @@
 .adm .out,.adm button{height:40px;padding:0 16px;border-radius:10px;font:600 .92rem system-ui,-apple-system,sans-serif;letter-spacing:.01em;display:inline-flex;align-items:center;justify-content:center;line-height:1;text-decoration:none;white-space:nowrap;transition:transform .08s,box-shadow .15s}
 .adm .out:hover,.adm button:hover{box-shadow:0 4px 12px rgba(14,43,67,.18);transform:translateY(-1px)}
 .adm button:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
-#tabs{display:inline-flex!important;flex-wrap:wrap;gap:4px;background:#e3e9f1;padding:4px;border-radius:12px;margin-top:18px}
+#tabs:not([hidden]){display:inline-flex!important;flex-wrap:wrap;gap:4px;background:#e3e9f1;padding:4px;border-radius:12px;margin-top:18px}
 #tabs button{background:transparent;color:#4a5b69;box-shadow:none;height:36px}
 #tabs button.on{background:#0e2b43;color:#fff;box-shadow:0 2px 8px rgba(14,43,67,.2)}
 #tabs button:hover{transform:none}
@@ -73,7 +73,7 @@
 </style></head><body>
 <div class="adm">
   <div class="bar"><h1>Business &amp; Recruitment Dashboard</h1><div style="display:flex;gap:10px"><button id="refresh" class="out" type="button" hidden>Refresh</button><button id="signout" class="out" type="button" hidden>Sign out</button></div></div>
-  <form id="login" hidden>
+  <p id="boot-status" role="status">Loading secure sign-in…</p><form id="login" hidden>
     <p>Sign in using your authorized administrator Google account.</p><button type="submit">Continue with Google</button>
     <div id="msg" class="msg" role="status"></div>
   </form>
@@ -137,7 +137,7 @@
     <div id="post-msg" class="msg" role="status" style="margin-top:10px"></div>
   </div>
 </div>
-<script type="module">
+<script>window.addEventListener("error",function(){var s=document.getElementById("boot-status");if(s&&!s.hidden)s.textContent="Unable to load secure sign-in. Refresh or open in Safari.";});setTimeout(function(){var s=document.getElementById("boot-status");if(s&&!s.hidden)s.textContent="Sign-in is taking longer than expected. Refresh or open in Safari.";},15000);</script><script type="module">
   import { auth, db } from './js/firebase.js';
   import { GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js';
   import { collection, query, orderBy, limit, getDocs, getDocsFromCache, addDoc, getDoc, updateDoc, doc, serverTimestamp, writeBatch, setDoc } from 'https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js';
@@ -178,6 +178,7 @@
   const ADMIN_EMAIL = 'jaiswal.abhinaw@gmail.com';
   const isAdmin = user => user?.uid === 'jez31TKu9dQNb8MeMMJiFSo0Pok2' && user.email?.toLowerCase() === ADMIN_EMAIL && user.emailVerified === true;
   onAuthStateChanged(auth, user => {
+    $('boot-status').hidden=true;
     const signedIn = isAdmin(user);
     if (user && !signedIn) { $('msg').textContent = 'Access denied. Administrator account required.'; signOut(auth).catch(() => {}); }
     $('login').hidden = signedIn; $('signout').hidden = !signedIn; $('refresh').hidden = !signedIn;
@@ -595,15 +596,13 @@
   }
   $('tab-business').onclick=()=>showTab('business');
   ['biz-search','biz-source','biz-contact'].forEach(id=>$(id).addEventListener(id==='biz-search'?'input':'change',bizRender));
-  $('biz-export').onclick=()=>{if(!isAdmin(auth.currentUser))return;let safe=v=>'"'+String(v??'').replace(/^[=+\-@\t\r]/,"'"'
+  $('biz-export').onclick=()=>{if(!isAdmin(auth.currentUser))return;const safe=v=>'"'+String(v??'').replace(/^[=+\-@\t\r]/,m=>"'"+m).replace(/"/g,'""')+'"';const rows=[['Company','Role','Location','Email','Phone','Website','Published','Source'],...bizShown.map(x=>[x.company,x.title,x.location,x.email,x.phone,x.site,x.publishedDate,x.applyUrl||x.sourceUrl])];const u=URL.createObjectURL(new Blob([rows.map(r=>r.map(safe).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));el('a','',{href:u,download:'recruitment-directory.csv'}).click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
   let corpData=[];
   const corpStages=['New enquiry','Discovery','Proposal','Negotiation','Won','Lost','Do not contact'];
   async function loadCorporate(){if(!isAdmin(auth.currentUser))return;$('corp-status').textContent='Loading…';try{let snap=await getDocs(collection(db,'corporate_training'));if(!isAdmin(auth.currentUser))return;corpData=snap.docs.map(d=>({...d.data(),id:d.id}));corpRender()}catch(e){$('corp-status').textContent='Cannot load corporate records: '+e.message}}
   function corpRender(){if(!isAdmin(auth.currentUser))return;$('corp-kpis').textContent=corpData.length+' opportunities · '+corpData.filter(x=>x.stage==='Won').length+' won · '+corpData.filter(x=>x.followUp&&x.followUp<=todayIso()&&!['Won','Lost','Do not contact'].includes(x.stage)).length+' due';$('corp-rows').replaceChildren();corpData.forEach(x=>{let tr=el('tr','');['company','email','location','requirement','basis'].forEach(k=>tr.append(el('td',x[k]||'')));let s=el('select','');corpStages.forEach(v=>s.append(el('option',v,{value:v,selected:v===x.stage})));let d=el('input','',{type:'date',value:x.followUp||''}),n=el('textarea','',{value:x.notes||'',className:'notes'});for(const [k,a] of [['stage',s],['followUp',d],['notes',n]]){let td=el('td','');td.append(a);tr.append(td);a.onchange=async()=>{if(!isAdmin(auth.currentUser))return;try{await updateDoc(doc(db,'corporate_training',x.id),{[k]:a.value.slice(0,1000),updatedAt:serverTimestamp()});await loadCorporate()}catch(e){$('corp-status').textContent='Save failed: '+e.message}}}$('corp-rows').append(tr)});$('corp-status').textContent='Loaded '+corpData.length+' opportunities'}
   $('tab-corporate').onclick=()=>showTab('corporate');
   $('corp-form').onsubmit=async e=>{e.preventDefault();if(!isAdmin(auth.currentUser))return;let b=e.target.querySelector('button');b.disabled=true;try{let data=Object.fromEntries(new FormData(e.target));await addDoc(collection(db,'corporate_training'),{...data,stage:'New enquiry',createdAt:serverTimestamp()});e.target.reset();await loadCorporate()}catch(err){$('corp-status').textContent='Save failed: '+err.message}finally{b.disabled=false}};
-
-  // LinkedIn post box"").replace(/"/g,'""')+'"';let rows=[['Company','Role','Location','Email','Phone','Website','Published','Source'],...bizShown.map(x=>[x.company,x.title,x.location,x.email,x.phone,x.site,x.publishedDate,x.applyUrl||x.sourceUrl])];let u=URL.createObjectURL(new Blob([rows.map(r=>r.map(safe).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));el('a','',{href:u,download:'recruitment-directory.csv'}).click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
 
   // LinkedIn post box
   const JOIN_URL = 'https://rolebasedtraining.in/join.html';
