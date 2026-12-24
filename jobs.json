@@ -797,5 +797,36 @@
     "category": "Trainer",
     "verification": "Public hiring source checked 23 December 2026; recruiter phone published in the post. Current vacancy availability not independently confirmed.",
     "detailUrl": "jobs/datavalley-data-analytics-trainer-vijayawada.html"
+  },
+  {
+    "title": "Cloud and DevOps Trainer",
+    "company": "Exlearn Technologies",
+    "location": "Pune",
+    "experience": "1–3 years",
+    "skills": "AWS, Linux, Docker, Kubernetes, Terraform, Jenkins, GitHub Actions, CI/CD",
+    "description": "Part-time or full-time trainer delivering cloud and DevOps training: hands-on labs, live projects, assignments and assessments, plus mentoring and mock interviews for students.",
+    "email": "contact@exlearntech.com",
+    "phone": "+91 8956081742",
+    "applyUrl": "https://freehire.me/jobs/cloud-devops-trainer-exlearn-technologies-n6xn2mij",
+    "sourceDate": "Posted about 23 December 2026",
+    "publishedDate": "2026-12-24",
+    "category": "Trainer",
+    "verification": "Public hiring source checked 24 December 2026; recruitment email and phone published in the post. Current vacancy availability not independently confirmed.",
+    "detailUrl": "jobs/exlearn-cloud-devops-trainer-pune.html"
+  },
+  {
+    "title": "Python, Robotics and AI Trainer",
+    "company": "Innoura Technologies",
+    "location": "Chennai",
+    "experience": "0–2 years",
+    "skills": "Python, AI/ML, OpenCV, robotics, Raspberry Pi",
+    "description": "Full-time or part-time trainer teaching students Python, robotics and AI with hands-on Raspberry Pi, sensor and camera projects. Flexible hours; weekend sessions preferred. Other contact in the post: sujitha@innoura.com.",
+    "email": "hr@innoura.com",
+    "applyUrl": "https://freehire.me/jobs/python-trainer-innoura-technologies-ji6lpj3n",
+    "sourceDate": "Posted 22 December 2026",
+    "publishedDate": "2026-12-24",
+    "category": "Trainer",
+    "verification": "Public hiring source checked 24 December 2026; recruitment email published in the post. Current vacancy availability not independently confirmed.",
+    "detailUrl": "jobs/innoura-python-robotics-ai-trainer-chennai.html"
   }
 ]
