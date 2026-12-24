@@ -470,66 +470,84 @@ let pendingOnly = false;
     if (activeTab === 'overview') overviewRender();
   }
   function loadIncome(force=false){ return loadIncomeImpl(force); }
-  // Decision centre: actions, source performance, rule-based suggestions and income trend. Uses only data already loaded.
+  // Decision centre: actions, source performance, suggestions and income trend. Uses only data already loaded.
   function decisionRender(a, en, loaded){
     const box = $('decision-center'); box.replaceChildren();
     if (!loaded) { box.append(el('p', 'Decision centre will appear once all lead sources load.')); return; }
     const money = v => Number(v) || 0, fmt = n => '₹' + Math.round(n).toLocaleString('en-IN');
     const pendOf = x => x.agreedFee == null ? 0 : Math.max(0, money(x.agreedFee) - money(x.feeReceived));
     const due = a.filter(webDue);
-    const hotNew = a.filter(x => webPriority(x) === 'Hot' && (x.status || 'New') === 'New' && !webDone(x));
+    const hot = a.filter(x => webPriority(x) === 'Hot' && !webDone(x));
+    const hotNew = hot.filter(x => (x.status || 'New') === 'New');
+    const warmNew = a.filter(x => webPriority(x) === 'Warm' && (x.status || 'New') === 'New' && !webDone(x));
     const pendRows = en.filter(x => pendOf(x) > 0);
     const pendTotal = pendRows.reduce((n, x) => n + pendOf(x), 0);
     const noFee = en.filter(x => x.agreedFee == null);
-    const card = (title, sub) => { const c = el('div', '', { className: 'overview-chart' }); c.append(el('h2', title)); if (sub) c.append(el('small', sub)); box.append(c); return c; };
-    const btn = (label, onClick) => { const b = el('button', label, { type: 'button' }); b.style.cssText = 'height:36px;padding:0 12px;border-radius:8px;border:1px solid #cdd7de;background:#fff;cursor:pointer;margin:4px 6px 4px 0'; b.addEventListener('click', onClick); return b; };
+    const phoneCount = {}; a.forEach(x => { const p = webPhone(x); if (p) phoneCount[p] = (phoneCount[p] || 0) + 1; });
+    const dupCount = a.filter(x => webPhone(x) && phoneCount[webPhone(x)] > 1).length;
+    const now = new Date(), thisKey = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+    const incThisMonth = incomeData.filter(x => String(x.date || '').startsWith(thisKey)).reduce((n, x) => n + money(x.amount), 0);
+    const card = (title, sub) => { const c = el('div', '', { className: 'overview-chart' }); c.style.color = '#0e2b43'; c.append(el('h2', title)); if (sub) c.append(el('small', sub)); box.append(c); return c; };
+    const btn = (label, onClick) => { const b = el('button', label, { type: 'button' }); b.style.cssText = 'height:38px;padding:0 14px;border-radius:8px;border:1px solid #9fb3c8;background:#ffffff;color:#0e2b43;font-weight:600;cursor:pointer;margin:4px 8px 4px 0'; b.addEventListener('click', onClick); return b; };
 
     // 1. Today's actions
-    const c1 = card('Aaj ye karein', 'Buttons open the matching list');
+    const c1 = card("Today's actions", 'Click a button to open the matching list');
     c1.append(
-      btn('Follow-ups due · ' + due.length, () => showTab('leads')),
-      btn('Hot leads not contacted · ' + hotNew.length, () => showTab('leads')),
-      btn('Pending fee · ' + pendRows.length + ' students · ' + fmt(pendTotal), () => { pendingOnly = true; showTab('batches'); }),
-      btn('Enrolled without fee · ' + noFee.length, () => showTab('batches'))
+      btn('Follow-ups due: ' + due.length, () => showTab('leads')),
+      btn('Hot leads not contacted: ' + hotNew.length, () => showTab('leads')),
+      btn('Pending fee: ' + pendRows.length + ' students, ' + fmt(pendTotal), () => { pendingOnly = true; showTab('batches'); }),
+      btn('Enrolled without fee: ' + noFee.length, () => showTab('batches'))
     );
 
     // 2. Source performance
     const srcs = [['Website', webData], ['Zapier sheet', slData], ['Imported contacts', ctData]];
-    const rowsOf = list => ({ recs: list.length, enr: list.filter(x => x.status === 'Enrolled').length, pend: list.filter(x => x.status === 'Enrolled').reduce((n, x) => n + pendOf(x), 0) });
-    const c2 = card('Source performance', 'Enrolled ÷ records, by where the lead came from');
+    const perf = srcs.map(([name, list]) => {
+      const enr = list.filter(x => x.status === 'Enrolled');
+      return { name, recs: list.length, enr: enr.length, pend: enr.reduce((n, x) => n + pendOf(x), 0), conv: list.length ? 100 * enr.length / list.length : 0 };
+    });
+    const c2 = card('Source performance', 'Conversion = enrolled ÷ records');
     const sc = el('div', '', { className: 'scroll' }); const t2 = el('table', '', { className: 'resp' });
     t2.append(el('thead', '')); t2.querySelector('thead').append(...['Source', 'Records', 'Enrolled', 'Conversion', 'Pending fee'].map(h => el('th', h)));
     const tb2 = el('tbody', ''); t2.append(tb2);
-    const perf = srcs.map(([name, list]) => { const r = rowsOf(list); return { name, ...r, conv: r.recs ? 100 * r.enr / r.recs : 0 }; });
     for (const p of perf) { const tr = el('tr', ''); tr.append(el('td', p.name), el('td', String(p.recs)), el('td', String(p.enr)), el('td', p.conv.toFixed(1) + '%'), el('td', fmt(p.pend))); tb2.append(tr); }
     sc.append(t2); c2.append(sc);
 
-    // 3. Suggestions from data
+    // 3. Suggestions and next steps (grouped, in points)
     const tips = [];
-    if (due.length) tips.push(due.length + ' follow-up due hain. Pehle inhe call ya message karein.');
-    if (hotNew.length) tips.push(hotNew.length + ' hot leads abhi contact nahi hue. Aaj reach karein.');
-    if (pendTotal > 0) tips.push(fmt(pendTotal) + ' fee baaki hai (' + pendRows.length + ' students). Payment reminder bhejein.');
-    if (noFee.length) tips.push(noFee.length + ' enrolled students ki total fee set nahi hai. Batches tab mein bharein.');
+    const add = (group, text) => tips.push([group, text]);
+    if (due.length) add('Follow-up', due.length + ' follow-up(s) are due. Call or message them today, starting with the oldest.');
+    if (hotNew.length) add('Hot leads', hotNew.length + ' hot lead(s) have not been contacted. Reach them first; these are your highest-value leads.');
+    if (warmNew.length) add('Warm leads', warmNew.length + ' warm lead(s) are still new. Send a short WhatsApp with the course link and a demo invite.');
+    if (hot.length >= 1) add('Demo push', hot.length + ' hot lead(s) in total. Offer a free demo slot this week to convert them.');
+    if (pendTotal > 0) add('Collections', fmt(pendTotal) + ' pending from ' + pendRows.length + ' student(s). Share a payment date and reminder with each one.');
+    if (noFee.length) add('Data entry', noFee.length + ' enrolled student(s) have no total fee. Open Batches and enter the fee so pending totals are correct.');
+    if (dupCount) add('Data quality', dupCount + ' record(s) share a phone number with another. Merge or remove duplicates so counts are accurate.');
     const ranked = perf.filter(p => p.recs >= 10);
     if (ranked.length >= 2) {
       const best = ranked.reduce((b, p) => p.conv > b.conv ? p : b), worst = ranked.reduce((b, p) => p.conv < b.conv ? p : b);
       if (best !== worst) {
-        tips.push('"' + best.name + '" sabse achha convert kar raha hai (' + best.conv.toFixed(1) + '%). Is par zyada time ya budget lagayein.');
-        tips.push('"' + worst.name + '" ki conversion ' + worst.conv.toFixed(1) + '% hai, sabse kam. Lead quality ya follow-up check karein.');
+        add('Source', '"' + best.name + '" converts best (' + best.conv.toFixed(1) + '%). Put more time or budget here.');
+        add('Source', '"' + worst.name + '" converts lowest (' + worst.conv.toFixed(1) + '%). Check lead quality or follow-up speed for this source.');
       }
     }
     for (const [id, b] of Object.entries(batchData)) {
       const seats = Number(b.seats) || 0, cnt = en.filter(x => x.batchId === id).length;
-      if (seats > 0 && cnt / seats >= 0.8) tips.push('Batch "' + b.name + '" ' + cnt + '/' + seats + ' bhar chuka hai. Agli batch ya waitlist plan karein.');
+      if (seats > 0 && cnt / seats >= 0.8) add('Batch', '"' + b.name + '" is ' + cnt + '/' + seats + ' full. Plan the next batch or a waitlist.');
     }
-    if (!tips.length) tips.push('Abhi koi urgent kaam nahi hai. Naye leads aur follow-ups par nazar rakhein.');
-    const c3 = card('Suggestions from your data', 'Rule-based, based on the numbers above. Not a forecast.');
-    const ul = el('ul', ''); ul.style.cssText = 'margin:8px 0 0;padding-left:20px;line-height:1.7';
-    tips.forEach(t => ul.append(el('li', t)));
-    c3.append(ul);
+    if (en.length) add('Growth', en.length + ' enrolled student(s). Ask each one for a referral or a review after their first session.');
+    if (incThisMonth === 0) add('Income', 'No miscellaneous income is recorded for this month. Add any receipts that are not in the fee records.');
+    if (!tips.length) add('Status', 'No urgent action. Keep watching new leads and follow-ups.');
+    const c3 = card('Suggestions and next steps', 'Rule-based, from the numbers on this page. Not a forecast.');
+    const groups = [...new Set(tips.map(t => t[0]))];
+    for (const g of groups) {
+      c3.append(el('strong', g, { style: 'display:block;margin-top:10px' }));
+      const ul = el('ul', ''); ul.style.cssText = 'margin:4px 0 0;padding-left:20px;line-height:1.7';
+      tips.filter(t => t[0] === g).forEach(t => ul.append(el('li', t[1])));
+      c3.append(ul);
+    }
 
     // 4. Miscellaneous income, last 6 months
-    const c4 = card('Miscellaneous income · last 6 months', 'From entries added in Fee collection');
+    const c4 = card('Miscellaneous income, last 6 months', 'From the entries added in Fee collection');
     const months = Array.from({ length: 6 }, (_, i) => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - (5 - i)); return { key: d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'), label: d.toLocaleString('en-IN', { month: 'short' }) }; });
     const sums = months.map(m => incomeData.filter(x => String(x.date || '').startsWith(m.key)).reduce((n, x) => n + money(x.amount), 0));
     const plot = el('div', '', { className: 'trend-plot' }), max = Math.max(1, ...sums);
