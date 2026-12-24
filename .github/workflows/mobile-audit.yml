@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - '.github/workflows/mobile-audit.yml'
+      - 'css/site.css'
 permissions:
   contents: read
 jobs:
