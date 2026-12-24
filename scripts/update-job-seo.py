@@ -18,6 +18,7 @@ import json
 import re
 import sys
 from pathlib import Path
+from urllib.parse import urlsplit, urlunsplit, unquote
 
 ROOT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(".")
 SITE = "https://rolebasedtraining.in/"
@@ -139,11 +140,33 @@ def update_page(path, job):
         local, _, domain = job["email"].partition("@")
         masked = re.compile(r"Recruitment email: " + re.escape(local[:1]) + r"•+@" + re.escape(domain))
         text = masked.sub("Recruitment email: " + html.escape(job["email"]), text)
-    # Keep in-page job tabs on the job page even when a root base href is used.
-    for anchor in ("opportunity", "company", "training"):
-        if re.search(r'\bid=["\']' + anchor + r'["\']', text):
-            text = re.sub(r'(<a\b[^>]*\bhref=["\'])#' + anchor + r'(["\'])',
-                          lambda m: m.group(1) + "/" + job["detailUrl"].lstrip("/") + "#" + anchor + m.group(2), text, flags=re.I)
+    # Job detail pages live under /jobs/, but their shared header/footer links
+    # refer to site-root pages and assets. Convert only references that exist
+    # at the repository root; leave sibling-relative links and external URLs alone.
+    def root_reference(match):
+        prefix, quote, value = match.group(1), match.group(2), match.group(3)
+        parts = urlsplit(value)
+        if parts.scheme or parts.netloc or not parts.path or parts.path.startswith("/"):
+            return match.group(0)
+        decoded_path = unquote(parts.path)
+        target = (ROOT / decoded_path).resolve()
+        try:
+            target.relative_to(ROOT.resolve())
+        except ValueError:
+            return match.group(0)
+        if not target.exists():
+            return match.group(0)
+        rooted = "/" + parts.path.lstrip("/")
+        return prefix + quote + urlunsplit(("", "", rooted, parts.query, parts.fragment)) + quote
+
+    text = re.sub(r'((?:href|src)\s*=\s*)(["\'])(.*?)\2', root_reference, text, flags=re.I)
+
+    # Preserve same-page section links after root-relative paths are normalized.
+    page_ids = set(re.findall(r'\bid=["\']([^"\']+)["\']', text, flags=re.I))
+    page_url = "/" + job["detailUrl"].lstrip("/")
+    for anchor in page_ids:
+        text = re.sub(r'(<a\b[^>]*\bhref=["\'])#' + re.escape(anchor) + r'(["\'])',
+                      lambda m: m.group(1) + page_url + "#" + anchor + m.group(2), text, flags=re.I)
     path.write_text(text, encoding="utf-8")
 
 
