@@ -46,8 +46,27 @@ jobs:
                       if self.current_h1.strip(): self.h1.append(self.current_h1.strip())
           def norm(s):
               return re.sub(r'\\s+',' ',unicodedata.normalize('NFKC',s or '').strip()).casefold()
-          files=sorted(p.replace('\\\\','/') for p in glob.glob('**/*.html',recursive=True)
-                       if not p.startswith(('.git/','.github/','node_modules/')))
+          from urllib.parse import urlsplit, unquote
+          import xml.etree.ElementTree as ET
+          domain=open('CNAME',encoding='utf-8').read().strip() if os.path.isfile('CNAME') else ''
+          sitemap_urls=[]
+          try:
+              root=ET.parse('sitemap.xml').getroot()
+              for el in root.iter():
+                  if el.tag.split('}')[-1]=='loc' and el.text: sitemap_urls.append(el.text.strip())
+          except Exception as e:
+              raise SystemExit('Could not read sitemap.xml: '+str(e))
+          files=[]; unmapped=[]
+          for url in sitemap_urls:
+              u=urlsplit(url)
+              if domain and u.hostname not in (domain,'www.'+domain): continue
+              path=unquote(u.path).lstrip('/') or 'index.html'
+              if path.endswith('/'): path += 'index.html'
+              if path in ('index.html',) or os.path.isfile(path):
+                  files.append(path)
+              else:
+                  unmapped.append(url)
+          files=sorted(set(files))
           rows=[]; findings=[]
           for page in files:
               try:
@@ -86,7 +105,7 @@ jobs:
                       findings.append({'type':kind,'pages':pages,'count':len(pages),'value':key[:180]})
           counts={}
           for f in findings: counts[f['type']]=counts.get(f['type'],0)+1
-          summary={'html_pages_scanned':len(rows),'missing_titles':counts.get('missing_title',0),
+          summary={'html_pages_scanned':len(rows),'sitemap_urls':len(sitemap_urls),'sitemap_urls_unmapped':len(unmapped),'missing_titles':counts.get('missing_title',0),
                    'missing_descriptions':counts.get('missing_description',0),'short_titles':counts.get('short_title',0),
                    'long_titles':counts.get('long_title',0),'short_descriptions':counts.get('short_description',0),
                    'long_descriptions':counts.get('long_description',0),'missing_h1':counts.get('missing_h1',0),
@@ -96,7 +115,7 @@ jobs:
                    'duplicate_description_groups':counts.get('duplicate_description',0),
                    'generic_title_candidates':counts.get('generic_title_candidate',0),'findings_by_type':counts}
           print('CONTENT_QUALITY_AUDIT_SUMMARY '+json.dumps(summary))
-          with open('content-quality-audit.json','w') as out: json.dump({'summary':summary,'pages':rows,'findings':findings},out,indent=2)
+          with open('content-quality-audit.json','w') as out: json.dump({'summary':summary,'pages':rows,'findings':findings,'unmapped_sitemap_urls':unmapped},out,indent=2)
           with open('content-quality-audit-report.md','w') as out:
               out.write('# Content quality and SEO metadata audit\\n\\nRead-only static HTML source audit. No website content or publishing workflows were changed.\\n\\n## Summary\\n\\n')
               for k,v in summary.items(): out.write(f'- **{k}:** {v}\\n')
