@@ -1,0 +1,73 @@
+name: Read-only Lighthouse performance audit
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/performance-audit.yml'
+permissions:
+  contents: read
+jobs:
+  lighthouse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Lighthouse
+        run: npm install --prefix /tmp/perf-audit lighthouse
+      - name: Run mobile and desktop audits on live public pages
+        run: |
+          python3 - <<'PY'
+          import xml.etree.ElementTree as E
+          from urllib.parse import urlsplit
+          urls=[e.text.strip() for e in E.parse('sitemap.xml').getroot().iter() if e.tag.split('}')[-1]=='loc' and e.text]
+          priority=['/','/jobs.html','/job-search.html','/trainer-jobs.html','/presales.html','/career-kit.html','/resume-checker.html','/daily-challenge.html','/career-roadmap.html','/jobs/']
+          selected=[]
+          for path in priority:
+            match=next((u for u in urls if urlsplit(u).path==path),None)
+            if match and match not in selected: selected.append(match)
+          selected += [u for u in urls if urlsplit(u).path.startswith('/jobs/') and u not in selected][:3]
+          open('/tmp/perf-audit-urls.txt','w').write('\n'.join(selected))
+          print('Selected pages:',*selected,sep='\n')
+          PY
+          mkdir -p lighthouse-results
+          while IFS= read -r url; do
+            [ -z "$url" ] && continue
+            slug=$(echo "$url" | sed 's#https\?://##; s#[^A-Za-z0-9]#_#g' | cut -c1-100)
+            for profile in mobile desktop; do
+              echo "Auditing $profile $url"
+              if [ "$profile" = mobile ]; then
+                /tmp/perf-audit/node_modules/.bin/lighthouse "$url" --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --only-categories=performance --output=json --output-path="lighthouse-results/${slug}_mobile.json" --quiet || echo "LIGHTHOUSE_FAILED $profile $url"
+              else
+                /tmp/perf-audit/node_modules/.bin/lighthouse "$url" --preset=desktop --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --only-categories=performance --output=json --output-path="lighthouse-results/${slug}_desktop.json" --quiet || echo "LIGHTHOUSE_FAILED $profile $url"
+              fi
+            done
+          done < /tmp/perf-audit-urls.txt
+          python3 - <<'PY'
+          import json,glob,os
+          rows=[]
+          for f in glob.glob('lighthouse-results/*.json'):
+            try:
+              d=json.load(open(f)); a=d.get('audits',{}); c=d.get('categories',{}).get('performance',{})
+              def val(k):
+                x=a.get(k,{}).get('numericValue')
+                return round(x,1) if isinstance(x,(int,float)) else None
+              rows.append({'file':os.path.basename(f),'score':round((c.get('score') or 0)*100),'FCP_ms':val('first-contentful-paint'),'LCP_ms':val('largest-contentful-paint'),'TBT_ms':val('total-blocking-time'),'CLS':val('cumulative-layout-shift'),'SpeedIndex_ms':val('speed-index'),'transfer_bytes':val('total-byte-weight')})
+            except Exception as e: print('PARSE_ERROR',f,str(e))
+          print('LIGHTHOUSE_SUMMARY')
+          for r in rows: print(json.dumps(r))
+          with open('lighthouse-report.md','w') as out:
+            out.write('# Lighthouse live-site performance results\n\n')
+            out.write('| Page/profile | Score | FCP ms | LCP ms | TBT ms | CLS | Speed Index ms | Transfer bytes |\n|---|---:|---:|---:|---:|---:|---:|---:|\n')
+            for r in rows: out.write('| '+' | '.join(str(r[k]) for k in ['file','score','FCP_ms','LCP_ms','TBT_ms','CLS','SpeedIndex_ms','transfer_bytes'])+' |\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lighthouse-performance-report
+          path: |
+            lighthouse-report.md
+            lighthouse-results/*.json
+          retention-days: 7
