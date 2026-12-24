@@ -43,14 +43,11 @@ jobs:
                   if src:
                       p = urlsplit(src)
                       if not p.scheme and not src.startswith('data:'):
-                          target = unquote(p.path).lstrip('/')
-                          if target.startswith('./'): target = target[2:]
-                          if target.startswith('../'):
-                              target = os.path.normpath(os.path.join(os.path.dirname(self.page), target))
-                          elif target.startswith('/'):
-                              target = target.lstrip('/')
+                          raw_path = unquote(p.path)
+                          if raw_path.startswith('/'):
+                              target = os.path.normpath(raw_path.lstrip('/'))
                           else:
-                              target = os.path.normpath(os.path.join(os.path.dirname(self.page), target))
+                              target = os.path.normpath(os.path.join(os.path.dirname(self.page), raw_path))
                           target = target.replace('\\\\', '/')
                       else: target = None
                   else: target = None
