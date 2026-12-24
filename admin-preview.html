@@ -268,7 +268,7 @@ body{margin:0;background:#eef3f9;font:14px/1.5 system-ui,sans-serif}.adm{max-wid
     const on = isAdmin(auth.currentUser);
     const leadsOn = on && t === 'leads', contactsOn = on && t === 'contacts';
     if(leadsOn){if(!loadedModules.has('web'))loadLeads(false);if(!loadedModules.has('sheet'))loadSheetLeads(false)} if(contactsOn&&!loadedModules.has('contacts'))loadContacts(false); if(on&&t==='batches'){if(!loadedModules.has('web'))loadLeads(false);if(!loadedModules.has('sheet'))loadSheetLeads(false);if(!loadedModules.has('contacts'))loadContacts(false);}
-    $('batches').hidden=!(on&&t==='batches'); $('tab-batches').classList.toggle('on',t==='batches'); if(on&&t==='batches'){batchRender();loadBatches();if(!loadedModules.has('manual'))loadManual(false);}
+    $('batches').hidden=!(on&&t==='batches'); $('tab-batches').classList.toggle('on',t==='batches'); if(on&&t==='batches'){batchRender();loadBatches();if(!loadedModules.has('manual'))loadManual(false);if(!batchLoaded)loadBatches(false);}
     $('corporate').hidden=!(on&&t==='corporate'); $('tab-corporate').classList.toggle('on',t==='corporate'); if(on&&t==='corporate'){if(loadedModules.has('corporate'))corpRender();else loadCorporate(false)}
     $('business').hidden = !(on && ['business','trainers'].includes(t)); $('tab-business').classList.toggle('on',t==='business'); $('tab-trainers').classList.toggle('on',t==='trainers'); if(on && ['business','trainers'].includes(t)){ $('biz-table-title').textContent=t==='trainers'?'Training demand & trainer requirements':'Vacancy records'; if(loadedModules.has('business'))bizRender();else onceLoad('business',loadBusiness); }
     $('list').hidden = !leadsOn; $('sheetleads').hidden = !leadsOn; $('postbox').hidden = !leadsOn;
@@ -578,6 +578,7 @@ let pendingOnly = false;
     const bEl = $('overview-batches'); bEl.replaceChildren();
     if (!loaded) { bEl.append(el('small', 'Loading…')); return; }
     const groups = Object.entries(batchData).map(([id, b]) => ({ id, name: b.name, course: b.course, seats: Number(b.seats) || 0, rows: en.filter(x => x.batchId === id) }));
+    if (!batchLoaded) { bEl.append(el('small', 'Loading batch list…')); return; }
     const unassigned = en.filter(x => !x.batchId || !batchData[x.batchId]);
     if (unassigned.length) groups.push({ id: '', name: 'Not assigned to a batch', course: '', seats: 0, rows: unassigned });
     if (!groups.length || !en.length) { bEl.append(el('small', 'No batches or enrolled students yet.')); return; }
@@ -1038,7 +1039,7 @@ let pendingOnly = false;
   async function loadBatchesImpl(force){
     if(!isAdmin(auth.currentUser))return;
     if(batchLoaded&&!force){batchRender();return}
-    try{const s=await cachedDoc(doc(db,'config','trainingBatches'),force);if(!isAdmin(auth.currentUser))return;batchData=s.data()?.batches||{};batchLoaded=true;$('batch-status').textContent='Loaded';batchRender()}catch(e){$('batch-status').textContent='Batch configuration unavailable: '+e.message;batchRender()}
+    try{const s=await cachedDoc(doc(db,'config','trainingBatches'),force);if(!isAdmin(auth.currentUser))return;batchData=s.data()?.batches||{};batchLoaded=true;$('batch-status').textContent='Loaded';batchRender();if(activeTab==='overview')overviewRender()}catch(e){$('batch-status').textContent='Batch configuration unavailable: '+e.message;batchRender()}
   }
   async function studentSave(x,patch){if(!isAdmin(auth.currentUser))return;const sources={web:['leads',webData],sheet:['sheet_leads',slData],contacts:['contacts',ctData],manual:['manual_students',manualData]},[col,rows]=sources[x.studentSource];try{await setDoc(doc(db,col,x.docId),{...patch,updatedAt:serverTimestamp()},{merge:true});const row=rows.find(y=>y.docId===x.docId);if(row)Object.assign(row,patch);await patchLocal(x.studentSource,x.docId,patch);batchRender();$('batch-status').textContent='Student saved'}catch(e){batchRender();$('batch-status').textContent='Student save failed: '+e.message}}
   function batchRender(){
