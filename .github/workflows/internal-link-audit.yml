@@ -1,0 +1,123 @@
+name: Internal linking and navigation audit
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/internal-link-audit.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  internal-link-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Audit internal links, anchors and navigation
+        run: |
+          python3 - <<'PY'
+          import os, re, json, glob, posixpath
+          from html.parser import HTMLParser
+          from urllib.parse import urlsplit, unquote
+
+          ROOT = os.getcwd()
+          SITE_HOSTS = {'rolebasedtraining.in', 'www.rolebasedtraining.in', 'jobjila.com', 'www.jobjila.com'}
+          html_files = sorted(p.replace('\\\\', '/') for p in glob.glob('**/*.html', recursive=True)
+                              if not p.startswith(('.git/', '.github/', 'node_modules/')))
+          html_set = set(html_files)
+          anchors_by_file = {}
+          for page in html_files:
+              try:
+                  source = open(page, encoding='utf-8', errors='ignore').read()
+                  anchors_by_file[page] = set(re.findall(r'''\\b(?:id|name)\\s*=\\s*["']([^"']+)["']''', source, re.I))
+              except Exception:
+                  anchors_by_file[page] = set()
+
+          class LinkParser(HTMLParser):
+              def __init__(self, page):
+                  super().__init__(); self.page=page; self.links=[]; self.nav_depth=0; self.current=None
+              def handle_starttag(self, tag, attrs):
+                  a=dict(attrs)
+                  if tag.lower()=='nav': self.nav_depth += 1
+                  if tag.lower()=='a':
+                      self.current={'href':a.get('href','').strip(),'text':a.get('aria-label') or a.get('title') or '',
+                                    'nav':self.nav_depth>0,'target':a.get('target','')}
+              def handle_data(self, data):
+                  if self.current is not None: self.current['text'] += ' ' + data.strip()
+              def handle_endtag(self, tag):
+                  if tag.lower()=='a' and self.current is not None:
+                      self.links.append(self.current); self.current=None
+                  if tag.lower()=='nav': self.nav_depth=max(0,self.nav_depth-1)
+
+          records=[]; findings=[]; inbound={p:0 for p in html_files}; nav_destinations={}
+          for page in html_files:
+              try:
+                  parser=LinkParser(page); parser.feed(open(page,encoding='utf-8',errors='ignore').read())
+              except Exception as e:
+                  findings.append({'type':'html_read_error','page':page,'href':'','detail':str(e)}); continue
+              for link in parser.links:
+                  href=link['href']
+                  if not href or href.startswith(('#','javascript:','mailto:','tel:','sms:','data:')): continue
+                  u=urlsplit(href)
+                  if u.scheme and u.scheme not in ('http','https'): continue
+                  if u.netloc and u.hostname not in SITE_HOSTS: continue
+                  if u.netloc and u.hostname in SITE_HOSTS and u.path=='': target=page
+                  else:
+                      raw=unquote(u.path)
+                      if not raw: target=page
+                      elif raw.startswith('/'): target=posixpath.normpath(raw.lstrip('/'))
+                      else: target=posixpath.normpath(posixpath.join(posixpath.dirname(page),raw))
+                  if target=='.': target='index.html'
+                  candidates=[]
+                  if target in html_set: candidates.append(target)
+                  if target.endswith('/'):
+                      candidates.append(posixpath.join(target,'index.html'))
+                  elif not posixpath.splitext(target)[1]:
+                      candidates.extend([posixpath.join(target,'index.html'),target+'.html'])
+                  resolved=next((x for x in candidates if x in html_set),None)
+                  if resolved:
+                      inbound[resolved]=inbound.get(resolved,0)+1
+                      if link['nav']: nav_destinations[resolved]=nav_destinations.get(resolved,0)+1
+                      frag=unquote(u.fragment)
+                      if frag and frag not in anchors_by_file.get(resolved,set()):
+                          findings.append({'type':'missing_fragment','page':page,'href':href,'target':resolved+'#'+frag})
+                  elif u.path and not u.path.endswith(('.pdf','.doc','.docx','.xlsx','.xls','.csv','.png','.jpg','.jpeg','.webp','.svg','.zip','.json','.xml','.txt','.mp4','.webm')):
+                      findings.append({'type':'missing_internal_page','page':page,'href':href,'target':target})
+                  if link['nav'] and not link['text'].strip():
+                      findings.append({'type':'nav_link_without_text','page':page,'href':href,'target':resolved or target})
+                  if not link['text'].strip() and not link['nav']:
+                      findings.append({'type':'link_without_text','page':page,'href':href,'target':resolved or target})
+
+          orphan=[p for p,n in inbound.items() if n==0 and p not in ('404.html','index.html') and not p.startswith(('admin','job-admin'))]
+          nav_orphan=[p for p in html_files if p not in nav_destinations and p not in ('404.html','index.html') and not p.startswith(('admin','job-admin'))]
+          counts={}
+          for f in findings: counts[f['type']]=counts.get(f['type'],0)+1
+          summary={'html_pages_scanned':len(html_files),'internal_links_checked':sum(1 for p in html_files for _ in []),
+                   'missing_internal_pages':counts.get('missing_internal_page',0),'missing_fragments':counts.get('missing_fragment',0),
+                   'links_without_text':counts.get('link_without_text',0),'nav_links_without_text':counts.get('nav_link_without_text',0),
+                   'orphan_html_pages_no_inbound_links':len(orphan),'pages_not_linked_from_any_nav':len(nav_orphan),
+                   'findings_by_type':counts}
+          # Derive total links from resolved and flagged internal targets.
+          summary['internal_links_checked']=sum(inbound.values())+counts.get('missing_internal_page',0)+counts.get('missing_fragment',0)
+          print('INTERNAL_LINK_AUDIT_SUMMARY '+json.dumps(summary))
+          with open('internal-link-audit-report.md','w') as out:
+              out.write('# Internal linking and navigation audit\\n\\nRead-only static source audit; no site pages or publishing workflows were changed.\\n\\n## Summary\\n\\n')
+              for k,v in summary.items(): out.write(f'- **{k}:** {v}\\n')
+              out.write('\\n## Findings (first 500)\\n\\n| Type | Source page | Link | Resolved target |\\n|---|---|---|---|\\n')
+              for f in findings[:500]: out.write(f"| {f['type']} | {f.get('page','')} | {f.get('href','')} | {f.get('target',f.get('detail',''))} |\\n")
+              out.write('\\n## Pages with no inbound internal links (review candidates)\\n\\n')
+              for p in orphan: out.write(f'- {p}\\n')
+              out.write('\\n## Pages not linked from a navigation element (review candidates)\\n\\n')
+              for p in nav_orphan: out.write(f'- {p}\\n')
+          with open('internal-link-audit.json','w') as out:
+              json.dump({'summary':summary,'findings':findings,'orphan_pages':orphan,'nav_orphan_pages':nav_orphan,'inbound_counts':inbound,'nav_destinations':nav_destinations},out,indent=2)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: internal-link-navigation-audit
+          path: |
+            internal-link-audit-report.md
+            internal-link-audit.json
+          retention-days: 7
