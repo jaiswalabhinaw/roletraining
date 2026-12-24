@@ -45,7 +45,7 @@ jobs:
                       self.h1_depth-=1
                       if self.current_h1.strip(): self.h1.append(self.current_h1.strip())
           def norm(s):
-              return re.sub(r'\\s+',' ',unicodedata.normalize('NFKC',s or '').strip()).casefold()
+              return re.sub(r'\s+',' ',unicodedata.normalize('NFKC',s or '').strip()).casefold()
           from urllib.parse import urlsplit, unquote
           import xml.etree.ElementTree as ET
           domain=open('CNAME',encoding='utf-8').read().strip() if os.path.isfile('CNAME') else ''
@@ -71,9 +71,9 @@ jobs:
           for page in files:
               try:
                   parser=SEOParser(); parser.feed(open(page,encoding='utf-8',errors='ignore').read())
-                  title=re.sub(r'\\s+',' ',parser.title).strip()
-                  desc=re.sub(r'\\s+',' ',parser.desc[0]).strip() if parser.desc else ''
-                  h1=re.sub(r'\\s+',' ',parser.h1[0]).strip() if parser.h1 else ''
+                  title=re.sub(r'\s+',' ',parser.title).strip()
+                  desc=re.sub(r'\s+',' ',parser.desc[0]).strip() if parser.desc else ''
+                  h1=re.sub(r'\s+',' ',parser.h1[0]).strip() if parser.h1 else ''
                   row={'page':page,'title':title,'title_length':len(title),'description':desc,
                        'description_length':len(desc),'h1':h1,'h1_count':len(parser.h1),
                        'description_tag_count':len(parser.desc),'canonical_count':len(parser.canonical),
