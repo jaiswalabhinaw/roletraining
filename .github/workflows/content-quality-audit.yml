@@ -1,0 +1,115 @@
+name: Content quality and SEO metadata audit
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/content-quality-audit.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  content-quality-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Audit titles, descriptions, headings and metadata
+        run: |
+          python3 - <<'PY'
+          import os, re, glob, json, unicodedata
+          from html.parser import HTMLParser
+          from collections import defaultdict
+
+          class SEOParser(HTMLParser):
+              def __init__(self):
+                  super().__init__(); self.title=''; self.h1=[]; self.desc=[]; self.canonical=[]
+                  self.in_title=False; self.h1_depth=0; self.current_h1=''; self.robots=[]
+              def handle_starttag(self, tag, attrs):
+                  a={k.lower():v for k,v in attrs}
+                  if tag.lower()=='title': self.in_title=True
+                  if tag.lower()=='h1': self.h1_depth+=1; self.current_h1=''
+                  if tag.lower()=='meta':
+                      name=(a.get('name') or '').lower()
+                      if name=='description': self.desc.append(a.get('content') or '')
+                      if name=='robots': self.robots.append(a.get('content') or '')
+                  if tag.lower()=='link' and 'canonical' in (a.get('rel') or '').lower().split():
+                      self.canonical.append(a.get('href') or '')
+              def handle_data(self, data):
+                  if self.in_title: self.title += data+' '
+                  if self.h1_depth: self.current_h1 += data+' '
+              def handle_endtag(self, tag):
+                  if tag.lower()=='title': self.in_title=False
+                  if tag.lower()=='h1' and self.h1_depth:
+                      self.h1_depth-=1
+                      if self.current_h1.strip(): self.h1.append(self.current_h1.strip())
+          def norm(s):
+              return re.sub(r'\\s+',' ',unicodedata.normalize('NFKC',s or '').strip()).casefold()
+          files=sorted(p.replace('\\\\','/') for p in glob.glob('**/*.html',recursive=True)
+                       if not p.startswith(('.git/','.github/','node_modules/')))
+          rows=[]; findings=[]
+          for page in files:
+              try:
+                  parser=SEOParser(); parser.feed(open(page,encoding='utf-8',errors='ignore').read())
+                  title=re.sub(r'\\s+',' ',parser.title).strip()
+                  desc=re.sub(r'\\s+',' ',parser.desc[0]).strip() if parser.desc else ''
+                  h1=re.sub(r'\\s+',' ',parser.h1[0]).strip() if parser.h1 else ''
+                  row={'page':page,'title':title,'title_length':len(title),'description':desc,
+                       'description_length':len(desc),'h1':h1,'h1_count':len(parser.h1),
+                       'description_tag_count':len(parser.desc),'canonical_count':len(parser.canonical),
+                       'canonical':parser.canonical[0] if parser.canonical else '',
+                       'noindex':any('noindex' in x.lower() for x in parser.robots)}
+                  rows.append(row)
+                  if not title: findings.append({'type':'missing_title','page':page})
+                  elif len(title)<30: findings.append({'type':'short_title','page':page,'value':title,'length':len(title)})
+                  elif len(title)>60: findings.append({'type':'long_title','page':page,'value':title,'length':len(title)})
+                  if not desc: findings.append({'type':'missing_description','page':page})
+                  elif len(desc)<70: findings.append({'type':'short_description','page':page,'value':desc,'length':len(desc)})
+                  elif len(desc)>160: findings.append({'type':'long_description','page':page,'value':desc,'length':len(desc)})
+                  if not h1: findings.append({'type':'missing_h1','page':page})
+                  if len(parser.h1)>1: findings.append({'type':'multiple_h1','page':page,'count':len(parser.h1)})
+                  if len(parser.desc)>1: findings.append({'type':'multiple_descriptions','page':page,'count':len(parser.desc)})
+                  if len(parser.canonical)>1: findings.append({'type':'multiple_canonicals','page':page,'count':len(parser.canonical)})
+                  if not parser.canonical: findings.append({'type':'missing_canonical','page':page})
+                  if title and re.search(r'^(home|index|untitled|new page|page title|welcome)\\b',title,re.I):
+                      findings.append({'type':'generic_title_candidate','page':page,'value':title})
+              except Exception as e:
+                  findings.append({'type':'parse_error','page':page,'detail':str(e)})
+          for field,kind in [('title','duplicate_title'),('description','duplicate_description')]:
+              groups=defaultdict(list)
+              for row in rows:
+                  key=norm(row[field])
+                  if key: groups[key].append(row['page'])
+              for key,pages in groups.items():
+                  if len(pages)>1:
+                      findings.append({'type':kind,'pages':pages,'count':len(pages),'value':key[:180]})
+          counts={}
+          for f in findings: counts[f['type']]=counts.get(f['type'],0)+1
+          summary={'html_pages_scanned':len(rows),'missing_titles':counts.get('missing_title',0),
+                   'missing_descriptions':counts.get('missing_description',0),'short_titles':counts.get('short_title',0),
+                   'long_titles':counts.get('long_title',0),'short_descriptions':counts.get('short_description',0),
+                   'long_descriptions':counts.get('long_description',0),'missing_h1':counts.get('missing_h1',0),
+                   'multiple_h1':counts.get('multiple_h1',0),'multiple_descriptions':counts.get('multiple_descriptions',0),
+                   'multiple_canonicals':counts.get('multiple_canonicals',0),'missing_canonicals':counts.get('missing_canonical',0),
+                   'duplicate_title_groups':counts.get('duplicate_title',0),
+                   'duplicate_description_groups':counts.get('duplicate_description',0),
+                   'generic_title_candidates':counts.get('generic_title_candidate',0),'findings_by_type':counts}
+          print('CONTENT_QUALITY_AUDIT_SUMMARY '+json.dumps(summary))
+          with open('content-quality-audit.json','w') as out: json.dump({'summary':summary,'pages':rows,'findings':findings},out,indent=2)
+          with open('content-quality-audit-report.md','w') as out:
+              out.write('# Content quality and SEO metadata audit\\n\\nRead-only static HTML source audit. No website content or publishing workflows were changed.\\n\\n## Summary\\n\\n')
+              for k,v in summary.items(): out.write(f'- **{k}:** {v}\\n')
+              out.write('\\n## Findings (first 500)\\n\\n| Type | Page(s) | Details |\\n|---|---|---|\\n')
+              for f in findings[:500]:
+                  page=f.get('page',', '.join(f.get('pages',[])))
+                  details=f.get('value',f.get('detail',f.get('count',f.get('length',''))))
+                  out.write(f'| {f["type"]} | {page} | {details} |\\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: content-quality-seo-audit
+          path: |
+            content-quality-audit-report.md
+            content-quality-audit.json
+          retention-days: 7
