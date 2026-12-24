@@ -1,0 +1,53 @@
+name: Repair job section links
+on:
+  push:
+    paths:
+      - '.github/workflows/repair-job-links.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  repair:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Repair only verified section anchors
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          count=0
+          for p in Path('jobs').glob('*.html'):
+              old=p.read_text(encoding='utf-8')
+              if not re.search(r'<base\b[^>]*href=["\']https://rolebasedtraining\.in/["\']',old,re.I): continue
+              new=old
+              for anchor in ('opportunity','company','training'):
+                  if not re.search(r'\bid=["\']'+anchor+r'["\']',old): continue
+                  new,n=re.subn(r'(<a\b[^>]*\bhref=["\'])#'+anchor+r'(["\'])',lambda m:m.group(1)+'/'+p.as_posix()+'#'+anchor+m.group(2),new,flags=re.I)
+                  count+=n
+              if new!=old: p.write_text(new,encoding='utf-8')
+          print('Section links repaired:',count)
+          PY
+          git diff --stat
+          git diff --check
+          if ! git diff --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+            git add jobs/
+            git commit -m "Repair job detail section anchors only"
+            git push
+          fi
+      - name: Verify section links
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          bad=[]
+          for p in Path('jobs').glob('*.html'):
+              s=p.read_text(encoding='utf-8')
+              if re.search(r'<base\b[^>]*href=["\']https://rolebasedtraining\.in/["\']',s,re.I):
+                  for a in ('opportunity','company','training'):
+                      if re.search(r'\bid=["\']'+a+r'["\']',s) and re.search(r'<a\b[^>]*\bhref=["\']#'+a+r'["\']',s,re.I): bad.append(str(p)+'#'+a)
+          print('Remaining incorrect section links:',len(bad))
+          assert not bad,bad
+          PY
