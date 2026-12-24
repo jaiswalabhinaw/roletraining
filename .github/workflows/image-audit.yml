@@ -1,0 +1,110 @@
+name: Image optimization audit
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/image-audit.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  image-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Audit image assets and HTML usage
+        run: |
+          python3 - <<'PY'
+          import os, json, glob
+          from html.parser import HTMLParser
+          from urllib.parse import urlsplit, unquote
+
+          ROOT = os.getcwd()
+          IGNORE = ('node_modules/', '.git/', '.github/')
+          exts = ('.png', '.jpg', '.jpeg', '.webp', '.avif', '.gif', '.svg')
+          assets = {}
+          for base, dirs, files in os.walk(ROOT):
+              dirs[:] = [d for d in dirs if d not in ('node_modules', '.git', '.github')]
+              for name in files:
+                  rel = os.path.relpath(os.path.join(base, name), ROOT).replace('\\\\', '/')
+                  if rel.lower().endswith(exts):
+                      assets[rel] = os.path.getsize(os.path.join(ROOT, rel))
+
+          class ImgParser(HTMLParser):
+              def __init__(self, page):
+                  super().__init__(); self.page = page; self.rows = []
+              def handle_starttag(self, tag, attrs):
+                  if tag.lower() != 'img': return
+                  a = dict(attrs)
+                  src = a.get('src', '')
+                  if src:
+                      p = urlsplit(src)
+                      if not p.scheme and not src.startswith('data:'):
+                          target = unquote(p.path).lstrip('/')
+                          if target.startswith('./'): target = target[2:]
+                          if target.startswith('../'):
+                              target = os.path.normpath(os.path.join(os.path.dirname(self.page), target))
+                          elif target.startswith('/'):
+                              target = target.lstrip('/')
+                          else:
+                              target = os.path.normpath(os.path.join(os.path.dirname(self.page), target))
+                          target = target.replace('\\\\', '/')
+                      else: target = None
+                  else: target = None
+                  self.rows.append({'page':self.page,'src':src,'target':target,
+                    'width':a.get('width'),'height':a.get('height'),
+                    'loading':a.get('loading',''),'fetchpriority':a.get('fetchpriority',''),
+                    'alt_present':'alt' in a,'alt':a.get('alt','')})
+
+          refs=[]; findings=[]
+          for page in glob.glob('**/*.html', recursive=True):
+              if any(page.startswith(x) for x in IGNORE): continue
+              try:
+                  parser=ImgParser(page); parser.feed(open(page,encoding='utf-8',errors='ignore').read())
+                  refs.extend(parser.rows)
+              except Exception as e: findings.append({'type':'html_read_error','page':page,'detail':str(e)})
+
+          referenced=set()
+          for r in refs:
+              t=r['target']
+              if t and t in assets: referenced.add(t)
+              if t and t not in assets and not t.startswith(('http:','https:')):
+                  findings.append({'type':'missing_local_image','page':r['page'],'src':r['src']})
+              if not r['width'] or not r['height']:
+                  findings.append({'type':'missing_dimensions','page':r['page'],'src':r['src']})
+              if not r['loading'] and r['fetchpriority'] != 'high':
+                  findings.append({'type':'no_lazy_loading','page':r['page'],'src':r['src']})
+              if not r['alt_present']:
+                  findings.append({'type':'missing_alt_attribute','page':r['page'],'src':r['src']})
+
+          largest=sorted([{'path':p,'bytes':s,'kb':round(s/1024,1)} for p,s in assets.items()],key=lambda x:x['bytes'],reverse=True)
+          large=[x for x in largest if x['bytes']>=150000]
+          orphan=[p for p in assets if p not in referenced]
+          summary={'html_pages_scanned':len(glob.glob('**/*.html',recursive=True)),
+            'image_assets':len(assets),'img_tags':len(refs),'large_assets_150kb_plus':len(large),
+            'unreferenced_assets':len(orphan),'findings_by_type':{}}
+          for f in findings: summary['findings_by_type'][f['type']]=summary['findings_by_type'].get(f['type'],0)+1
+          print('IMAGE_AUDIT_SUMMARY '+json.dumps(summary))
+          with open('image-audit-report.md','w') as out:
+              out.write('# Image optimization audit\\n\\n')
+              out.write('This is a static repository audit; it does not change site files.\\n\\n')
+              out.write('## Summary\\n\\n')
+              for k,v in summary.items(): out.write(f'- **{k}:** {v}\\n')
+              out.write('\\n## Largest image assets\\n\\n| Asset | KB |\\n|---|---:|\\n')
+              for x in largest[:40]: out.write(f"| {x['path']} | {x['kb']} |\\n")
+              out.write('\\n## Findings (first 250)\\n\\n| Type | Page | Image |\\n|---|---|---|\\n')
+              for f in findings[:250]: out.write(f"| {f['type']} | {f.get('page','')} | {f.get('src',f.get('detail',''))} |\\n")
+              out.write('\\n## Unreferenced image assets\\n\\n')
+              for p in orphan: out.write(f'- {p}\\n')
+          with open('image-audit.json','w') as out: json.dump({'summary':summary,'largest':largest,'findings':findings,'unreferenced':orphan,'images':refs},out,indent=2)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: image-optimization-audit
+          path: |
+            image-audit-report.md
+            image-audit.json
+          retention-days: 7
