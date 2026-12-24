@@ -796,5 +796,69 @@
     "applyUrl": "https://beincareer.com/private-jobs-hr-email-ids-hyderabad-bengaluru-vizag-december-2026/",
     "slug": "arni-medica-qc-executive-hyderabad",
     "site": "Jobjila"
+  },
+  {
+    "company": "Exlearn Technologies",
+    "title": "Cloud and DevOps Trainer",
+    "location": "Pune",
+    "category": "Trainer",
+    "skills": "AWS, Linux, Docker, Kubernetes, Terraform, Jenkins, GitHub Actions, CI/CD",
+    "publishedDate": "2026-12-24",
+    "applyUrl": "https://freehire.me/jobs/cloud-devops-trainer-exlearn-technologies-n6xn2mij",
+    "site": "Role Based Training"
+  },
+  {
+    "company": "Innoura Technologies",
+    "title": "Python, Robotics and AI Trainer",
+    "location": "Chennai",
+    "category": "Trainer",
+    "skills": "Python, AI/ML, OpenCV, robotics, Raspberry Pi",
+    "publishedDate": "2026-12-24",
+    "applyUrl": "https://freehire.me/jobs/python-trainer-innoura-technologies-ji6lpj3n",
+    "site": "Role Based Training"
+  },
+  {
+    "company": "Tech Mahindra",
+    "title": "Domestic Voice Process Executive (Walk-in)",
+    "location": "Hyderabad",
+    "category": "Non-IT",
+    "skills": "English communication, regional languages (Telugu, Hindi, Odia, Tamil, Kannada), voice process",
+    "publishedDate": "2026-12-24",
+    "applyUrl": "https://www.jobscoupe.com/tech-mahindra-walk-in-drive-2026-domestic-voice-process-24-31-dec/",
+    "slug": "tech-mahindra-domestic-voice-hyderabad",
+    "site": "Jobjila"
+  },
+  {
+    "company": "Nexiotron",
+    "title": "Software Engineer (Full Stack)",
+    "location": "Madhapur, Hyderabad / Remote",
+    "category": "IT",
+    "skills": "Full-stack software development",
+    "publishedDate": "2026-12-24",
+    "applyUrl": "https://beincareer.com/private-jobs-hr-email-ids-hyderabad-bengaluru-vizag-december-2026/",
+    "slug": "nexiotron-software-engineer-full-stack-hyderabad",
+    "site": "Jobjila"
+  },
+  {
+    "company": "Arni Medica",
+    "title": "Injection Molding Engineer",
+    "location": "Patancheru, Hyderabad",
+    "category": "Non-IT",
+    "skills": "Injection molding, tooling, medical device manufacturing",
+    "publishedDate": "2026-12-24",
+    "applyUrl": "https://beincareer.com/private-jobs-hr-email-ids-hyderabad-bengaluru-vizag-december-2026/",
+    "slug": "arni-medica-injection-molding-engineer",
+    "site": "Jobjila"
+  },
+  {
+    "company": "Arni Medica",
+    "title": "R&D Scientist / Engineer – Reagents",
+    "location": "Sultanpur, Hyderabad",
+    "category": "Non-IT",
+    "skills": "Diagnostics reagents, R&D, lab work",
+    "publishedDate": "2026-12-24",
+    "applyUrl": "https://beincareer.com/private-jobs-hr-email-ids-hyderabad-bengaluru-vizag-december-2026/",
+    "slug": "arni-medica-rnd-scientist-reagents",
+    "site": "Jobjila"
   }
 ]
