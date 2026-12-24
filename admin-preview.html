@@ -114,6 +114,7 @@ body{margin:0;background:#eef3f9;font:14px/1.5 system-ui,sans-serif}.adm{max-wid
   <section id="overview" class="panel" hidden>
 <div class="ov-head"><div><h2>Admin Dashboard</h2><p id="overview-status">Loading saved website records…</p></div>
 <div class="ov-actions"><button type="button" class="ov-btn ov-blue" id="ov-add-lead">+ Add Lead</button><button type="button" class="ov-btn ov-green" id="ov-import-btn">Import Excel</button><button type="button" class="ov-btn ov-purple" id="ov-export-btn">Export</button></div></div>
+<div id="overview-money" class="overview-grid ov-kpis" style="margin-bottom:16px"></div>
 <div id="overview-kpis" class="overview-grid ov-kpis"></div>
 <div class="ov-row">
  <div class="ov-card"><h3>Sales pipeline (leads)</h3><div id="overview-pipeline"></div></div>
@@ -130,8 +131,8 @@ body{margin:0;background:#eef3f9;font:14px/1.5 system-ui,sans-serif}.adm{max-wid
  <div class="ov-card"><h3>Top performing sources</h3><div id="overview-topsources"></div></div>
  <div class="ov-card"><h3>Recent activity</h3><div id="overview-feed"></div></div>
 </div>
-<div id="overview-money" class="overview-grid ov-kpis" style="margin-top:16px"></div>
 <div class="ov-card" style="margin-top:16px"><h3>Batches and enrolled students</h3><small>Click a batch name to open it in Batches</small><div id="overview-batches" style="margin-top:8px"></div></div>
+<div class="ov-card" style="margin-top:16px"><h3>Enroll a student manually</h3><small>For students not in the sheet or website. Use Batches later to change fee or batch.</small><form id="manual-form" style="max-width:none;border:0;box-shadow:none;padding:0;display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-top:8px"><label>Name<input name="name" required maxlength="100" style="height:36px;border:1px solid #cdd7de;border-radius:8px;padding:0 8px;width:160px"></label><label>Phone<input name="phone" required maxlength="20" style="height:36px;border:1px solid #cdd7de;border-radius:8px;padding:0 8px;width:140px"></label><label>Course / interest<input name="interest" maxlength="100" style="height:36px;border:1px solid #cdd7de;border-radius:8px;padding:0 8px;width:160px"></label><label>Batch<select name="batchId" id="manual-batch" style="height:36px;border:1px solid #cdd7de;border-radius:8px;padding:0 8px"></select></label><label>Total fee ₹<input name="agreedFee" type="number" min="0" step="1" required style="height:36px;border:1px solid #cdd7de;border-radius:8px;padding:0 8px;width:120px"></label><label>Paid so far ₹<input name="feeReceived" type="number" min="0" step="1" style="height:36px;border:1px solid #cdd7de;border-radius:8px;padding:0 8px;width:120px"></label><label>Enrolled on<input name="enrolledDate" type="date" style="height:36px;border:1px solid #cdd7de;border-radius:8px;padding:0 8px"></label><button type="submit" style="height:36px">Add student</button></form><small id="manual-status" aria-live="polite"></small><div id="manual-list" class="scroll" style="margin-top:8px"></div></div>
 <div id="decision-center" class="overview-charts" style="margin-top:18px;display:grid;gap:16px"></div>
 <div class="overview-activity"><h2>Priority actions &amp; candidate activity</h2><div class="scroll"><table class="resp"><thead><tr><th>Candidate</th><th>Interest</th><th>Goal</th><th>Status</th><th>Follow-up</th><th>Profile</th></tr></thead><tbody id="overview-actions"></tbody></table></div><button id="overview-open" type="button">Open Registered Candidates</button></div><div id="overview-profile" hidden class="overview-chart" style="margin-top:16px"></div><div class="overview-grid" style="margin-top:20px"><a class="out" href="/job-admin-demo.html">Job Publishing Admin ↗</a><button type="button" id="overview-backup">Full Excel Backup</button><button type="button" id="overview-students">Students &amp; Revenue</button><button type="button" id="overview-import">Excel / CSV Import</button></div>
 </section><section id="candidates" class="panel" hidden style="margin-top:18px"><h2>Candidate Intelligence Dashboard</h2><p>Career Kit registrations from both websites. Counts reflect loaded records, not verified unique people.</p><div id="candidate-kpis" class="bar"></div><p id="candidate-demand"></p><div class="bar"><input id="candidate-search" placeholder="Search name, email, role or mobile"><select id="candidate-filter"><option value="">All registrations</option><option value="Jobjila">Jobjila</option><option value="Role Based Training">Role Based Training</option><option value="consent">Opted in</option><option value="duplicate">Possible duplicates</option><option value="hot">Hot opted-in leads</option><option value="warm">Warm opted-in leads</option></select><button id="candidate-sync" class="out" type="button">Sync registrations</button></div><p id="candidate-status" role="status"></p><div style="overflow-x:auto"><table class="resp"><thead><tr><th>Date</th><th>Name</th><th>Mobile</th><th>Email</th><th>Experience</th><th>Target role</th><th>Source</th><th>Consent</th><th>Declared goal</th><th>Priority</th><th>Stage</th><th>Contact</th></tr></thead><tbody id="candidate-rows"></tbody></table></div></section><section id="batches" class="panel" hidden style="margin-top:18px"><h2>Student &amp; Revenue Dashboard</h2><p>All enrolled records from Website, Zapier and Uncontacted Leads. Enter total course fee and cumulative paid fee, then save each student.</p><style>#batches .scroll{overflow-x:auto;max-width:100%}#batches table{min-width:760px;table-layout:auto}#batches th,#batches td{white-space:nowrap;word-break:normal;overflow-wrap:normal}#batches td input{min-width:100px}#batches td select{min-width:140px}#batch-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}#student-revenue{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:18px}#student-revenue>div{border:1px solid #dbe3eb;border-radius:10px;padding:14px;background:#f8fafc}#student-revenue strong{display:block;font-size:1.5rem;margin-top:6px}#batch-kpis{padding:12px;background:#eef3f8;border-radius:8px;margin:12px 0}</style><p id="batch-status" role="status"></p><div id="batch-kpis" class="bar"></div><h2>Enrolled students</h2><button id="batch-go-leads" type="button" class="out">Open Leads to enroll a student</button><p>Swipe tables horizontally on mobile.</p><div class="scroll"><table><thead><tr><th>Name</th><th>Phone</th><th>Course</th><th>Batch</th><th>Total fee ₹</th><th>Paid fee ₹</th><th>Pending fee ₹</th><th>Action</th></tr></thead><tbody id="student-rows"><tr><td colspan="8">No enrolled students loaded yet.</td></tr></tbody></table></div><div style="margin:12px 0"><button type="button" id="pend-toggle" style="height:34px;padding:0 12px;border-radius:8px;border:1px solid #9fb3c8;background:#fff;color:#0e2b43;font-weight:600;cursor:pointer">Show pending only</button> <span id="pend-info" style="color:#5b6b78"></span></div><div id="student-revenue" aria-live="polite"></div><details style="margin-top:24px"><summary>Manage batches / create new batch</summary><h3>Create a new batch</h3><form id="batch-form"><label>Batch name<input name="name" required maxlength="100"></label><label>Course<input name="course" required maxlength="100"></label><label>Trainer<input name="trainer" maxlength="100"></label><label>Start date<input name="start" type="date" required></label><label>Timing<input name="timing" maxlength="100"></label><label>Seats<input name="seats" type="number" min="1" max="1000" required></label><button type="submit">Create batch</button></form><div class="scroll"><table><thead><tr><th>Batch</th><th>Course</th><th>Trainer</th><th>Start</th><th>Timing</th><th>Seats</th><th>Assigned (loaded)</th></tr></thead><tbody id="batch-rows"><tr><td colspan="7">No batches loaded yet.</td></tr></tbody></table></div></details></section><section id="corporate" class="panel" hidden style="margin-top:18px"><h2>Corporate training opportunities</h2><p>Record only genuine business enquiries or authorized business contacts. Recruitment contacts are not imported automatically.</p><p id="corp-status" role="status"></p><div id="corp-kpis" class="bar"></div><form id="corp-form"><label>Company<input name="company" required maxlength="150"></label><label>Business contact email<input name="email" type="email" maxlength="150"></label><label>Location<input name="location" maxlength="150"></label><label>Training requirement<input name="requirement" required maxlength="200"></label><label>Contact permission / enquiry source<input name="basis" required maxlength="200"></label><button type="submit">Add opportunity</button></form><div class="scroll"><table class="resp"><thead><tr><th>Company</th><th>Email</th><th>Location</th><th>Requirement</th><th>Source / permission</th><th>Stage</th><th>Follow-up</th><th>Notes</th></tr></thead><tbody id="corp-rows"></tbody></table></div></section><section id="business" class="panel" hidden style="margin-top:18px"><h2>Recruitment intelligence</h2><p>Company and vacancy-specific contacts from both public job feeds. Contacts are not independently reverified here.</p><div id="biz-kpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px"></div><div class="bar" style="margin:18px 0"><input id="biz-search" type="search" placeholder="Company, location, email or role"><select id="biz-source"><option value="">Both websites</option><option>Role Based Training</option><option>Jobjila</option></select><select id="biz-contact"><option value="">All listings</option><option value="yes">With contact</option><option value="no">Without contact</option></select><button id="biz-export" type="button">Export CSV</button></div><p id="biz-status" role="status"></p><h2 id="biz-table-title">Vacancy records</h2><div id="training-demand" hidden style="margin:12px 0"></div><div class="scroll"><table class="resp"><thead><tr><th>Company</th><th class="training-col" hidden>Contact name</th><th>Role</th><th class="training-col" hidden>Requirement type</th><th class="training-col" hidden>Skills</th><th>Location</th><th>Recruitment email</th><th>Phone</th><th>Website</th><th>Published</th><th>Source</th></tr></thead><tbody id="biz-rows"></tbody></table></div></section><div id="list" class="panel" hidden style="margin-top:18px">
@@ -262,12 +263,12 @@ body{margin:0;background:#eef3f9;font:14px/1.5 system-ui,sans-serif}.adm{max-wid
   function knownEmpty(key){try{return Date.now()-Number(localStorage.getItem(cacheMark(key))||0)<86400000}catch(e){return false}}
   let activeTab = 'overview';
   function showTab(t){
-    activeTab = t; $('overview').hidden=!(isAdmin(auth.currentUser)&&t==='overview');$('tab-overview').classList.toggle('on',t==='overview');$('preview-menu').hidden=!isAdmin(auth.currentUser);$('tabs').classList.remove('mobile-open');if(t==='overview'&&isAdmin(auth.currentUser)){overviewRender();if(!loadedModules.has('income'))loadIncome(false);if(!loadedModules.has('web'))loadLeads(false);if(!loadedModules.has('sheet'))loadSheetLeads(false);if(!loadedModules.has('contacts'))loadContacts(false);}
+    activeTab = t; $('overview').hidden=!(isAdmin(auth.currentUser)&&t==='overview');$('tab-overview').classList.toggle('on',t==='overview');$('preview-menu').hidden=!isAdmin(auth.currentUser);$('tabs').classList.remove('mobile-open');if(t==='overview'&&isAdmin(auth.currentUser)){overviewRender();if(!loadedModules.has('income'))loadIncome(false);if(!loadedModules.has('manual'))loadManual(false);if(!loadedModules.has('web'))loadLeads(false);if(!loadedModules.has('sheet'))loadSheetLeads(false);if(!loadedModules.has('contacts'))loadContacts(false);}
     $('candidates').hidden=!(isAdmin(auth.currentUser)&&t==='candidates');$('tab-candidates').classList.toggle('on',t==='candidates');if(isAdmin(auth.currentUser)&&t==='candidates'){candidateRender();if(!loadedModules.has('web'))loadLeads(false);}
     const on = isAdmin(auth.currentUser);
     const leadsOn = on && t === 'leads', contactsOn = on && t === 'contacts';
     if(leadsOn){if(!loadedModules.has('web'))loadLeads(false);if(!loadedModules.has('sheet'))loadSheetLeads(false)} if(contactsOn&&!loadedModules.has('contacts'))loadContacts(false); if(on&&t==='batches'){if(!loadedModules.has('web'))loadLeads(false);if(!loadedModules.has('sheet'))loadSheetLeads(false);if(!loadedModules.has('contacts'))loadContacts(false);}
-    $('batches').hidden=!(on&&t==='batches'); $('tab-batches').classList.toggle('on',t==='batches'); if(on&&t==='batches'){batchRender();loadBatches();}
+    $('batches').hidden=!(on&&t==='batches'); $('tab-batches').classList.toggle('on',t==='batches'); if(on&&t==='batches'){batchRender();loadBatches();if(!loadedModules.has('manual'))loadManual(false);}
     $('corporate').hidden=!(on&&t==='corporate'); $('tab-corporate').classList.toggle('on',t==='corporate'); if(on&&t==='corporate'){if(loadedModules.has('corporate'))corpRender();else loadCorporate(false)}
     $('business').hidden = !(on && ['business','trainers'].includes(t)); $('tab-business').classList.toggle('on',t==='business'); $('tab-trainers').classList.toggle('on',t==='trainers'); if(on && ['business','trainers'].includes(t)){ $('biz-table-title').textContent=t==='trainers'?'Training demand & trainer requirements':'Vacancy records'; if(loadedModules.has('business'))bizRender();else onceLoad('business',loadBusiness); }
     $('list').hidden = !leadsOn; $('sheetleads').hidden = !leadsOn; $('postbox').hidden = !leadsOn;
@@ -448,6 +449,7 @@ body{margin:0;background:#eef3f9;font:14px/1.5 system-ui,sans-serif}.adm{max-wid
   // ---- Contacts module: CSV upload and daily calling ----
   let ctData = [];
 let incomeData = [];
+let manualData = [];
 let pendingOnly = false;
   let ctToday = false;
   let ctAll = false;
@@ -518,6 +520,41 @@ let pendingOnly = false;
     if (activeTab === 'overview') overviewRender();
   }
   function loadIncome(force=false){ return loadIncomeImpl(force); }
+  // Students enrolled by hand (not in the sheet or website), collection `manual_students`, admin only.
+  async function loadManualImpl(force){
+    try {
+      const snap = await readDocs(collection(db, 'manual_students'), force, 'manual');
+      manualData = snap.docs.map(d => ({ ...d.data(), docId: d.id }));
+      loadedModules.add('manual');
+    } catch (e) { $('manual-status').textContent = 'Could not load manual students: ' + e.message; }
+    if (activeTab === 'overview') overviewRender();
+    if (activeTab === 'batches') batchRender();
+  }
+  function loadManual(force=false){ return loadManualImpl(force); }
+  async function manualAdd(e){
+    e.preventDefault(); const f = e.target;
+    if (!isAdmin(auth.currentUser)) return;
+    const name = f.name.value.trim(), phone = f.phone.value.replace(/\s+/g, '');
+    const agreedFee = Number(f.agreedFee.value), feeReceived = Number(f.feeReceived.value || 0);
+    if (!name || !phone) { $('manual-status').textContent = 'Name and phone are required.'; return; }
+    if (!(agreedFee >= 0) || f.agreedFee.value === '') { $('manual-status').textContent = 'Enter the total course fee.'; return; }
+    if (feeReceived > agreedFee) { $('manual-status').textContent = 'Paid fee cannot exceed total course fee.'; return; }
+    try {
+      await addDoc(collection(db, 'manual_students'), { name: name.slice(0, 100), phone: phone.slice(0, 20), interest: f.interest.value.trim().slice(0, 100), batchId: f.batchId.value || '', agreedFee, feeReceived, status: 'Enrolled', enrolledDate: f.enrolledDate.value || new Date().toLocaleDateString('en-CA'), createdAt: serverTimestamp() });
+      f.reset(); $('manual-status').textContent = 'Student added.'; await loadManualImpl(true);
+    } catch (err) { $('manual-status').textContent = 'Save failed: ' + err.message; }
+  }
+  async function manualDelete(id){
+    if (!confirm('Remove this manually added student?')) return;
+    try { await deleteDoc(doc(db, 'manual_students', id)); $('manual-status').textContent = 'Removed.'; await loadManualImpl(true); }
+    catch (err) { $('manual-status').textContent = 'Remove failed: ' + err.message; }
+  }
+  function manualFormRender(){
+    const sel = $('manual-batch'); if (!sel) return;
+    const cur = sel.value; sel.replaceChildren(el('option', 'No batch yet', { value: '' }));
+    for (const [id, b] of Object.entries(batchData)) sel.append(el('option', b.name, { value: id }));
+    sel.value = cur;
+  }
 
 
   // Money cards and batch-wise student lists on the overview.
@@ -530,6 +567,14 @@ let pendingOnly = false;
     const cards = [['Total earning', loaded ? fmt(fees + inc) : '—'], ['Fees received', loaded ? fmt(fees) : '—'], ['Pending fee', loaded ? fmt(pend) + ' · ' + pendRows.length + ' students' : '—'], ['Enrolled entries', loaded ? String(en.length) : '—'], ['Miscellaneous income', loaded ? fmt(inc) : '—']];
     for (const [k, v] of cards) { const d = el('div', '', { className: 'kpi' }); d.append(el('span', k), el('strong', v)); mEl.append(d); }
 
+    manualFormRender();
+    const mlist = $('manual-list'); if (mlist) { mlist.replaceChildren();
+      if (!manualData.length) mlist.append(el('small', 'No manually added students yet.'));
+      else { const t = el('table', '', { className: 'resp' }); t.append(el('thead', '')); t.querySelector('thead').append(...['Name', 'Phone', 'Batch', 'Total fee', 'Paid', 'Pending', ''].map(h => el('th', h))); const tb = el('tbody', ''); t.append(tb);
+        for (const x of manualData) { const tr = el('tr', ''); const d = el('button', 'Remove', { type: 'button' }); d.style.cssText = 'height:30px;padding:0 10px;background:#fff;color:#b03a2e;border:1px solid #e3b5b0;border-radius:8px;cursor:pointer';
+          d.addEventListener('click', () => manualDelete(x.docId));
+          tr.append(el('td', x.name || ''), el('td', x.phone || ''), el('td', (batchData[x.batchId] || {}).name || 'No batch'), el('td', fmt(money(x.agreedFee))), el('td', fmt(money(x.feeReceived))), el('td', fmt(pendOf(x))), el('td', '')); tr.lastChild.append(d); tb.append(tr); }
+        mlist.append(t); } }
     const bEl = $('overview-batches'); bEl.replaceChildren();
     if (!loaded) { bEl.append(el('small', 'Loading…')); return; }
     const groups = Object.entries(batchData).map(([id, b]) => ({ id, name: b.name, course: b.course, seats: Number(b.seats) || 0, rows: en.filter(x => x.batchId === id) }));
@@ -681,6 +726,7 @@ let pendingOnly = false;
 
   $('income-form').addEventListener('submit', incomeAdd);
   $('ov-add-lead').addEventListener('click', () => showTab('leads'));
+  $('manual-form').addEventListener('submit', manualAdd);
   $('ov-import-btn').addEventListener('click', () => $('overview-import').click());
   $('ov-export-btn').addEventListener('click', () => $('overview-backup').click());
   $('open-pending').addEventListener('click', () => { pendingOnly = true; showTab('batches'); });
@@ -994,11 +1040,11 @@ let pendingOnly = false;
     if(batchLoaded&&!force){batchRender();return}
     try{const s=await cachedDoc(doc(db,'config','trainingBatches'),force);if(!isAdmin(auth.currentUser))return;batchData=s.data()?.batches||{};batchLoaded=true;$('batch-status').textContent='Loaded';batchRender()}catch(e){$('batch-status').textContent='Batch configuration unavailable: '+e.message;batchRender()}
   }
-  async function studentSave(x,patch){if(!isAdmin(auth.currentUser))return;const sources={web:['leads',webData],sheet:['sheet_leads',slData],contacts:['contacts',ctData]},[col,rows]=sources[x.studentSource];try{await setDoc(doc(db,col,x.docId),{...patch,updatedAt:serverTimestamp()},{merge:true});const row=rows.find(y=>y.docId===x.docId);if(row)Object.assign(row,patch);await patchLocal(x.studentSource,x.docId,patch);batchRender();$('batch-status').textContent='Student saved'}catch(e){batchRender();$('batch-status').textContent='Student save failed: '+e.message}}
+  async function studentSave(x,patch){if(!isAdmin(auth.currentUser))return;const sources={web:['leads',webData],sheet:['sheet_leads',slData],contacts:['contacts',ctData],manual:['manual_students',manualData]},[col,rows]=sources[x.studentSource];try{await setDoc(doc(db,col,x.docId),{...patch,updatedAt:serverTimestamp()},{merge:true});const row=rows.find(y=>y.docId===x.docId);if(row)Object.assign(row,patch);await patchLocal(x.studentSource,x.docId,patch);batchRender();$('batch-status').textContent='Student saved'}catch(e){batchRender();$('batch-status').textContent='Student save failed: '+e.message}}
   function batchRender(){
     if(!isAdmin(auth.currentUser))return;
     const missing=['web','sheet','contacts'].filter(k=>!loadedModules.has(k));if(missing.length){$('batch-kpis').textContent='Restoring saved student records… Waiting for '+missing.join(', ')+'. If this persists, use Sync.';$('student-rows').replaceChildren();$('student-revenue').replaceChildren();return;}
-    const students=[...webData.map(x=>({...x,studentSource:'web'})),...slData.map(x=>({...x,studentSource:'sheet'})),...ctData.map(x=>({...x,studentSource:'contacts'}))].filter(x=>x.status==='Enrolled'),money=v=>Number(v)||0;
+    const students=[...webData.map(x=>({...x,studentSource:'web'})),...slData.map(x=>({...x,studentSource:'sheet'})),...ctData.map(x=>({...x,studentSource:'contacts'})),...manualData.map(x=>({...x,studentSource:'manual'}))].filter(x=>x.status==='Enrolled'),money=v=>Number(v)||0;
     $('batch-kpis').textContent=Object.keys(batchData).length+' batches · '+students.length+' enrolled (loaded) · ₹'+students.reduce((s,x)=>s+money(x.feeReceived),0).toLocaleString('en-IN')+' received · ₹'+students.reduce((s,x)=>s+(x.agreedFee==null?0:Math.max(0,money(x.agreedFee)-money(x.feeReceived))),0).toLocaleString('en-IN')+' known pending';
     $('batch-rows').replaceChildren();if(!Object.keys(batchData).length){const tr=el('tr','');tr.append(el('td',batchLoaded?'No batches yet. Create your first batch above.':'Batch configuration not loaded. Check status above.',{colspan:'7'}));$('batch-rows').append(tr)}for(const [id,b] of Object.entries(batchData)){const tr=el('tr','');[b.name,b.course,b.trainer,b.start,b.timing,b.seats,students.filter(x=>x.batchId===id).length].forEach(v=>tr.append(clampTd(String(v??''))));$('batch-rows').append(tr)}
     const currency=n=>'₹'+n.toLocaleString('en-IN');
@@ -1070,7 +1116,7 @@ let pendingOnly = false;
 
   function overviewRender(){
     if(!isAdmin(auth.currentUser))return;
-    const loaded=['web','sheet','contacts'].every(k=>loadedModules.has(k)),a=loaded?[...webData,...slData,...ctData]:[],c=a.filter(x=>['career-kit','presales-mock'].includes(x.registrationType)),m=c.filter(x=>Number.isFinite(x.assessmentScore)),hot=c.filter(x=>x.marketingConsent===true&&['demo','training'].includes(x.careerGoal)&&!webDone(x)),en=a.filter(x=>x.status==='Enrolled');
+    const loaded=['web','sheet','contacts'].every(k=>loadedModules.has(k)),a=loaded?[...webData,...slData,...ctData]:[],c=a.filter(x=>['career-kit','presales-mock'].includes(x.registrationType)),m=c.filter(x=>Number.isFinite(x.assessmentScore)),hot=c.filter(x=>x.marketingConsent===true&&['demo','training'].includes(x.careerGoal)&&!webDone(x)),en=[...a.filter(x=>x.status==='Enrolled'),...manualData.map(x=>({...x,studentSource:'manual'}))];
     $('overview-status').textContent=loaded?'Website, Zapier sheet and imported contacts loaded. Counts are records, not unique people; fees are cumulative received, not profit.':'Waiting for all three lead sources. Use Sync if needed.';
     $('overview-kpis').replaceChildren();for(const [k,v] of [['Total lead records',a.length],['Registered candidates',c.length],['Hot opted-in leads',hot.length],['Average mock score',m.length?Math.round(m.reduce((n,x)=>n+x.assessmentScore,0)/m.length)+'%':'—'],['Enrolled records',en.length],['Record conversion',a.length?(100*en.length/a.length).toFixed(1)+'%':'—']]){let d=el('div','',{className:'kpi'});d.append(el('div',(['▤','◎','★','◈','✓','↗','₹'][$('overview-kpis').children.length]||'•'),{className:'kpi-symbol'}),el('span',k),el('strong',loaded?String(v):'—'));$('overview-kpis').append(d)}
     function bars(id,entries){const p=$(id);p.replaceChildren();for(const [k,v] of entries){p.append(el('div',k+' · '+v));let b=el('div','',{className:'overview-bar'}),i=el('i','');i.style.width=(a.length?100*v/a.length:0)+'%';b.append(i);p.append(b)}}
