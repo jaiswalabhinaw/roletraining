@@ -1,0 +1,55 @@
+name: Read-only duplicate content audit
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/duplicate-audit.yml'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compare sitemap page content
+        run: |
+          python3 - <<'PY' | tee duplicate-report.txt
+          import pathlib, re, hashlib, xml.etree.ElementTree as ET
+          from html.parser import HTMLParser
+          from urllib.parse import urlsplit
+          from collections import defaultdict
+          class Page(HTMLParser):
+              def __init__(self):
+                  super().__init__(); self.title=[]; self.desc=[]; self.body=[]; self.stack=[]; self.main=False
+              def handle_starttag(self,t,a):
+                  if t in ('title','script','style','main','nav','header','footer'): self.stack.append(t)
+                  if t=='main': self.main=True
+                  if t=='meta' and dict(a).get('name','').lower()=='description': self.desc.append(dict(a).get('content',''))
+              def handle_endtag(self,t):
+                  if t in self.stack: self.stack.remove(t)
+              def handle_data(self,d):
+                  if 'title' in self.stack: self.title.append(d)
+                  if 'main' in self.stack and not any(t in self.stack for t in ('script','style','nav','header','footer')): self.body.append(d)
+          def norm(s): return re.sub(r'\s+',' ',s).strip().casefold()
+          groups={k:defaultdict(list) for k in ('title','description','main_text')}
+          count=0
+          for e in ET.parse('sitemap.xml').getroot().iter():
+              if e.tag.split('}')[-1]!='loc' or not e.text: continue
+              u=e.text.strip(); p=pathlib.Path(urlsplit(u).path.lstrip('/'))
+              if p.is_dir(): p=p/'index.html'
+              if not p.is_file(): continue
+              h=Page(); h.feed(p.read_text(encoding='utf-8',errors='replace')); count+=1
+              for k,v in [('title',norm(' '.join(h.title))),('description',norm(' '.join(h.desc))),('main_text',norm(' '.join(h.body)))]:
+                  if v and (k!='main_text' or len(v)>=100): groups[k][hashlib.sha256(v.encode()).hexdigest()].append(u)
+          print('Pages read:',count)
+          for k,g in groups.items():
+              dup=[v for v in g.values() if len(v)>1]
+              print(k,'duplicate groups:',len(dup))
+              for v in dup: print(k, ' | '.join(v))
+          print('Exact static matches only; near duplicates and live rendered content not certified.')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: duplicate-audit-report
+          path: duplicate-report.txt
+          retention-days: 7
