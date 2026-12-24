@@ -1,0 +1,68 @@
+name: Read-only mobile browser audit
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/mobile-audit.yml'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --prefix /tmp/mobile-audit playwright
+          /tmp/mobile-audit/node_modules/.bin/playwright install --with-deps chromium
+      - name: Audit live public pages without submitting forms
+        run: |
+          python3 - <<'PY'
+          import xml.etree.ElementTree as E,json
+          from urllib.parse import urlsplit
+          urls=[e.text.strip() for e in E.parse('sitemap.xml').getroot().iter() if e.tag.split('}')[-1]=='loc' and e.text]
+          priority=['/','/jobs.html','/job-search.html','/trainer-jobs.html','/jobs/','/resume-checker.html','/daily-challenge.html','/career-roadmap.html','/career-kit.html','/presales.html','/sdm.html','/presales-mock-assessment.html']
+          chosen=[u for u in urls if urlsplit(u).path in priority]
+          chosen+= [u for u in urls if urlsplit(u).path.startswith(('/job/','/jobs/')) and u not in chosen][:3]
+          open('/tmp/mobile-audit/urls.json','w').write(json.dumps(chosen))
+          PY
+          cat > /tmp/mobile-audit/check.cjs <<'JS'
+          const {chromium}=require('playwright');
+          const urls=require('./urls.json');
+          (async()=>{
+            const browser=await chromium.launch({headless:true});
+            let tested=0, failed=0, overflow=0;
+            for(const width of [320,375,390,412,768]){
+              const context=await browser.newContext({viewport:{width,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1});
+              const page=await context.newPage();
+              for(const url of urls){
+                try{
+                  const response=await page.goto(url,{waitUntil:'domcontentloaded',timeout:25000});
+                  if(!response||!response.ok()) throw Error('HTTP '+response?.status());
+                  await page.waitForTimeout(1000);
+                  const result=await page.evaluate(()=>{
+                    const root=document.documentElement;
+                    const visible=e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>0&&r.height>0&&s.visibility!=='hidden'&&s.display!=='none'};
+                    return {viewport:!!document.querySelector('meta[name="viewport"]'),width:root.clientWidth,scroll:root.scrollWidth,offenders:[...document.querySelectorAll('body *')].filter(e=>visible(e)&&e.getBoundingClientRect().right>root.clientWidth+3).slice(0,8).map(e=>e.tagName+'.'+String(e.className).slice(0,80)),smallControls:[...document.querySelectorAll('button,a,input,select')].filter(e=>visible(e)&&e.getBoundingClientRect().height<24).length};
+                  });
+                  tested++;
+                  if(result.scroll>result.width+3) overflow++;
+                  console.log(JSON.stringify({url,width,...result}));
+                }catch(e){failed++;console.log(JSON.stringify({url,width,error:e.message}));}
+              }
+              await context.close();
+            }
+            await browser.close();
+            console.log(JSON.stringify({tested,failed,overflow}));
+          })().catch(e=>{console.error(e);process.exit(1)});
+          JS
+          node /tmp/mobile-audit/check.cjs | tee mobile-report.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mobile-audit-report
+          path: mobile-report.txt
+          retention-days: 7
