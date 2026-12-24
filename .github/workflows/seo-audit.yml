@@ -1,4 +1,5 @@
 name: Read-only SEO audit
+# Recheck after verified job anchor repair.
 on:
   workflow_dispatch:
   push:
