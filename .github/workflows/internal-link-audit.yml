@@ -41,7 +41,8 @@ jobs:
                   super().__init__(); self.page=page; self.links=[]; self.nav_depth=0; self.current=None; self.base_href=''
               def handle_starttag(self, tag, attrs):
                   a=dict(attrs)
-                  if tag.lower()=='base' and a.get('href'): self.base_href=a.get('href').strip()\n                  if tag.lower()=='nav': self.nav_depth += 1
+                  if tag.lower()=='base' and a.get('href'): self.base_href=a.get('href').strip()
+                  if tag.lower()=='nav': self.nav_depth += 1
                   if tag.lower()=='img' and self.current is not None:
                       self.current['text'] += ' ' + a.get('alt','')
                   if tag.lower()=='a':
