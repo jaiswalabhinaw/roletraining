@@ -20,7 +20,7 @@ jobs:
           python3 - <<'PY'
           import os, re, json, glob, posixpath
           from html.parser import HTMLParser
-          from urllib.parse import urlsplit, unquote
+          from urllib.parse import urlsplit, unquote, urljoin
 
           ROOT = os.getcwd()
           DOMAIN = open('CNAME', encoding='utf-8').read().strip() if os.path.isfile('CNAME') else ''
@@ -38,10 +38,10 @@ jobs:
 
           class LinkParser(HTMLParser):
               def __init__(self, page):
-                  super().__init__(); self.page=page; self.links=[]; self.nav_depth=0; self.current=None
+                  super().__init__(); self.page=page; self.links=[]; self.nav_depth=0; self.current=None; self.base_href=''
               def handle_starttag(self, tag, attrs):
                   a=dict(attrs)
-                  if tag.lower()=='nav': self.nav_depth += 1
+                  if tag.lower()=='base' and a.get('href'): self.base_href=a.get('href').strip()\n                  if tag.lower()=='nav': self.nav_depth += 1
                   if tag.lower()=='img' and self.current is not None:
                       self.current['text'] += ' ' + a.get('alt','')
                   if tag.lower()=='a':
@@ -63,15 +63,15 @@ jobs:
               for link in parser.links:
                   href=link['href']
                   if not href or href.startswith(('#','javascript:','mailto:','tel:','sms:','data:')): continue
-                  u=urlsplit(href)
-                  if u.scheme and u.scheme not in ('http','https'): continue
-                  if u.netloc and u.hostname not in SITE_HOSTS: continue
-                  if u.netloc and u.hostname in SITE_HOSTS and u.path=='': target=page
-                  else:
-                      raw=unquote(u.path)
-                      if not raw: target=page
-                      elif raw.startswith('/'): target=posixpath.normpath(raw.lstrip('/'))
-                      else: target=posixpath.normpath(posixpath.join(posixpath.dirname(page),raw))
+                  page_url='https://'+DOMAIN+'/'+page if DOMAIN else 'https://audit.invalid/'+page
+                  effective_base=parser.base_href or page_url
+                  absolute=urljoin(effective_base,href)
+                  u=urlsplit(absolute)
+                  if u.scheme not in ('http','https'): continue
+                  if u.hostname not in SITE_HOSTS and u.hostname!='audit.invalid': continue
+                  raw=unquote(u.path)
+                  if not raw: target=page
+                  else: target=posixpath.normpath(raw.lstrip('/'))
                   if target=='.': target='index.html'
                   candidates=[]
                   if target in html_set: candidates.append(target)
