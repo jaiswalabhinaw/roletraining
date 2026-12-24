@@ -139,6 +139,11 @@ def update_page(path, job):
         local, _, domain = job["email"].partition("@")
         masked = re.compile(r"Recruitment email: " + re.escape(local[:1]) + r"•+@" + re.escape(domain))
         text = masked.sub("Recruitment email: " + html.escape(job["email"]), text)
+    # Keep in-page job tabs on the job page even when a root base href is used.
+    for anchor in ("opportunity", "company", "training"):
+        if re.search(r'\bid=["\']' + anchor + r'["\']', text):
+            text = re.sub(r'(<a\b[^>]*\bhref=["\'])#' + anchor + r'(["\'])',
+                          lambda m: m.group(1) + "/" + job["detailUrl"].lstrip("/") + "#" + anchor + m.group(2), text, flags=re.I)
     path.write_text(text, encoding="utf-8")
 
 
