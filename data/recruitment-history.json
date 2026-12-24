@@ -860,5 +860,93 @@
     "applyUrl": "https://beincareer.com/private-jobs-hr-email-ids-hyderabad-bengaluru-vizag-december-2026/",
     "slug": "arni-medica-rnd-scientist-reagents",
     "site": "Jobjila"
+  },
+  {
+    "company": "Blue Solutions",
+    "title": "Senior AWS Presales Consultant",
+    "location": "Chennai / Bengaluru (Hybrid)",
+    "category": "IT",
+    "skills": "AWS, migration, landing zones, Terraform",
+    "publishedDate": "2026-12-24",
+    "applyUrl": "https://in.linkedin.com/in/jigyasa-arora-a682352bb",
+    "slug": "blue-solutions-aws-presales",
+    "site": "Role Based Training"
+  },
+  {
+    "company": "Arsenal Infosolutions",
+    "title": "Cloud Presales Professional",
+    "location": "Noida",
+    "category": "IT",
+    "skills": "AWS, Azure, GCP, cloud architecture",
+    "publishedDate": "2026-12-24",
+    "applyUrl": "https://in.linkedin.com/company/arsenal-infosolutions-pvt.-ltd.",
+    "slug": "arsenal-cloud-presales",
+    "site": "Role Based Training"
+  },
+  {
+    "company": "Arsenal Infosolutions",
+    "title": "Presales Engineer",
+    "location": "Noida (source hashtag)",
+    "category": "IT",
+    "skills": "Networking, cybersecurity, IT infrastructure",
+    "publishedDate": "2026-12-24",
+    "applyUrl": "https://in.linkedin.com/company/arsenal-infosolutions-pvt.-ltd.",
+    "slug": "arsenal-presales-engineer",
+    "site": "Role Based Training"
+  },
+  {
+    "company": "Hitachi Systems India",
+    "title": "Azure Presales Solution Architect",
+    "location": "Mumbai / Gurgaon",
+    "category": "IT",
+    "skills": "Azure, migration, IaaS, landing zones, RFP",
+    "publishedDate": "2026-12-24",
+    "applyUrl": "https://in.linkedin.com/in/akanshaa-mittal",
+    "slug": "hitachi-azure-presales",
+    "site": "Role Based Training"
+  },
+  {
+    "company": "Blue Solutions",
+    "title": "Senior AWS Presales Consultant",
+    "location": "Chennai / Bengaluru (Hybrid)",
+    "category": "IT",
+    "skills": "AWS, migration, landing zones, Terraform",
+    "publishedDate": "2026-12-24",
+    "applyUrl": "https://in.linkedin.com/in/jigyasa-arora-a682352bb",
+    "slug": "blue-solutions-aws-presales",
+    "site": "Jobjila"
+  },
+  {
+    "company": "Arsenal Infosolutions",
+    "title": "Cloud Presales Professional",
+    "location": "Noida",
+    "category": "IT",
+    "skills": "AWS, Azure, GCP, cloud architecture",
+    "publishedDate": "2026-12-24",
+    "applyUrl": "https://in.linkedin.com/company/arsenal-infosolutions-pvt.-ltd.",
+    "slug": "arsenal-cloud-presales",
+    "site": "Jobjila"
+  },
+  {
+    "company": "Arsenal Infosolutions",
+    "title": "Presales Engineer",
+    "location": "Noida (source hashtag)",
+    "category": "IT",
+    "skills": "Networking, cybersecurity, IT infrastructure",
+    "publishedDate": "2026-12-24",
+    "applyUrl": "https://in.linkedin.com/company/arsenal-infosolutions-pvt.-ltd.",
+    "slug": "arsenal-presales-engineer",
+    "site": "Jobjila"
+  },
+  {
+    "company": "Hitachi Systems India",
+    "title": "Azure Presales Solution Architect",
+    "location": "Mumbai / Gurgaon",
+    "category": "IT",
+    "skills": "Azure, migration, IaaS, landing zones, RFP",
+    "publishedDate": "2026-12-24",
+    "applyUrl": "https://in.linkedin.com/in/akanshaa-mittal",
+    "slug": "hitachi-azure-presales",
+    "site": "Jobjila"
   }
 ]
