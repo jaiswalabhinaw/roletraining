@@ -18,6 +18,8 @@ jobs:
       - run: |
           npm install --prefix /tmp/mobile-audit playwright
           /tmp/mobile-audit/node_modules/.bin/playwright install --with-deps chromium
+      - name: Allow time for Pages deployment
+        run: sleep 90
       - name: Audit live public pages without submitting forms
         run: |
           python3 - <<'PY'
