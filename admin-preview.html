@@ -250,7 +250,7 @@ body{margin:0;background:#eef3f9;font:14px/1.5 system-ui,sans-serif}.adm{max-wid
   async function logContact(x, type){
     x.lastContactAt = new Date(); x.lastContactType = type;
     $('sl-rows').querySelectorAll('[data-last]').forEach(td => { if (td.dataset.last === x.docId) td.textContent = lastText(x); });
-    try { await updateDoc(doc(db, 'sheet_leads', x.docId), { lastContactAt: serverTimestamp(), lastContactType: type }); await patchLocal('sheet',x.docId,{lastContactAt:x.lastContactAt,lastContactType:type}); }
+    try { await setDoc(doc(db, 'sheet_leads', x.docId), { leadId: x.docId, lastContactAt: serverTimestamp(), lastContactType: type }, { merge: true }); await patchLocal('sheet',x.docId,{lastContactAt:x.lastContactAt,lastContactType:type}); }
     catch (e) { $('sl-count').textContent = 'Could not log contact: ' + e.message; }
   }
   function el(tag, text, attrs){ const n = document.createElement(tag); if (text !== undefined) n.textContent = text; Object.assign(n, attrs || {}); return n; }
@@ -311,16 +311,46 @@ body{margin:0;background:#eef3f9;font:14px/1.5 system-ui,sans-serif}.adm{max-wid
     $('sl-count').textContent = shown.length + ' of ' + slData.length + ' lead(s) shown';
   }
   function loadSheetLeads(force=false){return onceLoad('sheet',()=>loadSheetLeadsImpl(force),force)}
+  // The Google Sheet is the source of new leads. It is read live from its public gviz endpoint (sheet ID in Firestore config/leadSheet, not in code).
+  // Firestore sheet_leads holds only dashboard edits; a sheet row is overridden only where the dashboard saved it (updatedAt present).
+  const SHEET_FIELDS = {'Lead ID':'leadId','Enquiry date':'enquiryDate','Lead name':'name','WhatsApp number':'phone','Enquiry / need':'enquiry','Interested in':'interest','Experience / profile':'profile','Source':'sourceNote','Status':'status','Last contacted':'lastContactText','Next follow-up':'followUp','Next action':'nextAction','Notes':'notes'};
+  const SHEET_OWNED = ['leadId','enquiryDate','name','phone','enquiry','interest','profile','sourceNote','lastContactText','createdAt','updatedAt','docId'];
+  const MONTHS = {jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
+  function sheetDateIso(s){const m=/^(\d{1,2})-([A-Za-z]{3})-(\d{4})/.exec(String(s||'').trim());const mo=m&&MONTHS[m[2].toLowerCase()];return mo?m[3]+'-'+String(mo).padStart(2,'0')+'-'+m[1].padStart(2,'0'):''}
+  function parseGviz(text){const i=text.indexOf('{'),j=text.lastIndexOf('}');if(i<0||j<0)throw new Error('unexpected sheet response');return JSON.parse(text.slice(i,j+1))}
+  function sheetRowsFromGviz(json){
+    let rows=(json.table.rows||[]).filter(r=>r&&r.c);
+    let labels=(json.table.cols||[]).map(c=>String((c&&c.label)||'').trim());
+    if(!labels.some(l=>SHEET_FIELDS[l])){const h=rows.shift();labels=(h?h.c:[]).map(c=>String((c&&(c.v??''))||'').trim());}
+    return rows.map(r=>{const o={};labels.forEach((label,k)=>{const key=SHEET_FIELDS[label];if(key){const c=r.c[k];o[key]=c?String(c.f??c.v??'').trim():''}});return o})
+      .filter(o=>o.leadId)
+      .map(o=>({...o,followUp:sheetDateIso(o.followUp),status:o.status||'New'}));
+  }
   async function loadSheetLeadsImpl(force){
     try {
-      const snap = await readDocs(collection(db, 'sheet_leads'), force,'sheet');
-      slData = snap.docs.map(d => ({ ...d.data(), docId: d.id })).sort((a, b) => String(a.leadId).localeCompare(String(b.leadId)));
+      const cfg=(await cachedDoc(doc(db,'config','leadSheet'),force)).data()||{};
+      if(!cfg.sheetId||cfg.gid===undefined||cfg.gid===null||cfg.gid==='') throw new Error('config/leadSheet mein sheetId aur gid nahi hai');
+      const res=await fetch('https://docs.google.com/spreadsheets/d/'+encodeURIComponent(cfg.sheetId)+'/gviz/tq?tqx=out:json&gid='+encodeURIComponent(cfg.gid),{cache:'no-store'});
+      if(!res.ok) throw new Error('sheet read failed ('+res.status+')');
+      const rows=sheetRowsFromGviz(parseGviz(await res.text()));
+      const snap=await readDocs(collection(db,'sheet_leads'),force,'sheet');
+      const edits={};snap.docs.forEach(d=>{const v=d.data();if(v.updatedAt)edits[d.id]=v});
+      slData=rows.map(r=>{const e=edits[r.leadId]||{};const ov={};Object.keys(e).forEach(k=>{if(!SHEET_OWNED.includes(k))ov[k]=e[k]});return {...r,...ov,docId:r.leadId}});
       loadedModules.add('sheet');if(activeTab==='overview')overviewRender();if(activeTab==='batches')batchRender();renderSheetLeads();
-    } catch (e) { $('sl-count').textContent = 'Could not load sheet leads: ' + e.message; }
+      $('sl-count').textContent=slData.length+' lead(s) from live sheet · '+$('sl-count').textContent;
+    } catch (e) {
+      // Fallback: records already saved in Firestore sheet_leads.
+      try {
+        const snap=await readDocs(collection(db,'sheet_leads'),force,'sheet');
+        slData=snap.docs.map(d=>({...d.data(),docId:d.id})).sort((a,b)=>String(a.leadId).localeCompare(String(b.leadId)));
+        loadedModules.add('sheet');renderSheetLeads();
+        $('sl-count').textContent='Live sheet unavailable ('+e.message+'); showing saved records · '+$('sl-count').textContent;
+      } catch (e2) { $('sl-count').textContent='Could not load sheet leads: '+e2.message; }
+    }
   }
   async function saveLead(docId, patch){
     try {
-      await updateDoc(doc(db, 'sheet_leads', docId), { ...patch, updatedAt: serverTimestamp() });
+      await setDoc(doc(db, 'sheet_leads', docId), { ...patch, leadId: docId, updatedAt: serverTimestamp() }, { merge: true });
       const x = slData.find(d => d.docId === docId);
       if (x) Object.assign(x, patch);
       await patchLocal('sheet',docId,patch);renderSheetLeads();
@@ -675,7 +705,7 @@ body{margin:0;background:#eef3f9;font:14px/1.5 system-ui,sans-serif}.adm{max-wid
     if(batchLoaded&&!force){batchRender();return}
     try{const s=await cachedDoc(doc(db,'config','trainingBatches'),force);if(!isAdmin(auth.currentUser))return;batchData=s.data()?.batches||{};batchLoaded=true;$('batch-status').textContent='Loaded';batchRender()}catch(e){$('batch-status').textContent='Batch configuration unavailable: '+e.message;batchRender()}
   }
-  async function studentSave(x,patch){if(!isAdmin(auth.currentUser))return;const sources={web:['leads',webData],sheet:['sheet_leads',slData],contacts:['contacts',ctData]},[col,rows]=sources[x.studentSource];try{await updateDoc(doc(db,col,x.docId),{...patch,updatedAt:serverTimestamp()});const row=rows.find(y=>y.docId===x.docId);if(row)Object.assign(row,patch);await patchLocal(x.studentSource,x.docId,patch);batchRender();$('batch-status').textContent='Student saved'}catch(e){batchRender();$('batch-status').textContent='Student save failed: '+e.message}}
+  async function studentSave(x,patch){if(!isAdmin(auth.currentUser))return;const sources={web:['leads',webData],sheet:['sheet_leads',slData],contacts:['contacts',ctData]},[col,rows]=sources[x.studentSource];try{await setDoc(doc(db,col,x.docId),{...patch,updatedAt:serverTimestamp()},{merge:true});const row=rows.find(y=>y.docId===x.docId);if(row)Object.assign(row,patch);await patchLocal(x.studentSource,x.docId,patch);batchRender();$('batch-status').textContent='Student saved'}catch(e){batchRender();$('batch-status').textContent='Student save failed: '+e.message}}
   function batchRender(){
     if(!isAdmin(auth.currentUser))return;
     const missing=['web','sheet','contacts'].filter(k=>!loadedModules.has(k));if(missing.length){$('batch-kpis').textContent='Restoring saved student records… Waiting for '+missing.join(', ')+'. If this persists, use Sync.';$('student-rows').replaceChildren();$('student-revenue').replaceChildren();return;}
