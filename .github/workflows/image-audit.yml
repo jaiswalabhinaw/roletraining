@@ -108,3 +108,5 @@ jobs:
             image-audit-report.md
             image-audit.json
           retention-days: 7
+
+# Trigger the initial read-only image audit.
