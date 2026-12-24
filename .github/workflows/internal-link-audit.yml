@@ -125,3 +125,5 @@ jobs:
             internal-link-audit-report.md
             internal-link-audit.json
           retention-days: 7
+
+# Re-run after job-detail navigation repair.
