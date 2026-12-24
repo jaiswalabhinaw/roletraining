@@ -23,7 +23,8 @@ jobs:
           from urllib.parse import urlsplit, unquote
 
           ROOT = os.getcwd()
-          SITE_HOSTS = {'rolebasedtraining.in', 'www.rolebasedtraining.in', 'jobjila.com', 'www.jobjila.com'}
+          DOMAIN = open('CNAME', encoding='utf-8').read().strip() if os.path.isfile('CNAME') else ''
+          SITE_HOSTS = {DOMAIN, 'www.'+DOMAIN} if DOMAIN else set()
           html_files = sorted(p.replace('\\\\', '/') for p in glob.glob('**/*.html', recursive=True)
                               if not p.startswith(('.git/', '.github/', 'node_modules/')))
           html_set = set(html_files)
@@ -41,6 +42,8 @@ jobs:
               def handle_starttag(self, tag, attrs):
                   a=dict(attrs)
                   if tag.lower()=='nav': self.nav_depth += 1
+                  if tag.lower()=='img' and self.current is not None:
+                      self.current['text'] += ' ' + a.get('alt','')
                   if tag.lower()=='a':
                       self.current={'href':a.get('href','').strip(),'text':a.get('aria-label') or a.get('title') or '',
                                     'nav':self.nav_depth>0,'target':a.get('target','')}
@@ -77,13 +80,14 @@ jobs:
                   elif not posixpath.splitext(target)[1]:
                       candidates.extend([posixpath.join(target,'index.html'),target+'.html'])
                   resolved=next((x for x in candidates if x in html_set),None)
+                  existing_file = bool(resolved) or os.path.isfile(target)
                   if resolved:
                       inbound[resolved]=inbound.get(resolved,0)+1
                       if link['nav']: nav_destinations[resolved]=nav_destinations.get(resolved,0)+1
                       frag=unquote(u.fragment)
                       if frag and frag not in anchors_by_file.get(resolved,set()):
                           findings.append({'type':'missing_fragment','page':page,'href':href,'target':resolved+'#'+frag})
-                  elif u.path and not u.path.endswith(('.pdf','.doc','.docx','.xlsx','.xls','.csv','.png','.jpg','.jpeg','.webp','.svg','.zip','.json','.xml','.txt','.mp4','.webm')):
+                  elif u.path and not existing_file:
                       findings.append({'type':'missing_internal_page','page':page,'href':href,'target':target})
                   if link['nav'] and not link['text'].strip():
                       findings.append({'type':'nav_link_without_text','page':page,'href':href,'target':resolved or target})
