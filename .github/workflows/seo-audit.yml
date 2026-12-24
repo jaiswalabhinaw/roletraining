@@ -22,10 +22,11 @@ jobs:
           root=pathlib.Path.cwd()
           class Page(HTMLParser):
               def __init__(self):
-                  super().__init__(); self.canon=[]; self.desc=[]; self.robots=[]; self.links=[]; self.title=''; self.in_title=False
+                  super().__init__(); self.canon=[]; self.desc=[]; self.robots=[]; self.links=[]; self.title=''; self.in_title=False; self.base=None
               def handle_starttag(self, tag, attrs):
                   a=dict(attrs)
                   if tag=='title': self.in_title=True
+                  if tag=='base' and self.base is None and a.get('href'): self.base=a['href']
                   if tag=='link' and 'canonical' in (a.get('rel') or '').lower().split(): self.canon.append(a.get('href',''))
                   if tag=='meta':
                       if a.get('name','').lower()=='description': self.desc.append(a.get('content',''))
@@ -55,7 +56,8 @@ jobs:
               if not any(x.strip() for x in page.desc): issue('missing_description',u)
               if any('noindex' in x.lower() for x in page.robots): issue('sitemap_noindex',u)
               for href in set(page.links):
-                  target=urljoin(u,href); v=urlsplit(target)
+                  target=urljoin(urljoin(u,page.base) if page.base else u,href); v=urlsplit(target)
+                  if href.startswith('#') and target.split('#')[0]!=u.split('#')[0]: issue('cross_page_fragment',u,href+' -> '+target)
                   if v.scheme in ('http','https') and v.netloc==urlsplit(u).netloc and not local(target).is_file(): issue('possible_broken_link',u,href)
           print('Sitemap URLs:',len(urls))
           print('Counts:',dict(counts))
