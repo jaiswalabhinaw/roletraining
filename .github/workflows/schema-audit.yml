@@ -1,0 +1,79 @@
+name: Read-only schema audit
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/schema-audit.yml'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inspect structured data
+        run: |
+          python3 - <<'PY' | tee schema-report.txt
+          import json, pathlib, datetime, xml.etree.ElementTree as ET
+          from html.parser import HTMLParser
+          from urllib.parse import urlsplit
+          from collections import Counter
+          class Page(HTMLParser):
+              def __init__(self):
+                  super().__init__(); self.active=False; self.blocks=[]
+              def handle_starttag(self,t,a):
+                  if t=='script' and dict(a).get('type','').lower()=='application/ld+json': self.active=True; self.blocks.append('')
+              def handle_endtag(self,t):
+                  if t=='script': self.active=False
+              def handle_data(self,d):
+                  if self.active: self.blocks[-1]+=d
+          counts=Counter()
+          def issue(k,u,detail=''):
+              counts[k]+=1; print(k,u,detail)
+          def nodes(x):
+              if isinstance(x,list):
+                  for y in x: yield from nodes(y)
+              elif isinstance(x,dict):
+                  yield x
+                  if '@graph' in x: yield from nodes(x['@graph'])
+          today=datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=5,minutes=30))).date()
+          for e in ET.parse('sitemap.xml').getroot().iter():
+              if e.tag.split('}')[-1]!='loc' or not e.text: continue
+              u=e.text.strip(); p=pathlib.Path(urlsplit(u).path.lstrip('/'))
+              if p.is_dir(): p=p/'index.html'
+              if not p.is_file(): issue('missing_file',u); continue
+              counts['pages_read']+=1
+              h=Page(); h.feed(p.read_text(encoding='utf-8',errors='replace'))
+              jobs=[]
+              if h.blocks: counts['pages_with_schema']+=1
+              for b in h.blocks:
+                  try: data=json.loads(b)
+                  except ValueError as ex: issue('invalid_jsonld',u,str(ex)); continue
+                  for n in nodes(data):
+                      t=n.get('@type',[])
+                      if t=='JobPosting' or isinstance(t,list) and 'JobPosting' in t: jobs.append(n)
+              if len(jobs)>1: issue('duplicate_job_schema',u)
+              if not jobs and (urlsplit(u).path.startswith('/job/') or urlsplit(u).path.startswith('/jobs/') and p.suffix=='.html' and p.name!='index.html'): issue('job_page_without_schema',u)
+              for n in jobs:
+                  counts['job_schema']+=1
+                  for k in ('title','description','datePosted','hiringOrganization'):
+                      if not n.get(k): issue('missing_required',u,k)
+                  if not n.get('jobLocation') and not (n.get('jobLocationType')=='TELECOMMUTE' and n.get('applicantLocationRequirements')): issue('missing_location',u)
+                  if n.get('url') and n['url']!=u: issue('schema_url_mismatch',u)
+                  try:
+                      posted=datetime.date.fromisoformat(n['datePosted'][:10])
+                      if posted>today: issue('future_posted',u)
+                      if n.get('validThrough'):
+                          expiry=datetime.date.fromisoformat(n['validThrough'][:10])
+                          if expiry<today: issue('expired_schema',u,str(expiry))
+                          if expiry<posted: issue('expiry_before_posted',u)
+                      else: issue('missing_expiry',u)
+                  except (ValueError,KeyError,TypeError): issue('invalid_date',u)
+          print('Counts:',dict(counts))
+          print('Static checks only; Google eligibility, source dates, actual vacancies and visible-content parity not certified.')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: schema-audit-report
+          path: schema-report.txt
+          retention-days: 7
