@@ -1,0 +1,69 @@
+name: Read-only SEO audit
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/seo-audit.yml'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Audit sitemap and HTML
+        shell: bash
+        run: |
+          python3 - <<'PY' | tee seo-report.txt
+          import pathlib, xml.etree.ElementTree as ET
+          from html.parser import HTMLParser
+          from urllib.parse import urlsplit, urljoin, unquote
+          from collections import Counter
+          root=pathlib.Path.cwd()
+          class Page(HTMLParser):
+              def __init__(self):
+                  super().__init__(); self.canon=[]; self.desc=[]; self.robots=[]; self.links=[]; self.title=''; self.in_title=False
+              def handle_starttag(self, tag, attrs):
+                  a=dict(attrs)
+                  if tag=='title': self.in_title=True
+                  if tag=='link' and 'canonical' in (a.get('rel') or '').lower().split(): self.canon.append(a.get('href',''))
+                  if tag=='meta':
+                      if a.get('name','').lower()=='description': self.desc.append(a.get('content',''))
+                      if a.get('name','').lower() in ('robots','googlebot'): self.robots.append(a.get('content',''))
+                  if tag=='a' and a.get('href'): self.links.append(a['href'])
+              def handle_endtag(self, tag):
+                  if tag=='title': self.in_title=False
+              def handle_data(self, data):
+                  if self.in_title: self.title+=data
+          urls=[e.text.strip() for e in ET.parse('sitemap.xml').getroot().iter() if e.tag.split('}')[-1]=='loc' and e.text]
+          counts=Counter(); issues=[]
+          def issue(kind, url, detail=''):
+              counts[kind]+=1; issues.append(f'{kind}: {url} {detail}')
+          def local(url):
+              p=root / unquote(urlsplit(url).path).lstrip('/')
+              if p.is_dir() or urlsplit(url).path.endswith('/'): p=p/'index.html'
+              return p
+          for u,n in Counter(urls).items():
+              if n>1: issue('duplicate_sitemap',u,str(n))
+          for u in dict.fromkeys(urls):
+              p=local(u)
+              if not p.is_file(): issue('missing_file',u); continue
+              page=Page(); page.feed(p.read_text(encoding='utf-8',errors='replace'))
+              counts['pages_read']+=1
+              if page.canon!=[u]: issue('canonical_mismatch',u,repr(page.canon))
+              if not page.title.strip(): issue('missing_title',u)
+              if not any(x.strip() for x in page.desc): issue('missing_description',u)
+              if any('noindex' in x.lower() for x in page.robots): issue('sitemap_noindex',u)
+              for href in set(page.links):
+                  target=urljoin(u,href); v=urlsplit(target)
+                  if v.scheme in ('http','https') and v.netloc==urlsplit(u).netloc and not local(target).is_file(): issue('possible_broken_link',u,href)
+          print('Sitemap URLs:',len(urls))
+          print('Counts:',dict(counts))
+          for i in issues: print(i)
+          print('Read-only repository audit; dynamic routes and live HTTP status not tested.')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: seo-audit-report
+          path: seo-report.txt
+          retention-days: 7
