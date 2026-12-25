@@ -135,3 +135,5 @@ jobs:
           retention-days: 7
 
 # SEO metadata refresh verification: RBT.
+
+# Verify final Task 14 metadata after generated job-page refresh.
