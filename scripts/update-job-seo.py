@@ -157,8 +157,8 @@ def update_page(path, job):
     else:
         text = text.replace("</head>", title_tag + "</head>", 1)
     description_tag = '<meta name="description" content="' + html.escape(seo_description, quote=True) + '">'
-    if re.search(r'<meta\\s+name=["\\']description["\\']', text, flags=re.I):
-        text = re.sub(r'<meta\\s+name=["\\']description["\\'][^>]*>', lambda _: description_tag, text, count=1, flags=re.I)
+    if re.search(r"<meta\\s+name=['\"]description['\"]", text, flags=re.I):
+        text = re.sub(r"<meta\\s+name=['\"]description['\"][^>]*>", lambda _: description_tag, text, count=1, flags=re.I)
     else:
         text = text.replace("</head>", description_tag + "</head>", 1)
     schema = schema_for(job)
