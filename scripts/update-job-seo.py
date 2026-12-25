@@ -148,6 +148,8 @@ def update_page(path, job):
     seo_title = f"{role} at {company}" if company else role
     if len(seo_title) > 60:
         seo_title = role[:60].rstrip()
+    elif len(seo_title) < 30:
+        seo_title = seo_title + " | RBT Jobs"
     location = str(job.get("location", "")).strip()
     seo_description = f"{role} at {company} — {location}. Check vacancy status and apply using the listed source." if company else f"{role} — {location}. Check vacancy status and apply using the listed source."
     seo_description = seo_description[:157].rstrip()
