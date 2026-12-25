@@ -141,6 +141,26 @@ def schema_for(job):
 
 def update_page(path, job):
     text = path.read_text(encoding="utf-8")
+    # Keep generated job-page titles concise and descriptions within the
+    # common search-snippet length, using only verified job data.
+    role = str(job.get("title", "")).strip()
+    company = org_name(job.get("company", ""))
+    seo_title = f"{role} at {company}" if company else role
+    if len(seo_title) > 60:
+        seo_title = role[:60].rstrip()
+    location = str(job.get("location", "")).strip()
+    seo_description = f"{role} at {company} — {location}. Check vacancy status and apply using the listed source." if company else f"{role} — {location}. Check vacancy status and apply using the listed source."
+    seo_description = seo_description[:157].rstrip()
+    title_tag = "<title>" + html.escape(seo_title) + "</title>"
+    if re.search(r"<title>.*?</title>", text, flags=re.I | re.S):
+        text = re.sub(r"<title>.*?</title>", lambda _: title_tag, text, count=1, flags=re.I | re.S)
+    else:
+        text = text.replace("</head>", title_tag + "</head>", 1)
+    description_tag = '<meta name="description" content="' + html.escape(seo_description, quote=True) + '">'
+    if re.search(r'<meta\\s+name=["\\']description["\\']', text, flags=re.I):
+        text = re.sub(r'<meta\\s+name=["\\']description["\\'][^>]*>', lambda _: description_tag, text, count=1, flags=re.I)
+    else:
+        text = text.replace("</head>", description_tag + "</head>", 1)
     schema = schema_for(job)
     block = (f'<script type="application/ld+json" id="{SCHEMA_ID}">'
              + json.dumps(schema, ensure_ascii=False).replace("</", "<\\/")
