@@ -206,11 +206,11 @@ body{margin:0;background:#eef3f9;font:14px/1.5 system-ui,sans-serif}.adm{max-wid
   const plain=v=>v==null?v:v instanceof Date?v.toISOString():typeof v.toDate==='function'?v.toDate().toISOString():Array.isArray(v)?v.map(plain):typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,plain(x)])):v;
   const wrapRows=rows=>({docs:rows.map(({id,data})=>({id,data:()=>data})),empty:!rows.length});
   async function cachedDoc(ref,force=false){const key='config:'+ref.path,old=await localGet(key);if(!force&&old!==undefined)return {exists:()=>old.exists,data:()=>old.data};const s=await getDocFromServer(ref);const next={exists:s.exists(),data:plain(s.data())};await localPut(key,next);return s}
-  async function readDocs(ref,force,key){
+  async function readDocs(ref,force,key,replace=false){
     if(!key)return getDocsFromServer(ref);
     const old=await localGet(key);
     if(!force&&old!==undefined)return wrapRows(old);
-    const s=await getDocsFromServer(ref),merged=new Map((old||[]).map(x=>[x.id,x]));
+    const s=await getDocsFromServer(ref),merged=new Map(replace?[]:(old||[]).map(x=>[x.id,x]));
     for(const d of s.docs)merged.set(d.id,{id:d.id,data:plain(d.data())});
     const rows=[...merged.values()];await localPut(key,rows);return wrapRows(rows);
   }
@@ -263,12 +263,12 @@ body{margin:0;background:#eef3f9;font:14px/1.5 system-ui,sans-serif}.adm{max-wid
   function knownEmpty(key){try{return Date.now()-Number(localStorage.getItem(cacheMark(key))||0)<86400000}catch(e){return false}}
   let activeTab = 'overview';
   function showTab(t){
-    activeTab = t; $('overview').hidden=!(isAdmin(auth.currentUser)&&t==='overview');$('tab-overview').classList.toggle('on',t==='overview');$('preview-menu').hidden=!isAdmin(auth.currentUser);$('tabs').classList.remove('mobile-open');if(t==='overview'&&isAdmin(auth.currentUser)){overviewRender();if(!loadedModules.has('income'))loadIncome(false);if(!loadedModules.has('manual'))loadManual(false);if(!loadedModules.has('web'))loadLeads(false);if(!loadedModules.has('sheet'))loadSheetLeads(false);if(!loadedModules.has('contacts'))loadContacts(false);}
+    activeTab = t; $('overview').hidden=!(isAdmin(auth.currentUser)&&t==='overview');$('tab-overview').classList.toggle('on',t==='overview');$('preview-menu').hidden=!isAdmin(auth.currentUser);$('tabs').classList.remove('mobile-open');if(t==='overview'&&isAdmin(auth.currentUser)){overviewRender();loadIncome(true);loadManual(true);if(!loadedModules.has('web'))loadLeads(false);if(!loadedModules.has('sheet'))loadSheetLeads(false);if(!loadedModules.has('contacts'))loadContacts(false);}
     $('candidates').hidden=!(isAdmin(auth.currentUser)&&t==='candidates');$('tab-candidates').classList.toggle('on',t==='candidates');if(isAdmin(auth.currentUser)&&t==='candidates'){candidateRender();if(!loadedModules.has('web'))loadLeads(false);}
     const on = isAdmin(auth.currentUser);
     const leadsOn = on && t === 'leads', contactsOn = on && t === 'contacts';
     if(leadsOn){if(!loadedModules.has('web'))loadLeads(false);if(!loadedModules.has('sheet'))loadSheetLeads(false)} if(contactsOn&&!loadedModules.has('contacts'))loadContacts(false); if(on&&t==='batches'){if(!loadedModules.has('web'))loadLeads(false);if(!loadedModules.has('sheet'))loadSheetLeads(false);if(!loadedModules.has('contacts'))loadContacts(false);}
-    $('batches').hidden=!(on&&t==='batches'); $('tab-batches').classList.toggle('on',t==='batches'); if(on&&t==='batches'){batchRender();loadBatches();if(!loadedModules.has('manual'))loadManual(false);if(!batchLoaded)loadBatches(false);}
+    $('batches').hidden=!(on&&t==='batches'); $('tab-batches').classList.toggle('on',t==='batches'); if(on&&t==='batches'){batchRender();loadBatches();if(!loadedModules.has('manual'))if(!batchLoaded)loadBatches(false);}
     $('corporate').hidden=!(on&&t==='corporate'); $('tab-corporate').classList.toggle('on',t==='corporate'); if(on&&t==='corporate'){if(loadedModules.has('corporate'))corpRender();else loadCorporate(false)}
     $('business').hidden = !(on && ['business','trainers'].includes(t)); $('tab-business').classList.toggle('on',t==='business'); $('tab-trainers').classList.toggle('on',t==='trainers'); if(on && ['business','trainers'].includes(t)){ $('biz-table-title').textContent=t==='trainers'?'Training demand & trainer requirements':'Vacancy records'; if(loadedModules.has('business'))bizRender();else onceLoad('business',loadBusiness); }
     $('list').hidden = !leadsOn; $('sheetleads').hidden = !leadsOn; $('postbox').hidden = !leadsOn;
@@ -444,7 +444,7 @@ body{margin:0;background:#eef3f9;font:14px/1.5 system-ui,sans-serif}.adm{max-wid
     const button=e.target.querySelector('button');button.disabled=true;try { const provider=new GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account',login_hint:ADMIN_EMAIL});await signInWithPopup(auth,provider); } catch(err) { $('msg').textContent='Google sign-in failed: '+(err.code||'Unknown error')+'. Try Safari or Chrome.'; } finally {button.disabled=false;}
   });
   $('signout').addEventListener('click', () => signOut(auth));
-  $('refresh').addEventListener('click', async () => {const b=$('refresh');b.disabled=true;try{if(activeTab==='overview')await Promise.all([loadLeads(true),loadSheetLeads(true),loadContacts(true)]);else if(activeTab==='leads')await Promise.all([loadLeads(true),loadSheetLeads(true)]);else if(activeTab==='candidates')await loadLeads(true);else if(activeTab==='contacts')await loadContacts(true);else if(['business','trainers'].includes(activeTab))await loadBusiness(true);else if(activeTab==='corporate')await loadCorporate(true);else if(activeTab==='batches')await Promise.all([loadBatches(true),loadLeads(true),loadSheetLeads(true),loadContacts(true)]);}finally{b.disabled=false}});
+  $('refresh').addEventListener('click', async () => {const b=$('refresh');b.disabled=true;try{if(activeTab==='overview')await Promise.all([loadLeads(true),loadSheetLeads(true),loadContacts(true),loadIncome(true),loadManual(true),loadBatches(true)]);else if(activeTab==='leads')await Promise.all([loadLeads(true),loadSheetLeads(true)]);else if(activeTab==='candidates')await loadLeads(true);else if(activeTab==='contacts')await loadContacts(true);else if(['business','trainers'].includes(activeTab))await loadBusiness(true);else if(activeTab==='corporate')await loadCorporate(true);else if(activeTab==='batches')await Promise.all([loadBatches(true),loadLeads(true),loadSheetLeads(true),loadContacts(true),loadManual(true)]);}finally{b.disabled=false}});
 
   // ---- Contacts module: CSV upload and daily calling ----
   let ctData = [];
@@ -513,7 +513,7 @@ let pendingOnly = false;
   // Miscellaneous income (lump sums, past receipts) kept in Firestore collection `income`, admin only.
   async function loadIncomeImpl(force){
     try {
-      const snap = await readDocs(collection(db, 'income'), force, 'income');
+      const snap = await readDocs(collection(db, 'income'), true, 'income', true);
       incomeData = snap.docs.map(d => ({ ...d.data(), docId: d.id })).sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
       loadedModules.add('income');
     } catch (e) { $('income-status').textContent = 'Could not load income: ' + e.message; }
@@ -523,7 +523,7 @@ let pendingOnly = false;
   // Students enrolled by hand (not in the sheet or website), collection `manual_students`, admin only.
   async function loadManualImpl(force){
     try {
-      const snap = await readDocs(collection(db, 'manual_students'), force, 'manual');
+      const snap = await readDocs(collection(db, 'manual_students'), true, 'manual', true);
       manualData = snap.docs.map(d => ({ ...d.data(), docId: d.id }));
       loadedModules.add('manual');
     } catch (e) { $('manual-status').textContent = 'Could not load manual students: ' + e.message; }
