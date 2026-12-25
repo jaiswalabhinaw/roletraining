@@ -1,0 +1,146 @@
+name: Google rich results and JobPosting audit
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/rich-results-audit.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate JSON-LD and Google JobPosting fields
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, re, datetime, xml.etree.ElementTree as ET
+          from html.parser import HTMLParser
+          from urllib.parse import urlsplit
+          from collections import Counter
+
+          class Parser(HTMLParser):
+              def __init__(self):
+                  super().__init__(); self.blocks=[]; self.active=False; self.body=False; self.body_text=[]
+              def handle_starttag(self, tag, attrs):
+                  a={k.lower():v for k,v in attrs}
+                  if tag.lower()=='script' and (a.get('type') or '').lower()=='application/ld+json':
+                      self.active=True; self.blocks.append('')
+                  if tag.lower()=='body': self.body=True
+              def handle_endtag(self, tag):
+                  if tag.lower()=='script': self.active=False
+                  if tag.lower()=='body': self.body=False
+              def handle_data(self, data):
+                  if self.active and self.blocks: self.blocks[-1]+=data
+                  if self.body and data.strip(): self.body_text.append(data.strip())
+
+          def walk(x):
+              if isinstance(x,list):
+                  for v in x: yield from walk(v)
+              elif isinstance(x,dict):
+                  yield x
+                  if isinstance(x.get('@graph'),(list,dict)): yield from walk(x['@graph'])
+
+          def types_of(n):
+              t=n.get('@type',[])
+              return [t] if isinstance(t,str) else t if isinstance(t,list) else []
+
+          today=datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=5,minutes=30))).date()
+          counts=Counter(); findings=[]; type_counts=Counter()
+          def issue(kind,url,detail=''):
+              counts[kind]+=1; findings.append((kind,url,str(detail)))
+
+          root=ET.parse('sitemap.xml').getroot()
+          urls=[e.text.strip() for e in root.iter() if e.tag.split('}')[-1]=='loc' and e.text]
+          for url in urls:
+              p=pathlib.Path(urlsplit(url).path.lstrip('/'))
+              if p.is_dir(): p=p/'index.html'
+              if not p.is_file():
+                  issue('sitemap_file_missing',url); continue
+              counts['pages_read']+=1
+              parser=Parser()
+              try: parser.feed(p.read_text(encoding='utf-8',errors='replace'))
+              except Exception as e:
+                  issue('html_parse_error',url,e); continue
+              page_nodes=[]
+              for block in parser.blocks:
+                  try: data=json.loads(block)
+                  except Exception as e:
+                      issue('invalid_jsonld',url,e); continue
+                  page_nodes.extend(list(walk(data)))
+              jobs=[n for n in page_nodes if 'JobPosting' in types_of(n)]
+              for n in page_nodes:
+                  for t in types_of(n): type_counts[t]+=1
+              if len(jobs)>1: issue('multiple_jobposting_nodes',url,len(jobs))
+              if '/job/' in urlsplit(url).path or '/jobs/' in urlsplit(url).path and p.suffix=='.html' and p.name!='index.html':
+                  if not jobs: issue('job_page_without_jobposting',url)
+              for job in jobs:
+                  for field in ('title','description','datePosted','hiringOrganization'):
+                      if not job.get(field): issue('missing_required_'+field,url)
+                  title=str(job.get('title') or '').strip()
+                  desc=str(job.get('description') or '').strip()
+                  if title and desc and re.sub(r'\\s+',' ',title).casefold()==re.sub(r'\\s+',' ',re.sub('<[^>]+>',' ',desc)).strip().casefold():
+                      issue('description_matches_title',url)
+                  if len(re.sub('<[^>]+>',' ',desc).split())<30:
+                      issue('short_job_description_under_30_words',url,len(desc.split()))
+                  org=job.get('hiringOrganization')
+                  if not isinstance(org,dict) or not str(org.get('name') or '').strip():
+                      issue('invalid_hiring_organization_name',url)
+                  loc=job.get('jobLocation')
+                  remote=job.get('jobLocationType')=='TELECOMMUTE' and bool(job.get('applicantLocationRequirements'))
+                  if not loc and not remote: issue('missing_job_location_or_remote_requirements',url)
+                  locs=loc if isinstance(loc,list) else [loc] if loc else []
+                  for place in locs:
+                      addr=place.get('address',{}) if isinstance(place,dict) else {}
+                      if isinstance(addr,dict) and not addr.get('addressCountry'):
+                          issue('job_location_missing_country',url)
+                  posted=job.get('datePosted')
+                  try:
+                      posted_date=datetime.date.fromisoformat(str(posted)[:10])
+                      if posted_date>today: issue('future_date_posted',url,posted)
+                  except Exception: issue('invalid_date_posted',url,posted)
+                  expiry=job.get('validThrough')
+                  if expiry:
+                      try:
+                          expiry_date=datetime.date.fromisoformat(str(expiry)[:10])
+                          if expiry_date<today: issue('expired_valid_through_on_sitemap_page',url,expiry)
+                          if posted and expiry_date<posted_date: issue('expiry_before_date_posted',url,expiry)
+                      except Exception: issue('invalid_valid_through',url,expiry)
+                  schema_url=job.get('url')
+                  if schema_url and schema_url.rstrip('/')!=url.rstrip('/'):
+                      issue('job_schema_url_mismatch',url,schema_url)
+              if jobs and not parser.body_text:
+                  issue('job_page_no_extractable_body_text',url)
+          summary={
+              'sitemap_urls':len(urls),'pages_read':counts['pages_read'],
+              'jsonld_parse_errors':counts['invalid_jsonld'],
+              'jobposting_pages':sum(1 for _ in []),
+              'jobposting_nodes':sum(type_counts.values()) if False else 0,
+              'unique_schema_types':len(type_counts),
+              'schema_types':dict(type_counts),
+              'findings_by_type':dict(counts)
+          }
+          summary['jobposting_nodes']=type_counts.get('JobPosting',0)
+          summary['jobposting_pages']=len(set(u for k,u,d in findings if k.startswith('missing_') and 'job' in k))
+          print('RICH_RESULTS_AUDIT_SUMMARY '+json.dumps(summary,sort_keys=True))
+          with open('rich-results-audit.json','w') as f:
+              json.dump({'summary':summary,'findings':[{'type':k,'url':u,'detail':d} for k,u,d in findings]},f,indent=2)
+          with open('rich-results-audit-report.md','w') as f:
+              f.write('# Google Rich Results / JobPosting static audit\\n\\n')
+              f.write('Static JSON-LD checks only. This is not a Google Rich Results Test or Search Console validation.\\n\\n')
+              f.write('## Summary\\n\\n')
+              for k,v in summary.items(): f.write(f'- **{k}:** {json.dumps(v) if isinstance(v,(dict,list)) else v}\\n')
+              f.write('\\n## Findings\\n\\n| Type | URL | Detail |\\n|---|---|---|\\n')
+              for k,u,d in findings: f.write(f'| {k} | {u} | {d} |\\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: google-rich-results-audit
+          path: |
+            rich-results-audit-report.md
+            rich-results-audit.json
+          retention-days: 7
