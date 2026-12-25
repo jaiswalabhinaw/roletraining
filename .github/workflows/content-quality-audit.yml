@@ -13,6 +13,7 @@ jobs:
   content-quality-audit:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    # Task 14: run the sitemap-scoped content and metadata audit; read-only.
     steps:
       - uses: actions/checkout@v4
       - name: Audit titles, descriptions, headings and metadata
