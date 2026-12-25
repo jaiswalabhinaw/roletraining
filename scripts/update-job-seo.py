@@ -23,7 +23,7 @@ from urllib.parse import urlsplit, urlunsplit, unquote
 ROOT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(".")
 SITE = "https://rolebasedtraining.in/"
 VALID_DAYS = 30  # portal default listing window when no employer closing date is supplied
-DATE_RE = re.compile(r"^\\d{4}-\\d{2}-\\d{2}$")
+DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 SCHEMA_ID = "job-posting-schema"
 
 CITIES = {
