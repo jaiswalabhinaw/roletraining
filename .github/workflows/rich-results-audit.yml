@@ -13,6 +13,7 @@ jobs:
   audit:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    # Initial read-only audit run; no site files are modified.
     steps:
       - uses: actions/checkout@v4
       - name: Validate JSON-LD and Google JobPosting fields
