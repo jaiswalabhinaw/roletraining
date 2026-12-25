@@ -22,7 +22,8 @@ from urllib.parse import urlsplit, urlunsplit, unquote
 
 ROOT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(".")
 SITE = "https://rolebasedtraining.in/"
-VALID_DAYS = 15  # jobs.json has no expiry date, so Google is told each job is open for 15 days after publishing
+VALID_DAYS = 30  # portal default listing window when no employer closing date is supplied
+DATE_RE = re.compile(r"^\\d{4}-\\d{2}-\\d{2}$")
 SCHEMA_ID = "job-posting-schema"
 
 CITIES = {
@@ -88,8 +89,20 @@ def org_name(company):
 
 
 def schema_for(job):
-    posted = dt.date.fromisoformat(job["publishedDate"])
-    valid = posted + dt.timedelta(days=VALID_DAYS)
+    # publishedDate is when the portal listed the role, not necessarily when
+    # the employer first posted it. Only emit Google JobPosting when an exact
+    # original employer posting date has been verified in the source data.
+    original_posted = job.get("originalPostedDate", "")
+    if not DATE_RE.fullmatch(str(original_posted)):
+        return None
+    posted = dt.date.fromisoformat(original_posted)
+    # A genuine employer closing date takes precedence. Otherwise use the
+    # portal's 30-day listing window from its own publication date.
+    employer_closing = job.get("employerClosingDate", "")
+    if DATE_RE.fullmatch(str(employer_closing)):
+        valid = dt.date.fromisoformat(employer_closing)
+    else:
+        valid = dt.date.fromisoformat(job["publishedDate"]) + dt.timedelta(days=VALID_DAYS)
     parts = []
     if job.get("description"):
         parts.append("<p>" + html.escape(job["description"]) + "</p>")
