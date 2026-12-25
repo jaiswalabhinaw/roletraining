@@ -141,13 +141,14 @@ def schema_for(job):
 
 def update_page(path, job):
     text = path.read_text(encoding="utf-8")
+    schema = schema_for(job)
     block = (f'<script type="application/ld+json" id="{SCHEMA_ID}">'
-             + json.dumps(schema_for(job), ensure_ascii=False).replace("</", "<\\/")
-             + "</script>")
-    pattern = re.compile(r'<script type="application/ld\+json" id="' + SCHEMA_ID + r'">.*?</script>', re.S)
+             + json.dumps(schema, ensure_ascii=False).replace("</", "<\\/")
+             + "</script>") if schema else ""
+    pattern = re.compile(r'<script type="application/ld\\+json" id="' + SCHEMA_ID + r'">.*?</script>', re.S)
     if pattern.search(text):
         text = pattern.sub(lambda _: block, text, count=1)
-    else:
+    elif block:
         text = text.replace("</head>", block + "</head>", 1)
     if job.get("email"):
         local, _, domain = job["email"].partition("@")
