@@ -76,6 +76,12 @@ jobs:
                   findings.append({'type':'no_lazy_loading','page':r['page'],'src':r['src']})
               if not r['alt_present']:
                   findings.append({'type':'missing_alt_attribute','page':r['page'],'src':r['src']})
+              elif not r['alt'].strip():
+                  findings.append({'type':'empty_alt_review','page':r['page'],'src':r['src']})
+              elif r['alt'].strip().lower() in ('image','photo','picture','graphic','logo','banner'):
+                  findings.append({'type':'generic_alt_text','page':r['page'],'src':r['src'],'alt':r['alt']})
+              elif len(r['alt'].strip()) > 150:
+                  findings.append({'type':'alt_text_over_150_chars','page':r['page'],'src':r['src'],'alt':r['alt']})
 
           largest=sorted([{'path':p,'bytes':s,'kb':round(s/1024,1)} for p,s in assets.items()],key=lambda x:x['bytes'],reverse=True)
           large=[x for x in largest if x['bytes']>=150000]
