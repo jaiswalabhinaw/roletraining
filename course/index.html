@@ -247,6 +247,17 @@
         <div class="btns"><button class="btn" id="resAdd">Add file to lesson</button></div>
       </div>
       <div class="card">
+        <h2>Students</h2>
+        <p class="muted">Add a student here. They can sign in with that Google account straight away. No Firebase console needed.</p>
+        <label>Google email</label>
+        <input id="stuEmail" placeholder="name@gmail.com">
+        <label>Name (optional)</label>
+        <input id="stuName">
+        <div class="btns"><button class="btn" id="stuAdd">Add / activate student</button></div>
+        <div class="err" id="stuMsg"></div>
+        <div id="stuList" style="margin-top:14px"></div>
+      </div>
+      <div class="card">
         <h2>Course data in Firestore (students read this after sign-in)</h2>
         <p class="muted">Save the course with video IDs, quizzes and resources to Firestore. Students get it only after they sign in and are active. First time only: paste the full course JSON below and save.</p>
         <textarea id="admPaste" style="min-height:120px" placeholder="Paste full course JSON here (first time only)"></textarea>
@@ -582,10 +593,38 @@ document.getElementById("certHeaderBtn").onclick=()=>{ if(!hasAccess) return sho
 document.getElementById("certGen").onclick=genCert;
 document.getElementById("certPrint").onclick=()=>{ if(genCert()) window.print(); };
 document.getElementById("certShare").onclick=shareCourse;
-document.getElementById("adminBtn").onclick=()=>{ renderAdminModules(); show("viewAdmin"); };
+document.getElementById("adminBtn").onclick=()=>{ renderAdminModules(); loadStudents(); show("viewAdmin"); };
 document.getElementById("authBtn").onclick=()=>{ if(auth && auth.currentUser) auth.signOut(); else showLogin("Sign in with Google."); };
 document.getElementById("googleBtn").onclick=signIn;
 document.getElementById("logoutBtn").onclick=()=>{ if(auth) auth.signOut(); };
+async function loadStudents(){
+  const box=document.getElementById("stuList");
+  try{
+    const snap=await db.collection("lmsStudents").get();
+    const rows=[]; snap.forEach(d=>rows.push({id:d.id,...d.data()}));
+    rows.sort((a,b)=>a.id.localeCompare(b.id));
+    box.innerHTML=rows.length? rows.map(r=>`<div class="qitem"><strong>${esc(r.id)}</strong> ${r.name?`<span class="muted">(${esc(r.name)})</span>`:""} <span class="tag">${r.active?"active":"inactive"}</span><br><button class="btn ghost sm" data-stutoggle="${esc(r.id)}" data-active="${r.active?"1":"0"}" style="margin-top:6px">${r.active?"Deactivate":"Activate"}</button></div>`).join("")
+      : '<p class="muted">No students yet.</p>';
+  }catch(e){ box.innerHTML='<p class="err">Could not load students: '+esc(e.code||e.message)+'</p>'; }
+}
+document.getElementById("stuAdd").onclick=async()=>{
+  const msg=document.getElementById("stuMsg"); msg.textContent="";
+  const email=document.getElementById("stuEmail").value.trim().toLowerCase();
+  const name=document.getElementById("stuName").value.trim();
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ msg.textContent="Enter a valid email."; return; }
+  try{
+    await db.collection("lmsStudents").doc(email).set({active:true,name,addedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+    msg.textContent="Added: "+email+". They can sign in now.";
+    document.getElementById("stuEmail").value=""; document.getElementById("stuName").value="";
+    loadStudents();
+  }catch(e){ msg.textContent="Could not add: "+(e.code||e.message); }
+};
+document.getElementById("stuList").onclick=async e=>{
+  const b=e.target.closest("[data-stutoggle]"); if(!b) return;
+  const id=b.dataset.stutoggle, makeActive=b.dataset.active!=="1";
+  try{ await db.collection("lmsStudents").doc(id).update({active:makeActive}); loadStudents(); }
+  catch(err){ document.getElementById("stuMsg").textContent="Could not update: "+(err.code||err.message); }
+};
 document.getElementById("admLoadPaste").onclick=()=>{
   const msg=document.getElementById("admMsg"); msg.textContent="";
   try{ loadFullCourse(JSON.parse(document.getElementById("admPaste").value)); msg.textContent="Loaded. Now click Save."; }
@@ -661,7 +700,7 @@ async function onUser(user){
     if(pendingOpen){ const id=pendingOpen; pendingOpen=null; openLesson(id); }
     else if(document.getElementById("viewLogin").classList.contains("hidden")===false){ show("viewOverview"); }
   }catch(e){
-    loginMsg("This Google account is not enrolled yet. Ask Abhishek to add your email, then sign in again.");
+    loginMsg(e.code==="permission-denied" ? "This Google account is not enrolled yet. Ask the trainer to add your email, then sign in again." : "Could not load the course ("+(e.code||"error")+"). Please reload and try again.");
     renderAll();
   }
   try{ await db.collection("lmsStudents").limit(1).get(); document.getElementById("adminBtn").classList.remove("hidden"); }catch(e){}
