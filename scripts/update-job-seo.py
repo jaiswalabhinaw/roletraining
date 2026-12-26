@@ -214,6 +214,8 @@ def update_sitemap(jobs):
     for page in ("jobs.html", "job-search.html", "trainer-jobs.html"):
         if newest:
             dates[SITE + page] = newest
+        for landing in LANDINGS:
+            dates[SITE + f"openings/{landing[0]}.html"] = newest
     for url, day in dates.items():
         if f"<loc>{url}</loc>" not in text:
             text = text.replace("</urlset>", f"  <url><loc>{url}</loc></url>\n</urlset>")
@@ -415,7 +417,67 @@ def add_next_steps(jobs):
     if listing.is_file() and live:
         put_block(listing, "rbt-openings",
                   '<section id="allOpenings" style="padding:24px 0"><div class="wrap"><h2>All current openings</h2><ul>'
-                  + "".join(job_link(j) for j in live) + "</ul></div></section>")
+                  + "".join(job_link(j) for j in live) + "</ul><p>Browse by role or city: "
+                  + " · ".join(f'<a href="/openings/{x[0]}.html">{html.escape(x[3])}</a>' for x in LANDINGS)
+                  + "</p></div></section>")
+
+
+# Search landing pages. The list is fixed: each was created only where there were
+# at least five open jobs, so the site does not fill up with near-empty pages.
+LANDINGS = [
+    ("presales-jobs", "title", r"pre-?sales", "Presales Jobs in India",
+     "Presales consultant and solution architect openings. Presales work turns a customer's need into a sized, priced and presented solution.", "/presales.html"),
+    ("cloud-devops-jobs", "title", r"cloud|devops|aws|azure|gcp", "Cloud and DevOps Jobs in India",
+     "Cloud, DevOps and platform openings across AWS, Azure and GCP. Be ready to explain deployments, migrations and production problems you handled.", "/career-roadmap.html"),
+    ("it-trainer-jobs", "title", r"trainer|instructor", "IT Trainer Jobs in India",
+     "Openings for people who teach cloud, data, AI and software skills. Keep a short demo session ready, because most employers ask for one.", "/trainers.html"),
+    ("data-ai-jobs", "title", r"data|\bai\b|analytics", "Data and AI Jobs in India",
+     "Data, analytics and AI openings. Bring one or two pieces of work you can explain from the question to the result.", "/career-roadmap.html"),
+    ("it-jobs-bengaluru", "location", r"bengaluru|bangalore", "IT Jobs in Bengaluru",
+     "Open IT roles that list Bengaluru, including hybrid and multi-city openings.", "/career-roadmap.html"),
+    ("it-jobs-hyderabad", "location", r"hyderabad", "IT Jobs in Hyderabad",
+     "Open IT roles that list Hyderabad, including multi-city openings.", "/career-roadmap.html"),
+    ("it-jobs-chennai", "location", r"chennai", "IT Jobs in Chennai",
+     "Open IT roles that list Chennai, including hybrid and multi-city openings.", "/career-roadmap.html"),
+    ("it-jobs-noida", "location", r"noida", "IT Jobs in Noida",
+     "Open IT roles that list Noida or Greater Noida.", "/career-roadmap.html"),
+    ("it-jobs-gurugram", "location", r"gurugram|gurgaon", "IT Jobs in Gurugram",
+     "Open IT roles that list Gurugram, including multi-city openings.", "/career-roadmap.html"),
+    ("it-jobs-delhi", "location", r"delhi", "IT Jobs in Delhi NCR",
+     "Open IT roles that list Delhi, including Delhi NCR openings.", "/career-roadmap.html"),
+]
+
+
+def landing_pages(jobs):
+    e = html.escape
+    live = open_jobs(jobs)
+    (ROOT / "openings").mkdir(exist_ok=True)
+    for slug, field, rx, heading, intro, learn in LANDINGS:
+        found = [j for j in live if re.search(rx, str(j.get(field, "")), re.I)]
+        url = SITE + f"openings/{slug}.html"
+        title = f"{heading} with HR Contact"
+        if len(title) > 60:
+            title = heading
+        desc = f"{heading}: current openings with the recruiter's contact or original post. Check each listing and apply directly."
+        others = " · ".join(f'<a href="/openings/{x[0]}.html">{e(x[3])}</a>' for x in LANDINGS if x[0] != slug)
+        items = "".join(
+            '<li style="margin:14px 0">' + job_link(j)[len('<li style="margin:8px 0">'):-len("</li>")]
+            + "<br><small>" + e(" · ".join(x for x in (j.get("experience", ""), j.get("skills", "")) if x)) + "</small></li>"
+            for j in found) or "<li>No open listing right now. Please check all jobs.</li>"
+        page = ROOT / "openings" / f"{slug}.html"
+        old = page.read_text(encoding="utf-8") if page.is_file() else None
+        new = ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+               f'<title>{e(title)}</title><meta name="description" content="{e(desc[:160])}"><link rel="canonical" href="{url}">'
+               '<link rel="stylesheet" href="/css/site.css"></head><body><main class="wrap" style="max-width:850px;padding:32px 20px">'
+               f'<a href="/job-search.html">← All job search</a><h1>{e(heading)}</h1><p>{e(intro)}</p><p><strong>{len(found)} open listings</strong></p>'
+               f'<ul style="padding-left:20px">{items}</ul>'
+               f'<p><a href="{learn}">Prepare for these roles</a> · <a href="/resume-checker.html">Check your resume</a></p>'
+               '<p>Confirm the vacancy with the employer. Never pay to apply.</p>'
+               f'<h2>More searches</h2><p>{others}</p></main>'
+               '<script src="/js/presales-promo.js?v=20261223circle" defer></script></body></html>')
+        # keep the tags that the later measurement step adds, so reruns do not churn
+        if old is None or re.sub(r'<meta property="og:[^>]*>|<meta name="twitter:card"[^>]*>|<script src="/js/analytics.js" defer></script>', "", old) != new:
+            page.write_text(new, encoding="utf-8")
 
 
 def main():
@@ -431,6 +493,7 @@ def main():
         else:
             print("missing page:", url)
     add_next_steps(jobs)
+    landing_pages(jobs)
     ensure_measurement_and_sharing()
     update_sitemap(jobs)
 
