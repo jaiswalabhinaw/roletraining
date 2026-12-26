@@ -678,6 +678,12 @@ const COURSE_DOC="presales-final";
 let hasAccess=false, auth=null, db=null, pendingOpen=null;
 function showLogin(why){ document.getElementById("loginWhy").textContent=why; document.getElementById("loginMsg").textContent=""; show("viewLogin"); }
 function loginMsg(t){ document.getElementById("loginMsg").textContent=t; }
+function signedInStatus(user,t){
+  const why=document.getElementById("loginWhy");
+  why.textContent="You are signed in as "+(user.email||"your Google account")+". Use Sign out below if you want to try a different account.";
+  loginMsg(t);
+  show("viewLogin");
+}
 function prepCourse(){ COURSE.modules.forEach(m=>m.lessons.forEach(l=>l.module=m)); renumber(); }
 function loadFullCourse(data){
   COURSE=data; prepCourse(); hasAccess=true;
@@ -695,12 +701,12 @@ async function onUser(user){
   if(!user){ renderAll(); return; }
   try{
     const snap=await db.collection("lmsCourses").doc(COURSE_DOC).get();
-    if(!snap.exists){ loginMsg("The course is not published yet. Please check back later."); renderAll(); return; }
+    if(!snap.exists){ signedInStatus(user,"Signed in. The course content is not published yet. Please check back later."); renderAll(); return; }
     loadFullCourse(snap.data());
     if(pendingOpen){ const id=pendingOpen; pendingOpen=null; openLesson(id); }
     else if(document.getElementById("viewLogin").classList.contains("hidden")===false){ show("viewOverview"); }
   }catch(e){
-    loginMsg(e.code==="permission-denied" ? "This Google account is not enrolled yet. Ask the trainer to add your email, then sign in again." : "Could not load the course ("+(e.code||"error")+"). Please reload and try again.");
+    signedInStatus(user, e.code==="permission-denied" ? "Signed in, but this Google account is not enrolled yet. Ask the trainer to add your email, then sign in again." : "Signed in, but the course could not load ("+(e.code||"error")+"). Please reload and try again.");
     renderAll();
   }
   try{ await db.collection("lmsStudents").limit(1).get(); document.getElementById("adminBtn").classList.remove("hidden"); }catch(e){}
