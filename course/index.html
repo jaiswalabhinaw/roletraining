@@ -232,8 +232,20 @@
 
     <section id="viewAdmin" class="hidden">
       <div class="card">
+        <h2>Change a lesson's video</h2>
+        <p class="muted">Pick the lesson, paste the new YouTube link and save. It goes straight to students. No JSON file needed. Keep "Allow embedding" on for the new video in YouTube Studio.</p>
+        <label>Lesson</label>
+        <select id="edLesson"></select>
+        <label>YouTube link or video ID</label>
+        <input id="edUrl">
+        <label>Lesson title</label>
+        <input id="edTitle">
+        <div class="btns"><button class="btn" id="edSave">Save this lesson</button></div>
+        <div class="err" id="edMsg"></div>
+      </div>
+      <div class="card">
         <h2>Add a video</h2>
-        <p class="muted">Adds a lesson in this browser. Saving to the course file is not connected yet, so copy the JSON below to keep it.</p>
+        <p class="muted">Adds a new lesson. Then press "Save course to Firestore" at the bottom of this page so students get it.</p>
         <label>YouTube link or video ID</label>
         <input id="addUrl" placeholder="https://www.youtube.com/watch?v=...">
         <label>Lesson title</label>
@@ -568,9 +580,9 @@ function applySavedResources(){
 }
 function renderResourceAdmin(){
   const sel=document.getElementById("resLesson");
-  if(!sel.options.length){
-    sel.innerHTML=allLessons().map(l=>`<option value="${esc(l.youtubeId)}">${esc(l.order)}. ${esc(l.title)}</option>`).join("");
-  }
+  const picked=sel.value;
+  sel.innerHTML=allLessons().map(l=>`<option value="${esc(l.youtubeId)}">${esc(l.order)}. ${esc(l.title)}</option>`).join("");
+  if(allLessons().some(l=>l.youtubeId===picked)) sel.value=picked;
   const id=sel.value||allLessons()[0].youtubeId;
   const l=allLessons().find(x=>x.youtubeId===id);
   const list=l.resources||[];
@@ -727,8 +739,49 @@ function renderAdminModules(){
   document.getElementById("addModule").innerHTML=COURSE.modules.map(m=>`<option value="${esc(m.id)}">${esc(m.title)}</option>`).join("");
   document.getElementById("jsonOut").textContent=exportJSON();
   renderResourceAdmin();
+  fillEditor();
 }
 function renderAll(){ renderHeader(); renderNav(); renderOverview(); const v=["viewLesson","viewExam","viewCert","viewAdmin","viewLogin"].find(id=>!document.getElementById(id).classList.contains("hidden"))||"viewOverview"; syncPlayers(v); }
+
+// ---------- change one lesson's video (admin) ----------
+function fillEditor(keep){
+  const sel=document.getElementById("edLesson");
+  sel.innerHTML=allLessons().map(l=>`<option value="${l.order}">${esc(l.order)}. ${esc(l.title)}</option>`).join("");
+  if(keep) sel.value=keep;
+  showEditorLesson();
+}
+function showEditorLesson(){
+  const l=allLessons().find(x=>x.order===+document.getElementById("edLesson").value); if(!l) return;
+  document.getElementById("edUrl").value=hasAccess?"https://youtu.be/"+l.youtubeId:"";
+  document.getElementById("edTitle").value=l.title;
+}
+document.getElementById("edLesson").onchange=()=>{ document.getElementById("edMsg").textContent=""; showEditorLesson(); };
+document.getElementById("edSave").onclick=async()=>{
+  const msg=document.getElementById("edMsg"), order=+document.getElementById("edLesson").value;
+  const id=parseId(document.getElementById("edUrl").value), title=document.getElementById("edTitle").value.trim();
+  if(!hasAccess){ msg.textContent="Not saved: the course is not loaded. Add your own email under Students, then reload the page."; return; }
+  if(!id){ msg.textContent="Enter a valid YouTube link or 11-character video ID."; return; }
+  if(!title){ msg.textContent="Enter a lesson title."; return; }
+  msg.textContent="Saving…";
+  try{
+    const ref=db.collection("lmsCourses").doc(COURSE_DOC);
+    // Change only this lesson in the saved course, so nothing else is overwritten.
+    const data=await db.runTransaction(async tx=>{
+      const d=(await tx.get(ref)).data();
+      const list=d.modules.flatMap(m=>m.lessons);
+      const l=list.find(x=>x.order===order);
+      if(!l) throw new Error("Lesson not found in the saved course");
+      if(list.some(x=>x!==l && x.youtubeId===id)) throw new Error("That video is already used in another lesson");
+      l.youtubeId=id; l.title=title;
+      d.updatedAt=firebase.firestore.FieldValue.serverTimestamp();
+      tx.set(ref,d);
+      return d;
+    });
+    loadFullCourse(data);
+    fillEditor(order);
+    msg.textContent="Saved lesson "+order+"."+(order===1?" The free preview on the public page still shows the old video until the site is updated.":"");
+  }catch(e){ msg.textContent="Save failed: "+(e.code||e.message); }
+};
 
 // ---------- sign-in and access ----------
 const COURSE_DOC="presales-final";
