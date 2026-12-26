@@ -4,7 +4,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Presales Course | RoleBasedTraining.in</title>
+<title>Presales Masterclass: Recorded + Live Training | RoleBasedTraining.in</title>
+<meta name="description" content="7 modules, 47 lessons, final exam and certificate. Qualification, cloud adoption, DC design and sizing, RFP and pricing. Lesson 1 is free.">
+<meta property="og:title" content="Presales Masterclass: Recorded + Live Training">
+<meta property="og:description" content="7 modules, 47 lessons, final exam and certificate. Qualification, cloud adoption, DC design and sizing, RFP and pricing. Lesson 1 is free.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://rolebasedtraining.in/course/">
+<meta property="og:site_name" content="RoleBasedTraining.in">
+<meta property="og:image" content="https://rolebasedtraining.in/assets/images/course-share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <style>
   :root{--ink:#09243b;--mint:#92e9d7;--mint2:#2fb8a0;--paper:#f4f8f7;--line:#dbe6e3;--muted:#5a6b78;--red:#b42318;--ok:#137333}
   *{box-sizing:border-box}
@@ -492,8 +502,8 @@ function genCert(){
 }
 function shareCourse(){
   const url=location.href.split("#")[0];
-  const text="I am learning presales with the Presales Course by RoleBasedTraining.in.";
-  if(navigator.share){ navigator.share({title:COURSE.title,text,url}).catch(()=>{}); return; }
+  const text="Presales Masterclass: Recorded + Live Training\n7 modules, 47 lessons, final exam and certificate. Qualification, cloud adoption, DC design and sizing, RFP and pricing. Lesson 1 is free.";
+  if(navigator.share){ navigator.share({title:"Presales Masterclass: Recorded + Live Training",text,url}).catch(()=>{}); return; }
   navigator.clipboard?.writeText(url+"\n"+text).then(()=>alert("Link copied. You can paste it anywhere."));
 }
 
