@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Presales Course | RoleBasedTraining.in</title>
+<style>
+  :root{--ink:#09243b;--mint:#92e9d7;--mint2:#2fb8a0;--paper:#f4f8f7;--line:#dbe6e3;--muted:#5a6b78;--red:#b42318;--ok:#137333}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--paper);color:var(--ink);line-height:1.55}
+  header{background:var(--ink);color:#fff;padding:16px 24px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5}
+  .brand{font-weight:800;cursor:pointer}
+  .brand span{color:var(--mint)}
+  .progress{flex:1;min-width:200px;max-width:360px}
+  .progress small{display:block;opacity:.85;margin-bottom:6px;font-size:.85rem}
+  .bar{height:8px;background:rgba(255,255,255,.18);border-radius:99px;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:var(--mint);transition:width .4s}
+  .hbtns{display:flex;gap:8px;flex-wrap:wrap}
+  .wrap{display:grid;grid-template-columns:300px 1fr;gap:28px;max-width:1200px;margin:0 auto;padding:28px 20px 60px}
+  nav{position:sticky;top:90px;align-self:start;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;max-height:calc(100vh - 110px);overflow:auto}
+  nav h4{margin:14px 0 6px;font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+  nav h4:first-of-type{margin-top:2px}
+  nav .grp{font-size:.78rem;font-weight:700;color:var(--ink);margin:12px 0 2px 8px;opacity:.75}
+  .grp2{margin:12px 0 4px;font-size:.9rem;color:var(--ink)}
+  nav a{display:flex;gap:8px;padding:6px 8px;border-radius:8px;text-decoration:none;color:var(--ink);font-size:.92rem;cursor:pointer}
+  nav a:hover{background:var(--paper)}
+  nav a.on{background:var(--mint);font-weight:700}
+  nav a.done::before{content:"✓";color:var(--mint2);font-weight:800}
+  nav a:not(.done)::before{content:"○";color:var(--muted)}
+  nav a.overview::before{content:"⌂";color:var(--muted)}
+  #search{margin:0 0 10px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:26px 28px;margin-bottom:18px}
+  h1{font-size:1.6rem;margin:0 0 6px}
+  h2{font-size:1.25rem;margin:0 0 8px}
+  h3{font-size:1.05rem;margin:18px 0 6px}
+  .muted{color:var(--muted)}
+  .tag{display:inline-block;font-size:.78rem;background:var(--paper);border:1px solid var(--line);border-radius:99px;padding:2px 10px;margin-right:6px;color:var(--muted)}
+  .btn{display:inline-block;background:var(--ink);color:#fff;border:0;border-radius:10px;padding:10px 18px;font-weight:700;cursor:pointer;text-decoration:none;font-size:.95rem;font-family:inherit}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+  .btn.mint{background:var(--mint2)}
+  .btn.sm{padding:7px 12px;font-size:.85rem}
+  .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+  .mod{border-left:4px solid var(--mint2);padding:4px 0 4px 16px;margin:18px 0}
+  .mod ul{margin:8px 0 0;padding-left:18px}
+  .mod li{margin:3px 0}
+  .modprog{font-size:.85rem;color:var(--muted);margin-top:4px}
+  .navrow{display:flex;justify-content:space-between;gap:10px;margin-top:18px;flex-wrap:wrap}
+  .hidden{display:none !important}
+  .video{position:relative;padding-top:56.25%;border-radius:12px;overflow:hidden;background:#000;margin:6px 0 4px}
+  .video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  input,select,textarea{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:8px;font:inherit;margin:4px 0 12px;background:#fff}
+  label{font-weight:600;font-size:.9rem}
+  textarea{min-height:70px}
+  .err{color:var(--red);font-size:.9rem}
+  pre{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px;white-space:pre-wrap;word-break:break-word;font-size:.8rem;max-height:260px;overflow:auto}
+  .resItem{display:block;padding:6px 0;font-size:.95rem}
+  .qq{font-weight:700;margin:14px 0 6px}
+  .opt{display:block;font-weight:400;padding:4px 0;cursor:pointer}
+  .opt input{width:auto;margin:0 8px 0 0}
+  .score{font-weight:800;margin-top:12px}
+  .ok{color:var(--ok)} .bad{color:var(--red)}
+  details{border-bottom:1px solid var(--line);padding:10px 0}
+  summary{cursor:pointer;font-weight:700}
+  .qitem{border-top:1px solid var(--line);padding:10px 0}
+  .qitem .who{font-size:.8rem;color:var(--muted)}
+  #navToggle{display:none;width:100%;margin-bottom:10px}
+  .cert{border:6px double var(--mint2);border-radius:10px;padding:40px 36px;text-align:center;background:#fff}
+  .cert .k{letter-spacing:.2em;text-transform:uppercase;font-size:.8rem;color:var(--muted)}
+  .cert .n{font-size:2rem;font-weight:800;margin:14px 0;border-bottom:2px solid var(--line);display:inline-block;padding:0 20px 6px}
+  .cert .t{font-size:1.4rem;font-weight:800;color:var(--ink)}
+  .cert .s{margin-top:18px;font-size:.92rem;color:var(--muted)}
+  @media (max-width:860px){.wrap{grid-template-columns:1fr}nav{position:static;max-height:none}#navToggle{display:block}#navList.collapsed{display:none}}
+  @media print{
+    body *{visibility:hidden}
+    #certBox, #certBox *{visibility:visible}
+    #certBox{position:absolute;left:0;top:0;width:100%}
+    .card{border:0;box-shadow:none}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand" id="homeBrand">Presales <span>Course</span></div>
+  <div class="progress">
+    <small id="progTxt">0 of 0 lessons done</small>
+    <div class="bar"><i id="progBar"></i></div>
+  </div>
+  <div class="hbtns">
+    <button class="btn ghost sm" id="examHeaderBtn">Final exam</button>
+    <button class="btn ghost sm" id="certHeaderBtn">Certificate</button>
+    <span id="whoami" class="muted" style="font-size:.85rem"></span>
+    <button class="btn ghost sm" id="authBtn">Sign in</button>
+    <button class="btn ghost sm hidden" id="adminBtn">Admin</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav>
+    <input id="search" placeholder="Search lessons…">
+    <button class="btn ghost" id="navToggle">Show / hide lessons</button>
+    <div id="navList" class="collapsed"></div>
+  </nav>
+
+  <main>
+    <section id="viewOverview">
+      <div class="card">
+        <h1 id="courseTitle"></h1>
+        <p class="muted" id="courseIntro"></p>
+        <div id="courseStats"></div>
+        <div class="btns">
+          <button class="btn" id="startBtn">Start course</button>
+          <button class="btn ghost" id="resumeBtn">Continue where I stopped</button>
+          <button class="btn ghost" id="shareBtn">Share this course</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>High-level discussion</h2>
+        <div id="discussion"></div>
+      </div>
+      <div class="card">
+        <h2>What you will learn</h2>
+        <div id="modules"></div>
+      </div>
+      <div class="card">
+        <h2>FAQ</h2>
+        <div id="faq"></div>
+      </div>
+    </section>
+
+    <section id="viewLesson" class="hidden">
+      <div class="card">
+        <div class="muted" id="lessonModule" style="font-size:.9rem"></div>
+        <h1 id="lessonTitle"></h1>
+        <div id="lessonTags"></div>
+        <div class="video"><iframe id="player" title="Lesson video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
+        <div class="btns">
+          <a class="btn ghost" id="ytBtn" target="_blank" rel="noopener">Open on YouTube ↗</a>
+          <button class="btn mint" id="doneBtn">Mark as done</button>
+        </div>
+        <h3>About this lesson</h3>
+        <p id="lessonDesc"></p>
+        <div id="impactBlock"><h3>Why it matters</h3><p id="lessonImpact"></p></div>
+        <div class="navrow">
+          <button class="btn ghost" id="prevBtn">← Previous</button>
+          <button class="btn" id="nextBtn">Next lesson →</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">Resources</h3>
+        <div id="resList"></div>
+        <h3>My notes</h3>
+        <textarea id="noteBox" placeholder="Write your notes for this lesson…" style="min-height:100px"></textarea>
+        <div class="btns"><button class="btn ghost" id="noteSave">Save notes</button><span class="muted" id="noteMsg"></span></div>
+      </div>
+      <div class="card">
+        <h2>Questions about this lesson</h2>
+        <p class="muted" style="font-size:.9rem">Your question is saved in this browser for now. A shared Q&amp;A that the trainer can answer for everyone comes with login.</p>
+        <textarea id="qBox" placeholder="Type your question…"></textarea>
+        <div class="btns"><button class="btn ghost" id="qAsk">Post question</button><span class="err" id="qErr"></span></div>
+        <div id="qList"></div>
+      </div>
+      <div class="card hidden" id="quizCard"></div>
+    </section>
+
+    <section id="viewExam" class="hidden">
+      <div class="card">
+        <h1>Final exam</h1>
+        <p class="muted">10 questions picked at random from all modules. Pass mark: 70%. Mark all lessons done and pass this exam to get your certificate.</p>
+        <div id="examStatus" class="muted"></div>
+        <div id="examBody"></div>
+      </div>
+    </section>
+
+    <section id="viewCert" class="hidden">
+      <div class="card" id="certLocked"></div>
+      <div class="card" id="certControls">
+        <h2>Your certificate</h2>
+        <label>Name as it should appear on the certificate</label>
+        <input id="certName" placeholder="Your full name">
+        <div class="err" id="certErr"></div>
+        <div class="btns">
+          <button class="btn" id="certGen">Generate certificate</button>
+          <button class="btn ghost" id="certPrint">Print / save as PDF</button>
+          <button class="btn ghost" id="certShare">Share</button>
+        </div>
+      </div>
+      <div class="card" id="certBox"></div>
+    </section>
+
+    <section id="viewLogin" class="hidden">
+      <div class="card">
+        <h1>Sign in to continue</h1>
+        <p class="muted" id="loginWhy">The course content, videos and exams are for enrolled students. Sign in with the Google account your enrolment was made with.</p>
+        <div class="btns">
+          <button class="btn" id="googleBtn">Sign in with Google</button>
+          <button class="btn ghost hidden" id="logoutBtn">Sign out</button>
+        </div>
+        <div class="err" id="loginMsg" style="margin-top:12px"></div>
+        <p class="muted" style="font-size:.9rem;margin-top:18px">You can read the full syllabus and course overview without signing in.</p>
+      </div>
+    </section>
+
+    <section id="viewAdmin" class="hidden">
+      <div class="card">
+        <h2>Add a video</h2>
+        <p class="muted">Adds a lesson in this browser. Saving to the course file is not connected yet, so copy the JSON below to keep it.</p>
+        <label>YouTube link or video ID</label>
+        <input id="addUrl" placeholder="https://www.youtube.com/watch?v=...">
+        <label>Lesson title</label>
+        <input id="addTitle">
+        <label>Module</label>
+        <select id="addModule"></select>
+        <label>Description</label>
+        <textarea id="addDesc"></textarea>
+        <label>Resource link (optional)</label>
+        <input id="addRes" placeholder="https://...">
+        <div class="err" id="addErr"></div>
+        <div class="btns">
+          <button class="btn" id="addBtn">Add lesson</button>
+          <button class="btn ghost" id="copyBtn">Copy course JSON</button>
+        </div>
+        <h3>Current course JSON</h3>
+        <pre id="jsonOut"></pre>
+      </div>
+      <div class="card">
+        <h2>Resources for a lesson</h2>
+        <p class="muted">Add Word, Excel, PDF or any other file to a lesson. You can add several files to the same lesson. Paste the file's link (Google Drive, OneDrive or GitHub). Students see these in the lesson's Resources section.</p>
+        <label>Lesson</label>
+        <select id="resLesson"></select>
+        <div id="resAdminList"></div>
+        <h3>Add a file</h3>
+        <label>Title shown to students</label>
+        <input id="resTitle" placeholder="e.g. BoQ template (Excel)">
+        <label>File link</label>
+        <input id="resUrl" placeholder="https://...">
+        <label>Type</label>
+        <select id="resType">
+          <option value="auto">Detect from link</option>
+          <option value="word">Word (.doc, .docx)</option>
+          <option value="excel">Excel (.xls, .xlsx, .csv)</option>
+          <option value="pdf">PDF</option>
+          <option value="other">Other</option>
+        </select>
+        <div class="err" id="resErr"></div>
+        <div class="btns"><button class="btn" id="resAdd">Add file to lesson</button></div>
+      </div>
+      <div class="card">
+        <h2>Course data in Firestore (students read this after sign-in)</h2>
+        <p class="muted">Save the course with video IDs, quizzes and resources to Firestore. Students get it only after they sign in and are active. First time only: paste the full course JSON below and save.</p>
+        <textarea id="admPaste" style="min-height:120px" placeholder="Paste full course JSON here (first time only)"></textarea>
+        <div class="btns">
+          <button class="btn ghost" id="admLoadPaste">Use pasted JSON</button>
+          <button class="btn" id="admSave">Save course to Firestore</button>
+        </div>
+        <div class="err" id="admMsg"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script>
+let COURSE = {"title": "Presales Course: From Presales Basics to Commercial Proposals", "intro": "A structured presales course covering qualification, cloud adoption, data centre design and sizing, managed services, RFP and bid management, and commercials. Work through the modules in order, or jump to any lesson. Each lesson opens its video on YouTube.", "modules": [{"id": "1", "title": "Foundations of Presales", "summary": "Learn what presales is, how it works alongside sales, and how a presales engineer adds value before a customer signs.", "detail": "Presales is where technical credibility turns into a won deal. This module gives the foundation: the role, the sales lifecycle, the qualification logic, and a realistic day in the job. Learners who skip it struggle with every later module, because each sizing, RFP or costing decision depends on understanding how a deal is shaped.", "lessons": [{"order": 1, "youtubeId": "locked-1", "title": "What Is Presales in the IT Industry", "description": "Introduces the presales role, its place in the IT sales cycle, and the skills it demands. Important as the starting point: learners need the role defined before they can learn its tools.", "impact": "", "group": null, "resources": []}, {"order": 2, "youtubeId": "locked-2", "title": "Understanding the Sales and Presales Ecosystem", "description": "Explains the roles of sales, presales, account management, solution architecture and bid management, and how they collaborate to win business. Its impact is alignment: teams that know each other's role avoid handoff failures.", "impact": "", "group": null, "resources": []}, {"order": 3, "youtubeId": "locked-3", "title": "Sales Strategy and the BANT Framework", "description": "Compares a sales-led approach with BANT-based qualification. Significant because it sets how a presales engineer decides where to invest technical effort.", "impact": "", "group": null, "resources": []}, {"order": 4, "youtubeId": "locked-4", "title": "A Presales Engineer's Day in the Life", "description": "A practical view of the daily work: customer calls, requirement gathering, design, proposals and internal coordination. Useful for setting realistic expectations and for seeing how each module fits into the job.", "impact": "", "group": null, "resources": []}]}, {"id": "2", "title": "Qualifying Opportunities and Discovering Real Needs", "summary": "Decide which opportunities deserve effort, and ask the questions that uncover what the customer actually needs.", "detail": "Most lost time in presales comes from pursuing weak deals or designing for assumed requirements. This module teaches a disciplined approach: qualify with BANT, make a bid or no-bid decision, and run discovery before any BoQ is drafted. The impact is direct: fewer wasted proposals and solutions that match real needs.", "lessons": [{"order": 5, "youtubeId": "locked-5", "title": "How to Identify a Qualified Lead", "description": "Shows how to separate a genuine opportunity from an enquiry, using budget, authority, need and timeline signals. Its impact is saving time: effort goes only where a deal is realistic.", "impact": "", "group": null, "resources": []}, {"order": 6, "youtubeId": "locked-6", "title": "Deal and Opportunity Qualification: BANT and Bid/No-Bid", "description": "Covers the bid or no-bid decision in detail, with criteria for viability and effort. Significant because a wrong bid decision either wastes a large team's effort or misses a winnable deal.", "impact": "", "group": null, "resources": []}, {"order": 7, "youtubeId": "locked-7", "title": "Ask Before You Assume: Customer Discovery", "description": "Explains why discovery questions must come before any solution or BoQ, and what to validate with the customer. This is one of the most common causes of wrong designs, so its impact on accuracy and trust is high.", "impact": "", "group": null, "resources": []}]}, {"id": "3", "title": "Cloud Adoption Strategy and Case Building", "summary": "Understand the cloud adoption journey and build a presales case around a real retail cloud migration.", "detail": "Customers rarely move to cloud in one step. This module explains the Cloud Adoption Framework and the phases of adoption, then applies them to the Big Bazaar retail case in two parts. It shows how to assess a business, identify workloads and frame a migration approach that a customer can accept.", "lessons": [{"order": 8, "youtubeId": "locked-8", "title": "CAF (Cloud Adoption Framework) Understanding", "description": "Introduces the framework's phases and principles and how they guide a cloud journey. It gives presales a structured language for discussing strategy with customers.", "impact": "", "group": null, "resources": []}, {"order": 9, "youtubeId": "locked-9", "title": "Cloud Adoption Phases Explained", "description": "Walks through strategy, planning, migration and optimisation as distinct stages. Important because each phase creates different presales deliverables and pricing.", "impact": "", "group": null, "resources": []}, {"order": 10, "youtubeId": "locked-10", "title": "Cloud Adoption: Presales Session", "description": "A recorded presales session on running a cloud adoption engagement. Practical value: it shows how theory is applied in a real discussion with a customer.", "impact": "", "group": null, "resources": []}, {"order": 11, "youtubeId": "locked-11", "title": "Cloud Adoption: Part 2", "description": "Continues the cloud adoption discussion with further detail on planning and execution. Useful for building on the earlier phases.", "impact": "", "group": null, "resources": []}, {"order": 12, "youtubeId": "locked-12", "title": "Big Bazaar Cloud Case Study: Part 1", "description": "Works through a retail business's cloud transformation: business scenario, infrastructure challenges, discovery and the initial approach. Shows how a presales case begins.", "impact": "", "group": null, "resources": []}, {"order": 13, "youtubeId": "locked-13", "title": "Big Bazaar Cloud Case Study: Part 2", "description": "Continues the case with workloads, planning and the proposal. Shows how the approach becomes a concrete offer.", "impact": "", "group": null, "resources": []}, {"order": 14, "youtubeId": "locked-14", "title": "Cloud Adoption Case Study: Big Bazaar, Part 1 (Alternate)", "description": "A second recording of the Big Bazaar part 1 case, covering the same business scenario and discovery. Useful for comparison; may overlap with lesson 12.", "impact": "", "group": null, "resources": []}]}, {"id": "4", "title": "Data Centre Design, Sizing and Disaster Recovery", "summary": "Size compute, storage, network and power correctly, design a private data centre, and plan DR that meets RPO and RTO.", "detail": "This is the technical core of presales. Errors here cost money in two directions: over-sizing inflates the price and loses the deal, while under-sizing causes outages and damages trust. The module moves from virtual-to-physical sizing to rack, power, cooling and cabling decisions, then to contention, cost optimisation and three full case studies (ABC retail, healthcare and a hospital).", "lessons": [{"order": 15, "youtubeId": "locked-15", "title": "Virtual to Physical Sizing", "description": "Explains how to translate virtual workloads into physical server requirements, including CPU, memory and headroom. Important because it sets the hardware bill and the cost of the whole solution.", "impact": "", "group": "4A. Sizing fundamentals", "resources": []}, {"order": 16, "youtubeId": "locked-16", "title": "DC and DR Infrastructure Sizing: Part 1", "description": "Shows how an enterprise sizes DC and DR infrastructure step by step. Core skill: wrong sizing here changes price, power and rack counts across the whole project.", "impact": "", "group": "4A. Sizing fundamentals", "resources": []}, {"order": 17, "youtubeId": "locked-17", "title": "DC and DR Infrastructure Sizing: Part 2", "description": "Continues the sizing with the remaining components and calculations. Completes the method needed for a full DC and DR proposal.", "impact": "", "group": "4A. Sizing fundamentals", "resources": []}, {"order": 18, "youtubeId": "locked-18", "title": "Virtual to Physical Server Sizing (Alternate)", "description": "A second recording of the virtual-to-physical sizing lesson. Useful for reinforcement; may overlap with lesson 15.", "impact": "", "group": "4A. Sizing fundamentals", "resources": []}, {"order": 19, "youtubeId": "locked-19", "title": "DC and DR Sizing: Part 1 (Alternate)", "description": "A second recording of DC and DR sizing part 1. May overlap with lesson 16.", "impact": "", "group": "4A. Sizing fundamentals", "resources": []}, {"order": 20, "youtubeId": "locked-20", "title": "DC and DR Sizing: Part 2, Servers (Alternate)", "description": "A second recording of DC and DR sizing part 2, focused on servers. May overlap with lesson 17.", "impact": "", "group": "4A. Sizing fundamentals", "resources": []}, {"order": 21, "youtubeId": "locked-21", "title": "Private Data Centre Design", "description": "Covers the design of a private data centre for a customer, from requirements to architecture. Its impact is on every later decision: rack, power, network and cost all follow from this design.", "impact": "", "group": "4B. Data centre design, rack & power", "resources": []}, {"order": 22, "youtubeId": "locked-22", "title": "Private Data Centre Design (Alternate)", "description": "A second recording of the private data centre design lesson. Useful for reinforcement; may overlap with lesson 18.", "impact": "", "group": "4B. Data centre design, rack & power", "resources": []}, {"order": 23, "youtubeId": "locked-23", "title": "Private DC Bill of Material and Pricing (Training Session, 12 Dec)", "description": "Training recording on the bill of material for a private data centre: compute, virtualisation, storage, network, security, backup, rack, power and cooling. Also covers implementation services, how to price each item (quantity × unit price), and the basics of clustering, network path and management network. Important because the BoM is what the customer finally pays for.", "impact": "", "group": "4B. Data centre design, rack & power", "resources": []}, {"order": 24, "youtubeId": "locked-24", "title": "Data Centre Rack and Power Design: Part 1", "description": "Explains rack units (1U, 42U, 47U), equipment placement and power calculation from vendor datasheets. Significant because power and rack space drive facility cost and are often where proposals go wrong.", "impact": "", "group": "4B. Data centre design, rack & power", "resources": []}, {"order": 25, "youtubeId": "locked-25", "title": "Backup vs DR, Rack and Power, Cables (Training Session, 12 Dec)", "description": "Training recording covering the difference between backup and disaster recovery, RPO and RTO, and replication tools. Also covers rack units, UPS and power redundancy, cooling and airflow, and cable types (copper, DAC, AOC, fibre, SFP). Important because wrong DR or power assumptions cause outages the customer will remember.", "impact": "", "group": "4B. Data centre design, rack & power", "resources": []}, {"order": 26, "youtubeId": "locked-26", "title": "Data Centre Design Part 2: Live ABC Retail Case", "description": "Takes the ABC retail case through sizing, BoM, rack design and commercial costing in a live session. Shows how the pieces from earlier lessons come together in one proposal.", "impact": "", "group": "4B. Data centre design, rack & power", "resources": []}, {"order": 27, "youtubeId": "locked-27", "title": "Contention Ratio and Cost-Optimised Solution", "description": "Explains contention ratios and how to design for cost without losing performance. Impact: it is the main lever for a competitive price that still meets SLAs.", "impact": "", "group": "4C. Contention, cost & case studies", "resources": []}, {"order": 28, "youtubeId": "locked-28", "title": "Contention Ratio and Cost-Optimised Infrastructure (Alternate)", "description": "A second recording of the contention ratio lesson. May overlap with lesson 23.", "impact": "", "group": "4C. Contention, cost & case studies", "resources": []}, {"order": 29, "youtubeId": "locked-29", "title": "Healthcare Case: Discovery and Hardware Sizing", "description": "Shows discovery and hardware sizing for a healthcare DC and DR. Important because healthcare has strict availability and compliance needs that change the design.", "impact": "", "group": "4C. Contention, cost & case studies", "resources": []}, {"order": 30, "youtubeId": "locked-30", "title": "Healthcare Private Cloud: Discovery and Sizing", "description": "Covers discovery and sizing for a healthcare private cloud, with the requirements that change the architecture. Complements lesson 24.", "impact": "", "group": "4C. Contention, cost & case studies", "resources": []}, {"order": 31, "youtubeId": "locked-31", "title": "Hospital IT Infrastructure Design (Public Case)", "description": "Designs greenfield data centre and cloud infrastructure for a hospital, covering sizing, security, HA and backup. A useful public example of a complete end-to-end proposal.", "impact": "", "group": "4C. Contention, cost & case studies", "resources": []}]}, {"id": "5", "title": "Managed Services Sizing and Commercial Scope", "summary": "Size and scope a managed support service, including 24x7 coverage, so that it can be priced and delivered profitably.", "detail": "A managed service is a long contract, so an undersized or vaguely scoped one becomes a loss for years. This module covers how to size support effort, how to define the commercial scope clearly, and how the scope connects to SLAs and pricing.", "lessons": [{"order": 32, "youtubeId": "locked-32", "title": "24x7 Managed Support: Part 1, Sizing", "description": "Explains how cross-managed service support is sized. Important because support coverage (24x7) directly drives staffing cost and the price.", "impact": "", "group": null, "resources": []}, {"order": 33, "youtubeId": "locked-33", "title": "24x7 Managed Support Case: Part 2", "description": "Continues the managed support case study with the remaining sizing and planning. Shows the complete support scope.", "impact": "", "group": null, "resources": []}, {"order": 34, "youtubeId": "locked-34", "title": "Managed Service Sizing (Training Session)", "description": "Covers sizing a managed service: effort, skills and tooling. Impact: sets the service cost and the margin.", "impact": "", "group": null, "resources": []}, {"order": 35, "youtubeId": "locked-35", "title": "Managed Commercial Scope: Part 1", "description": "Explains how to define the commercial scope of a managed service so the customer and the provider agree on what is included. Prevents disputes and scope creep.", "impact": "", "group": null, "resources": []}]}, {"id": "6", "title": "RFP Response and Bid Management", "summary": "Read an RFP, respond to it completely and competitively, and learn from wins and losses.", "detail": "An RFP is a formal test of compliance and value. This module follows the lifecycle from receipt to submission, covers how to handle government and public-sector tenders, explains consortium bids, and closes with post-mortem analysis so that every bid, won or lost, improves the next one.", "lessons": [{"order": 36, "youtubeId": "locked-36", "title": "RFP Operational Lifecycle", "description": "Follows an RFP end to end: receipt, qualification, analysis, clarifications, response and submission. Important because it gives a repeatable process that protects bid quality and deadlines.", "impact": "", "group": null, "resources": []}, {"order": 37, "youtubeId": "locked-37", "title": "UP Electricity Board RFP, Simplified", "description": "Walks through a government RFP and its demo requirements in simpler terms. Useful for handling public-sector tenders, which have strict formats and evaluation rules.", "impact": "", "group": null, "resources": []}, {"order": 38, "youtubeId": "locked-38", "title": "What Is a Consortium in an RFP", "description": "Explains consortium bids: when partners combine, how roles are split and what the lead bidder is responsible for. Significant for large tenders that no single company can meet alone.", "impact": "", "group": null, "resources": []}, {"order": 39, "youtubeId": "locked-39", "title": "RFP Post-Mortem: Part 1", "description": "Analyses why enterprise deals are won or lost. Impact: turns each bid into a lesson, which raises the win rate over time.", "impact": "", "group": null, "resources": []}, {"order": 40, "youtubeId": "locked-40", "title": "RFP Post-Mortem: Part 2", "description": "Continues the post-mortem analysis with further case reviews. Completes the learning loop for bid teams.", "impact": "", "group": null, "resources": []}, {"order": 41, "youtubeId": "locked-41", "title": "Bid Management: Part 1", "description": "Introduces the bid management process, roles and governance. Foundation for running bids to deadline and quality.", "impact": "", "group": null, "resources": []}, {"order": 42, "youtubeId": "locked-42", "title": "Bid Management: Day 1 (Training Session)", "description": "A training day on bid management practice. Practical value: a live walk-through of how a bid team works.", "impact": "", "group": null, "resources": []}, {"order": 43, "youtubeId": "locked-43", "title": "Bid Management: Day 2 (Training Session)", "description": "Continues the bid management training with the next steps in the process. Useful for building a repeatable bid routine.", "impact": "", "group": null, "resources": []}, {"order": 44, "youtubeId": "locked-44", "title": "Bid Management: Part 2, RFP Analysis and Compliance", "description": "Covers RFP analysis, the compliance matrix and the clarification process. Important because missing a mandatory requirement can disqualify a bid, regardless of the solution quality.", "impact": "", "group": null, "resources": []}]}, {"id": "7", "title": "Manpower Estimation, Licensing and Pricing", "summary": "Estimate manpower and FTE, understand licensing models, and turn them into a credible commercial proposal.", "detail": "Price is where the customer judges the whole proposal. This module shows how to estimate effort and FTE for a project or managed service, and how software licensing models change the total cost. Clear commercials protect margin and build customer trust.", "lessons": [{"order": 45, "youtubeId": "locked-45", "title": "Manpower Estimation: Part 1", "description": "Explains how to estimate manpower for IT infrastructure, cloud and managed services. Impact: the largest part of many services contracts is people, so this estimate shapes the price.", "impact": "", "group": null, "resources": []}, {"order": 46, "youtubeId": "locked-46", "title": "Manpower Estimation: Part 2, FTE Calculation", "description": "Covers FTE calculation and resource planning, including L1, L2 and L3 support and shift-based coverage. Completes the method for converting workload into a staffing plan and cost.", "impact": "", "group": null, "resources": []}, {"order": 47, "youtubeId": "locked-47", "title": "Licensing Model and Pricing", "description": "Explains how software licensing models change total cost and how to price them in a proposal. Important because licensing is often a large, hard-to-reverse cost commitment.", "impact": "", "group": null, "resources": []}]}], "discussion": ["Presales is the bridge between a customer's problem and a deal the business can win and deliver. This course follows that path in the order a presales engineer actually works: first deciding which opportunities deserve effort, then understanding the customer's need, then designing and sizing a solution, then pricing it, and finally responding to formal tenders.", "The modules build on each other. Qualification and discovery (Module 2) decide the scope that every later module depends on. Cloud adoption (Module 3) gives the strategic frame. Data centre design, sizing and DR (Module 4) is the technical core, where most cost and most risk sit. Managed services (Module 5) and RFP and bid management (Module 6) turn the design into a contract. Commercials and manpower (Module 7) make the whole proposal credible on price.", "Each lesson links to a YouTube video. Some are short explainers, some are full case studies, and some are recorded training sessions. The training sessions show how the material is discussed live, including questions that learners raise. The lesson notes say why each topic matters in a real deal.", "Use this course in two ways. Learners new to presales should follow it from Module 1 to Module 7. Experienced engineers can jump to the module they need, such as sizing for Module 4 or bid compliance for Module 6."], "faq": [{"q": "Who is this course for?", "a": "Sales engineers, presales and solution architects, and anyone who wants to learn how IT deals are qualified, designed, priced and bid."}, {"q": "Do I need prior experience?", "a": "Basic IT knowledge helps. The course starts with the role itself and builds up step by step."}, {"q": "How do I track my progress?", "a": "Mark each lesson as done. Progress is saved in your browser for now. Login with sync across devices comes later."}, {"q": "What do I need to get the certificate?", "a": "Mark all lessons as done and pass the final exam with at least 70%."}, {"q": "Can I retake the final exam?", "a": "Yes, as many times as you like. Each attempt uses 10 new questions picked at random."}, {"q": "Where are the videos hosted?", "a": "On YouTube. Each lesson plays on the page, and you can also open it on YouTube."}, {"q": "Can I ask questions?", "a": "Yes, use the question box on each lesson. For now, questions are saved in your browser only. A shared Q&A is coming with login."}, {"q": "What name appears on the certificate?", "a": "The name you enter when you generate it. Check the spelling before you print or share."}]};
+const KEY_DONE="presales-course-done-v1", KEY_EXTRA="presales-course-added-v1", KEY_NOTES="presales-course-notes-v1";
+const KEY_QA="presales-course-qa-v1", KEY_FINAL="presales-course-final-v1", KEY_NAME="presales-course-name-v1";
+const KEY_CERTID="presales-course-certid-v1", KEY_CERTDATE="presales-course-certdate-v1";
+const PASS=70, EXAM_N=10;
+
+let extra=JSON.parse(localStorage.getItem(KEY_EXTRA)||"[]");
+COURSE.modules.forEach(m=>m.lessons.forEach(l=>l.module=m));
+extra.forEach(x=>{ const m=COURSE.modules.find(m=>m.id===x.moduleId); if(m){ x.lesson.module=m; m.lessons.push(x.lesson); } });
+function allLessons(){ return COURSE.modules.flatMap(m=>m.lessons); }
+function doneSet(){ return new Set(jget("presales-course-done-v1",[])); }
+function saveDone(s){ localStorage.setItem(KEY_DONE, JSON.stringify([...s])); }
+function jget(k,def){ try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?def:v; }catch(e){ return def; } }
+function esc(s){ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function ytUrl(id){ return "https://www.youtube.com/watch?v="+encodeURIComponent(id); }
+function embedUrl(id){ return "https://www.youtube-nocookie.com/embed/"+encodeURIComponent(id)+"?rel=0"; }
+function parseId(input){
+  const s=(input||"").trim();
+  const m=s.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([A-Za-z0-9_-]{11})/);
+  if(m) return m[1];
+  return /^[A-Za-z0-9_-]{11}$/.test(s) ? s : null;
+}
+function examPool(){ return COURSE.modules.flatMap(m=>(m.quiz||[]).map(q=>({q:q.q,options:q.options,answer:q.answer,module:m.title}))); }
+function finalState(){ return jget(KEY_FINAL,null); }
+function courseComplete(){ const d=doneSet(); return allLessons().every(l=>d.has(l.youtubeId)); }
+function certEligible(){ const f=finalState(); return courseComplete() && !!(f && f.passed); }
+
+let current=null;
+function show(view){
+  ["viewOverview","viewLesson","viewExam","viewCert","viewAdmin","viewLogin"].forEach(v=>document.getElementById(v).classList.toggle("hidden", v!==view));
+  window.scrollTo(0,0);
+}
+
+function renderHeader(){
+  document.getElementById("courseTitle").textContent=COURSE.title;
+  document.getElementById("courseIntro").textContent=COURSE.intro;
+  const L=allLessons(), d=doneSet(), n=L.filter(l=>d.has(l.youtubeId)).length;
+  document.getElementById("progTxt").textContent=`${n} of ${L.length} lessons done`;
+  document.getElementById("progBar").style.width=(L.length?n/L.length*100:0)+"%";
+  document.getElementById("courseStats").innerHTML=`<span class="tag">${COURSE.modules.length} modules</span><span class="tag">${L.length} lessons</span><span class="tag">Final exam: ${EXAM_N} questions, pass ${PASS}%</span>`;
+}
+function renderNav(){
+  const d=doneSet();
+  let h=`<a class="overview" data-go="overview">Course overview</a>`;
+  COURSE.modules.forEach(m=>{
+    h+=`<h4>${esc(m.title)}</h4>`; let g=null;
+    m.lessons.forEach(l=>{
+      if(l.group && l.group!==g){ g=l.group; h+=`<div class="grp">${esc(g)}</div>`; }
+      h+=`<a class="${d.has(l.youtubeId)?"done":""} ${current===l.youtubeId?"on":""}" data-lesson="${esc(l.youtubeId)}">${esc(l.order)}. ${esc(l.title)}</a>`;
+    });
+  });
+  document.getElementById("navList").innerHTML=h;
+  applySearch();
+}
+function modDone(m){ const d=doneSet(); return m.lessons.filter(l=>d.has(l.youtubeId)).length; }
+function overviewLessons(m){
+  let html="", g=null, open=false;
+  m.lessons.forEach(l=>{
+    if(l.group && l.group!==g){ if(open) html+="</ul>"; g=l.group; html+=`<h4 class="grp2">${esc(g)}</h4><ul>`; open=true; }
+    else if(!open){ html+="<ul>"; open=true; }
+    html+=`<li>${esc(l.order)}. ${esc(l.title)}</li>`;
+  });
+  return html+(open?"</ul>":"");
+}
+function renderOverview(){
+  document.getElementById("discussion").innerHTML=(COURSE.discussion||[]).map(p=>`<p>${esc(p)}</p>`).join("");
+  document.getElementById("modules").innerHTML=COURSE.modules.map(m=>`
+    <div class="mod">
+      <h3>${esc(m.title)}</h3>
+      <div class="modprog">${modDone(m)} of ${m.lessons.length} lessons done</div>
+      <div class="muted" style="font-size:.92rem">${esc(m.summary)}</div>
+      <p style="margin:8px 0">${esc(m.detail)}</p>
+      ${overviewLessons(m)}
+    </div>`).join("");
+  document.getElementById("faq").innerHTML=(COURSE.faq||[]).map(f=>`<details><summary>${esc(f.q)}</summary><p style="margin:8px 0 0">${esc(f.a)}</p></details>`).join("");
+}
+function notes(){ return jget(KEY_NOTES,{}); }
+function qa(){ return jget(KEY_QA,{}); }
+
+function openLesson(id){
+  const L=allLessons(), idx=L.findIndex(l=>l.youtubeId===id);
+  if(idx<0) return;
+  if(!hasAccess){ showLogin("Sign in with Google to open this lesson."); return; }
+  current=id; const l=L[idx];
+  document.getElementById("lessonModule").textContent=l.module.title;
+  document.getElementById("lessonTitle").textContent=`${l.order}. ${l.title}`;
+  document.getElementById("lessonTags").innerHTML=`<span class="tag">Lesson ${l.order} of ${L.length}</span>${l.group?`<span class="tag">${esc(l.group)}</span>`:""}`;
+  document.getElementById("player").src=embedUrl(l.youtubeId);
+  document.getElementById("ytBtn").href=ytUrl(l.youtubeId);
+  document.getElementById("lessonDesc").textContent=l.description||"";
+  document.getElementById("lessonImpact").textContent=l.impact||"";
+  document.getElementById("impactBlock").classList.toggle("hidden",!l.impact);
+  document.getElementById("doneBtn").textContent=doneSet().has(l.youtubeId)?"✓ Done (click to undo)":"Mark as done";
+  document.getElementById("prevBtn").disabled=idx===0;
+  document.getElementById("nextBtn").disabled=idx===L.length-1;
+  document.getElementById("nextBtn").textContent=idx===L.length-1?"End of course":"Next lesson →";
+  document.getElementById("resList").innerHTML=(l.resources&&l.resources.length)
+    ? l.resources.map(r=>{ const ty=r.type||detectType(r.url); return `<a class="resItem" href="${esc(r.url)}" target="_blank" rel="noopener">${TYPE_ICON[ty]||"📄"} ${esc(r.title)} <span class="muted">(${esc(TYPE_LABEL[ty]||"File")})</span> ↗</a>`; }).join("")
+    : '<span class="muted">No resources added for this lesson yet.</span>';
+  document.getElementById("noteBox").value=notes()[id]||"";
+  document.getElementById("noteMsg").textContent="";
+  document.getElementById("qBox").value=""; document.getElementById("qErr").textContent="";
+  renderQaList();
+  const mod=l.module, isLast=mod.lessons[mod.lessons.length-1].youtubeId===id;
+  renderModuleQuiz(mod,isLast);
+  show("viewLesson"); renderNav();
+  history.replaceState(null,"","#"+id);
+}
+function renderQaList(){
+  const items=qa()[current]||[];
+  document.getElementById("qList").innerHTML=items.length
+    ? items.map(q=>`<div class="qitem">${esc(q.text)}<div class="who">Saved ${esc(q.at)} · in this browser only</div></div>`).join("")
+    : '<p class="muted">No questions yet for this lesson.</p>';
+}
+function nextLesson(delta){ const L=allLessons(); const j=L.findIndex(l=>l.youtubeId===current)+delta; if(j>=0&&j<L.length) openLesson(L[j].youtubeId); }
+function firstUndone(){ const d=doneSet(); return allLessons().find(l=>!d.has(l.youtubeId))||allLessons()[0]; }
+
+function renderModuleQuiz(mod,isLast){
+  const card=document.getElementById("quizCard");
+  if(!isLast||!mod.quiz||!mod.quiz.length){ card.classList.add("hidden"); card.innerHTML=""; return; }
+  card.classList.remove("hidden");
+  card.innerHTML=`<h2>Module check: ${esc(mod.title)}</h2><p class="muted">Check what you learned in this module. Your score is not saved.</p>`+
+    quizHTML("m",mod.quiz)+`<div class="btns"><button class="btn" id="mQuizCheck">Check answers</button></div><div id="mQuizOut"></div>`;
+  document.getElementById("mQuizCheck").onclick=()=>{ document.getElementById("mQuizOut").innerHTML=gradeQuiz("m",mod.quiz).html; };
+}
+function quizHTML(prefix,qs){
+  return qs.map((q,i)=>`<div class="qq">${i+1}. ${esc(q.q)}</div>`+
+    q.options.map((o,j)=>`<label class="opt"><input type="radio" name="${prefix}${i}" value="${j}">${esc(o)}</label>`).join("")).join("");
+}
+function gradeQuiz(prefix,qs){
+  let s=0, html="";
+  qs.forEach((q,i)=>{
+    const sel=document.querySelector(`input[name="${prefix}${i}"]:checked`);
+    const ok=!!sel && +sel.value===q.answer; if(ok) s++;
+    html+=`<div class="qq ${ok?"ok":"bad"}">${i+1}. ${ok?"Correct":"Not quite"}${ok?"":" — correct answer: "+esc(q.options[q.answer])}</div>`;
+  });
+  return {score:s,total:qs.length,pct:Math.round(s/qs.length*100),html:`<div class="score">Score: ${s} of ${qs.length}</div>`+html};
+}
+
+function pickExam(){
+  const pool=examPool();
+  for(let i=pool.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [pool[i],pool[j]]=[pool[j],pool[i]]; }
+  return pool.slice(0,EXAM_N);
+}
+let examQs=null;
+function renderExamIntro(){
+  const f=finalState();
+  const lines=[courseComplete()?"✓ All lessons done":"○ Mark all lessons done first",
+    f&&f.passed?`✓ Passed on ${esc(f.at)} with ${f.pct}%`:(f?`Last attempt: ${f.pct}%. You can try again.`:"Not attempted yet")];
+  document.getElementById("examStatus").innerHTML=lines.join("<br>");
+  document.getElementById("examBody").innerHTML=`<div class="btns"><button class="btn" id="examStart">${f?"Start a new attempt":"Start final exam"}</button></div>`;
+  document.getElementById("examStart").onclick=startExam;
+}
+function startExam(){
+  examQs=pickExam();
+  document.getElementById("examBody").innerHTML=quizHTML("e",examQs)+`<div class="btns"><button class="btn" id="examSubmit">Submit exam</button></div><div id="examOut"></div>`;
+  document.getElementById("examSubmit").onclick=()=>{
+    const r=gradeQuiz("e",examQs);
+    const passed=r.pct>=PASS;
+    const prev=finalState();
+    if(passed || !(prev&&prev.passed)){
+      localStorage.setItem(KEY_FINAL, JSON.stringify({passed:passed||!!(prev&&prev.passed), pct:r.pct, at:new Date().toLocaleDateString("en-IN")}));
+    }
+    document.getElementById("examOut").innerHTML=r.html+`<div class="score ${passed?"ok":"bad"}">${passed?"Passed. Your certificate is ready once all lessons are done.":"Not passed (need "+PASS+"%). You can try again."}</div>`;
+    renderHeader(); renderNav(); renderExamIntro();
+  };
+}
+
+function renderCert(){
+  const L=allLessons().length, d=doneSet().size, f=finalState();
+  const lock=document.getElementById("certLocked");
+  if(!certEligible()){
+    lock.innerHTML=`<h2>Certificate locked</h2><p class="muted">To get your certificate:</p>
+      <p>${courseComplete()?"✓":"○"} Mark all ${L} lessons as done (${Math.min(d,L)} done now)<br>${f&&f.passed?"✓":"○"} Pass the final exam with ${PASS}% or more</p>`;
+    document.getElementById("certControls").classList.add("hidden");
+    document.getElementById("certBox").innerHTML="";
+    return;
+  }
+  lock.innerHTML=`<h2>Congratulations</h2><p class="muted">You have completed the course and passed the final exam.</p>`;
+  document.getElementById("certControls").classList.remove("hidden");
+  document.getElementById("certName").value=localStorage.getItem(KEY_NAME)||"";
+  if(localStorage.getItem(KEY_CERTID)) renderCertBox();
+  else document.getElementById("certBox").innerHTML="";
+}
+function renderCertBox(){
+  document.getElementById("certBox").innerHTML=`
+    <div class="cert" id="certCard">
+      <div class="k">Certificate of Completion</div>
+      <p style="margin:18px 0 0">This certifies that</p>
+      <div class="n">${esc(localStorage.getItem(KEY_NAME)||"")}</div>
+      <p style="margin:0">has successfully completed</p>
+      <div class="t">Presales Course</div>
+      <p class="muted" style="margin:6px 0 0">including the final assessment</p>
+      <div class="s">Issued ${esc(localStorage.getItem(KEY_CERTDATE)||"")} · Certificate ID ${esc(localStorage.getItem(KEY_CERTID)||"")}<br>RoleBasedTraining.in · Trainer: Abhishek</div>
+    </div>`;
+}
+function genCert(){
+  const name=document.getElementById("certName").value.trim();
+  const err=document.getElementById("certErr"); err.textContent="";
+  if(name.length<3){ err.textContent="Please enter your full name."; return false; }
+  localStorage.setItem(KEY_NAME,name);
+  if(!localStorage.getItem(KEY_CERTID)){
+    localStorage.setItem(KEY_CERTID,"RBT-"+Date.now().toString(36).toUpperCase());
+    localStorage.setItem(KEY_CERTDATE,new Date().toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"}));
+  } else {
+    localStorage.setItem(KEY_NAME,name);
+  }
+  renderCertBox();
+  return true;
+}
+function shareCourse(){
+  const url=location.href.split("#")[0];
+  const text="I am learning presales with the Presales Course by RoleBasedTraining.in.";
+  if(navigator.share){ navigator.share({title:COURSE.title,text,url}).catch(()=>{}); return; }
+  navigator.clipboard?.writeText(url+"\n"+text).then(()=>alert("Link copied. You can paste it anywhere."));
+}
+
+function askQuestion(){
+  const t=document.getElementById("qBox").value.trim();
+  const err=document.getElementById("qErr");
+  if(t.length<5){ err.textContent="Please write a little more."; return; }
+  const all=qa(); all[current]=(all[current]||[]).concat([{text:t,at:new Date().toLocaleDateString("en-IN")}]);
+  localStorage.setItem(KEY_QA,JSON.stringify(all));
+  document.getElementById("qBox").value=""; err.textContent=""; renderQaList();
+}
+
+function applySearch(){
+  const q=(document.getElementById("search").value||"").toLowerCase().trim();
+  document.querySelectorAll("#navList a[data-lesson]").forEach(a=>{ a.style.display=(!q||a.textContent.toLowerCase().includes(q))?"":"none"; });
+}
+
+function exportJSON(){
+  return JSON.stringify({title:COURSE.title,intro:COURSE.intro,discussion:COURSE.discussion,faq:COURSE.faq,
+    modules:COURSE.modules.map(m=>({id:m.id,title:m.title,summary:m.summary,detail:m.detail,quiz:m.quiz||[],
+      lessons:m.lessons.map(l=>({order:l.order,youtubeId:l.youtubeId,title:l.title,description:l.description,impact:l.impact||"",group:l.group||null,resources:l.resources||[]}))}))},null,2);
+}
+const KEY_RES="presales-course-res-v1";
+function detectType(url){
+  const u=(url||"").toLowerCase().split("?")[0];
+  if(/\.(docx?|odt|rtf)$/.test(u)) return "word";
+  if(/\.(xlsx?|xlsm|csv|ods)$/.test(u)) return "excel";
+  if(/\.pdf$/.test(u)) return "pdf";
+  return "other";
+}
+const TYPE_LABEL={word:"Word",excel:"Excel",pdf:"PDF",other:"File"};
+const TYPE_ICON={word:"📘",excel:"📗",pdf:"📕",other:"📄"};
+function resMap(){ return jget(KEY_RES,{}); }
+function applySavedResources(){
+  const map=resMap();
+  allLessons().forEach(l=>{ if(map[l.youtubeId]) l.resources=map[l.youtubeId]; });
+}
+function renderResourceAdmin(){
+  const sel=document.getElementById("resLesson");
+  if(!sel.options.length){
+    sel.innerHTML=allLessons().map(l=>`<option value="${esc(l.youtubeId)}">${esc(l.order)}. ${esc(l.title)}</option>`).join("");
+  }
+  const id=sel.value||allLessons()[0].youtubeId;
+  const l=allLessons().find(x=>x.youtubeId===id);
+  const list=l.resources||[];
+  document.getElementById("resAdminList").innerHTML = list.length
+    ? list.map((r,i)=>`<div class="qitem">${TYPE_ICON[r.type]||"📄"} <strong>${esc(r.title)}</strong> <span class="muted">(${esc(TYPE_LABEL[r.type]||"File")})</span><br><span class="muted" style="font-size:.85rem;word-break:break-all">${esc(r.url)}</span><br><button class="btn ghost sm" data-delres="${i}" style="margin-top:6px">Remove</button></div>`).join("")
+    : '<p class="muted">No files on this lesson yet.</p>';
+}
+function saveLessonResources(id,list){
+  const map=resMap(); map[id]=list; localStorage.setItem(KEY_RES,JSON.stringify(map));
+  const l=allLessons().find(x=>x.youtubeId===id); if(l) l.resources=list;
+}
+function renumber(){ let n=0; COURSE.modules.forEach(m=>m.lessons.forEach(l=>{ l.order=++n; })); }
+function renderAdminModulesOld(){
+  document.getElementById("addModule").innerHTML=COURSE.modules.map(m=>`<option value="${esc(m.id)}">${esc(m.title)}</option>`).join("");
+  document.getElementById("jsonOut").textContent=exportJSON();
+}
+function addLesson(){
+  const err=document.getElementById("addErr"); err.textContent="";
+  const id=parseId(document.getElementById("addUrl").value);
+  const title=document.getElementById("addTitle").value.trim();
+  const desc=document.getElementById("addDesc").value.trim();
+  const res=document.getElementById("addRes").value.trim();
+  const moduleId=document.getElementById("addModule").value;
+  if(!id){ err.textContent="Enter a valid YouTube link or 11-character video ID."; return; }
+  if(!title){ err.textContent="Enter a lesson title."; return; }
+  if(allLessons().some(l=>l.youtubeId===id)){ err.textContent="This video is already in the course."; return; }
+  const m=COURSE.modules.find(m=>m.id===moduleId);
+  const data={order:0,youtubeId:id,title,description:desc,impact:"",group:null,resources:res?[{title:"Resource",url:res}]:[]};
+  extra.push({moduleId,lesson:data});
+  localStorage.setItem(KEY_EXTRA,JSON.stringify(extra));
+  m.lessons.push({...data,module:m});
+  renumber(); renderAll();
+  ["addUrl","addTitle","addDesc","addRes"].forEach(i=>document.getElementById(i).value="");
+  document.getElementById("jsonOut").textContent=exportJSON();
+}
+
+document.addEventListener("click",e=>{
+  if(e.target.closest("[data-go]")){ e.preventDefault(); show("viewOverview"); renderNav(); return; }
+  const a=e.target.closest("[data-lesson]");
+  if(a){ e.preventDefault(); openLesson(a.dataset.lesson); }
+});
+document.getElementById("homeBrand").onclick=()=>{ show("viewOverview"); renderNav(); };
+document.getElementById("startBtn").onclick=()=>{ if(!hasAccess) return showLogin("Sign in with Google to start the course."); openLesson(allLessons()[0].youtubeId); };
+document.getElementById("resumeBtn").onclick=()=>{ if(!hasAccess) return showLogin("Sign in with Google to continue the course."); openLesson(firstUndone().youtubeId); };
+document.getElementById("shareBtn").onclick=shareCourse;
+document.getElementById("prevBtn").onclick=()=>nextLesson(-1);
+document.getElementById("nextBtn").onclick=()=>nextLesson(1);
+document.getElementById("doneBtn").onclick=()=>{
+  const d=doneSet(); if(d.has(current)) d.delete(current); else d.add(current);
+  saveDone(d); renderHeader(); renderNav(); openLesson(current);
+};
+document.getElementById("noteSave").onclick=()=>{
+  const n=notes(); n[current]=document.getElementById("noteBox").value;
+  localStorage.setItem(KEY_NOTES,JSON.stringify(n));
+  document.getElementById("noteMsg").textContent="Saved in this browser";
+};
+document.getElementById("qAsk").onclick=askQuestion;
+document.getElementById("examHeaderBtn").onclick=()=>{ if(!hasAccess) return showLogin("Sign in with Google to take the final exam."); renderExamIntro(); show("viewExam"); };
+document.getElementById("certHeaderBtn").onclick=()=>{ if(!hasAccess) return showLogin("Sign in with Google to see your certificate."); renderCert(); show("viewCert"); };
+document.getElementById("certGen").onclick=genCert;
+document.getElementById("certPrint").onclick=()=>{ if(genCert()) window.print(); };
+document.getElementById("certShare").onclick=shareCourse;
+document.getElementById("adminBtn").onclick=()=>{ renderAdminModules(); show("viewAdmin"); };
+document.getElementById("authBtn").onclick=()=>{ if(auth && auth.currentUser) auth.signOut(); else showLogin("Sign in with Google."); };
+document.getElementById("googleBtn").onclick=signIn;
+document.getElementById("logoutBtn").onclick=()=>{ if(auth) auth.signOut(); };
+document.getElementById("admLoadPaste").onclick=()=>{
+  const msg=document.getElementById("admMsg"); msg.textContent="";
+  try{ loadFullCourse(JSON.parse(document.getElementById("admPaste").value)); msg.textContent="Loaded. Now click Save."; }
+  catch(e){ msg.textContent="That is not valid course JSON."; }
+};
+document.getElementById("admSave").onclick=async()=>{
+  const msg=document.getElementById("admMsg"); msg.textContent="Saving…";
+  try{
+    const data=JSON.parse(exportJSON());
+    data.updatedAt=firebase.firestore.FieldValue.serverTimestamp();
+    await db.collection("lmsCourses").doc(COURSE_DOC).set(data);
+    msg.textContent="Saved to Firestore. Students will see it after they sign in.";
+  }catch(e){ msg.textContent="Save failed: "+(e.code||e.message); }
+};
+document.getElementById("addBtn").onclick=addLesson;
+document.getElementById("copyBtn").onclick=()=>navigator.clipboard?.writeText(exportJSON());
+document.getElementById("search").oninput=applySearch;
+document.getElementById("resLesson").onchange=renderResourceAdmin;
+document.getElementById("resAdd").onclick=()=>{
+  const err=document.getElementById("resErr"); err.textContent="";
+  const id=document.getElementById("resLesson").value;
+  const title=document.getElementById("resTitle").value.trim();
+  const url=document.getElementById("resUrl").value.trim();
+  let type=document.getElementById("resType").value;
+  if(title.length<2){ err.textContent="Enter a title for the file."; return; }
+  if(!/^https:\/\//.test(url)){ err.textContent="Enter a full link that starts with https://"; return; }
+  if(type==="auto") type=detectType(url);
+  const l=allLessons().find(x=>x.youtubeId===id);
+  saveLessonResources(id,(l.resources||[]).concat([{title,url,type}]));
+  document.getElementById("resTitle").value=""; document.getElementById("resUrl").value=""; document.getElementById("resType").value="auto";
+  renderResourceAdmin(); document.getElementById("jsonOut").textContent=exportJSON();
+};
+document.getElementById("resAdminList").onclick=e=>{
+  const b=e.target.closest("[data-delres]"); if(!b) return;
+  const id=document.getElementById("resLesson").value;
+  const l=allLessons().find(x=>x.youtubeId===id);
+  saveLessonResources(id,(l.resources||[]).filter((_,i)=>i!==+b.dataset.delres));
+  renderResourceAdmin(); document.getElementById("jsonOut").textContent=exportJSON();
+};
+document.getElementById("navToggle").onclick=()=>document.getElementById("navList").classList.toggle("collapsed");
+
+function renderAdminModules(){
+  document.getElementById("addModule").innerHTML=COURSE.modules.map(m=>`<option value="${esc(m.id)}">${esc(m.title)}</option>`).join("");
+  document.getElementById("jsonOut").textContent=exportJSON();
+  renderResourceAdmin();
+}
+function renderAll(){ renderHeader(); renderNav(); renderOverview(); }
+
+// ---------- sign-in and access ----------
+const COURSE_DOC="presales-final";
+let hasAccess=false, auth=null, db=null, pendingOpen=null;
+function showLogin(why){ document.getElementById("loginWhy").textContent=why; document.getElementById("loginMsg").textContent=""; show("viewLogin"); }
+function loginMsg(t){ document.getElementById("loginMsg").textContent=t; }
+function prepCourse(){ COURSE.modules.forEach(m=>m.lessons.forEach(l=>l.module=m)); renumber(); }
+function loadFullCourse(data){
+  COURSE=data; prepCourse(); hasAccess=true;
+  renderAll();
+}
+function setAuthUI(user){
+  const who=document.getElementById("whoami"), btn=document.getElementById("authBtn");
+  if(user){ who.textContent=(user.displayName||user.email||"Signed in"); btn.textContent="Sign out"; document.getElementById("logoutBtn").classList.remove("hidden"); }
+  else { who.textContent=""; btn.textContent="Sign in"; document.getElementById("logoutBtn").classList.add("hidden"); }
+}
+async function onUser(user){
+  hasAccess=false;
+  document.getElementById("adminBtn").classList.add("hidden");
+  setAuthUI(user);
+  if(!user){ renderAll(); return; }
+  try{
+    const snap=await db.collection("lmsCourses").doc(COURSE_DOC).get();
+    if(!snap.exists){ loginMsg("The course is not published yet. Please check back later."); renderAll(); return; }
+    loadFullCourse(snap.data());
+    if(pendingOpen){ const id=pendingOpen; pendingOpen=null; openLesson(id); }
+    else if(document.getElementById("viewLogin").classList.contains("hidden")===false){ show("viewOverview"); }
+  }catch(e){
+    loginMsg("This Google account is not enrolled yet. Ask Abhishek to add your email, then sign in again.");
+    renderAll();
+  }
+  try{ await db.collection("lmsStudents").limit(1).get(); document.getElementById("adminBtn").classList.remove("hidden"); }catch(e){}
+}
+function signIn(){
+  if(!auth){ loginMsg("Sign-in is not available right now."); return; }
+  const prov=new firebase.auth.GoogleAuthProvider();
+  auth.signInWithPopup(prov).catch(e=>{
+    if(e.code==="auth/popup-blocked"||e.code==="auth/operation-not-supported-in-this-environment"){ auth.signInWithRedirect(prov); }
+    else loginMsg("Sign-in failed ("+(e.code||"error")+"). Please try again.");
+  });
+}
+try{
+  firebase.initializeApp({apiKey:"AIzaSyAk8wNJQIszCoXoJN2sfy2__BCCIAK230E",authDomain:"rolebasedtraining-7a27e.firebaseapp.com",projectId:"rolebasedtraining-7a27e"});
+  auth=firebase.auth(); db=firebase.firestore();
+  auth.onAuthStateChanged(onUser);
+}catch(e){
+  setTimeout(()=>{ if(!auth) loginMsg("Sign-in could not load. Check your internet connection and reload."); },0);
+}
+
+prepCourse(); applySavedResources(); renderAll();
+if(location.hash.length>1 && allLessons().some(l=>l.youtubeId===location.hash.slice(1))) openLesson(location.hash.slice(1));
+else show("viewOverview");
+</script>
+</body>
+</html>
