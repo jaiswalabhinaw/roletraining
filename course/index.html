@@ -704,6 +704,8 @@ async function onUser(user){
   document.getElementById("adminBtn").classList.add("hidden");
   setAuthUI(user);
   if(!user){ renderAll(); return; }
+  // Admin check first, so the Admin button shows even before the course is saved.
+  try{ await db.collection("lmsStudents").limit(1).get(); document.getElementById("adminBtn").classList.remove("hidden"); }catch(e){}
   try{
     const snap=await db.collection("lmsCourses").doc(COURSE_DOC).get();
     if(!snap.exists){ signedInStatus(user,"Signed in. The course content is not published yet. Please check back later."); renderAll(); return; }
@@ -714,7 +716,6 @@ async function onUser(user){
     signedInStatus(user, e.code==="permission-denied" ? "Signed in, but this Google account is not enrolled yet. Ask the trainer to add your email, then sign in again." : "Signed in, but the course could not load ("+(e.code||"error")+"). Please reload and try again.");
     renderAll();
   }
-  try{ await db.collection("lmsStudents").limit(1).get(); document.getElementById("adminBtn").classList.remove("hidden"); }catch(e){}
 }
 function signIn(){
   if(!auth){ loginMsg("Sign-in is not available right now."); return; }
