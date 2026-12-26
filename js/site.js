@@ -3,7 +3,7 @@
   var RC = {
     contactEmail: 'REPLACE-with-your-email@example.com',
     whatsappGroupLink: '',          // e.g. https://chat.whatsapp.com/...
-    youtubeChannel: '',             // e.g. https://www.youtube.com/@yourchannel
+    youtubeChannel: 'https://www.youtube.com/@presalestalk',             // e.g. https://www.youtube.com/@yourchannel
     // Razorpay / Cashfree payment links, one per product. Leave blank until set.
     payment: {
       'book-presales': '',

@@ -370,6 +370,24 @@ def experience_note(text):
     return f"This is a senior opening ({years}+ years). Be ready to show projects you led and decisions you made."
 
 
+# One short lesson on each matching job page, rotated so neighbouring pages differ.
+JOB_SHORTS = [
+    (r"pre-?sales|solution architect|bid", "/presales.html", [("SiIbzLWH6T8", "FTE calculation is a presales job"), ("jyMVZYnV8qM", "Discovery is not just CPU and RAM"), ("9VrIPrr2Wkg", "RFP: most people read it wrong"), ("fxvIcjUpT4c", "Presales interview: the question everyone gets")]),
+    (r"delivery manager|service manager|\bsdm\b|managed services|operations manager", "/sdm.html", [("wS0X-5D2jM4", "SLA: never promise 100% uptime"), ("nTflbknr9ug", "Managed services: effort is not headcount"), ("BrQp_1pGPWw", "Managed services: you will be answerable")]),
+    (r"cloud|devops|aws|azure|gcp|infrastructure|network|system", "/presales.html", [("hrZG4Z32phk", "Data centre vs cloud solutioning"), ("1OggvoZqhHQ", "Backup vs disaster recovery"), ("MS47sEPcUhY", "High availability: one firewall is a risk"), ("akjpndh28JM", "Right sizing: stop paying for idle servers")]),
+]
+
+
+def job_short(job):
+    for pattern, course, videos in JOB_SHORTS:
+        if re.search(pattern, str(job.get("title", "")), re.I):
+            vid, title = videos[sum(map(ord, str(job.get("id") or job.get("title")))) % len(videos)]
+            return ('<p style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">'
+                    f'<a href="https://www.youtube.com/shorts/{vid}" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/{vid}/hqdefault.jpg" alt="{html.escape(title)}" width="96" height="170" loading="lazy" style="width:96px;height:170px;object-fit:cover;border-radius:10px;display:block"></a>'
+                    f'<span style="flex:1;min-width:180px"><strong>▶ Short lesson: {html.escape(title)}</strong><br><a href="{course}">See the training behind it</a></span></p>')
+    return ""
+
+
 def job_guide(job):
     """Our own quick guide built from the job's fields; it adds no facts about the job.
     A hand-written `summary` / `whoShouldApply` in jobs.json replaces the automatic text."""
@@ -412,7 +430,7 @@ def add_next_steps(jobs):
                       + '</ul><p><a href="/job-search.html">Search all jobs</a></p></section>')
         put_block(page, "rbt-more", block)
         closed = job.get("validThrough", "9999") < dt.date.today().isoformat()
-        put_block(page, "rbt-guide", "" if closed else job_guide(job), before="<!-- rbt-more:start -->")
+        put_block(page, "rbt-guide", "" if closed else job_guide(job) + job_short(job), before="<!-- rbt-more:start -->")
     listing = ROOT / "jobs.html"
     if listing.is_file() and live:
         put_block(listing, "rbt-openings",
