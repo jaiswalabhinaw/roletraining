@@ -291,7 +291,7 @@ def ensure_measurement_and_sharing():
             page.write_text(text, encoding="utf-8")
 
 
-def put_block(path, name, block):
+def put_block(path, name, block, before="</main>"):
     """Write or replace a generated block just before </main>."""
     text = path.read_text(encoding="utf-8")
     wrapped = f"<!-- {name}:start -->{block}<!-- {name}:end -->"
@@ -299,7 +299,7 @@ def put_block(path, name, block):
     if pattern.search(text):
         new = pattern.sub(lambda _: wrapped, text, count=1)
     else:
-        i = text.rfind("</main>")
+        i = text.rfind(before)
         new = text if i < 0 else text[:i] + wrapped + text[i:]
     if new != text:
         path.write_text(new, encoding="utf-8")
@@ -319,6 +319,80 @@ def job_link(j):
             + (f" — {html.escape(where)}" if where else "") + "</li>")
 
 
+QUESTION_SETS = [
+    (r"pharmacist|pharmacovigilance|clinical data",
+     ["Which registration or certificate do you hold?", "How do you keep patient information private?", "Describe a busy shift and how you handled it.", "What would you do if you noticed an error?"]),
+    (r"microbiolog|\bqc\b|validation roles",
+     ["Which instruments or tests have you handled yourself?", "How do you record results and follow SOPs and GMP?", "What do you do when a result is out of specification?", "Are you comfortable with rotating shifts?"]),
+    (r"data entry|back[- ]office",
+     ["How fast and accurately can you type?", "Which Excel functions do you use?", "How do you check your work for mistakes?", "Are you comfortable with repetitive work and daily targets?"]),
+    (r"trainer|instructor|faculty",
+     ["How would you explain a hard topic from your subject to a beginner?", "What hands-on lab or exercise would you run in the first session?", "How do you check that learners have understood?", "How do you handle a batch with very different skill levels?"]),
+    (r"pre-?sales|solution architect|bid manager",
+     ["How do you run a discovery call with a new customer?", "How do you size a solution and state your assumptions?", "How do you handle a price or competitor objection?", "Walk through a proposal or demo you prepared."]),
+    (r"devops|cloud|aws|azure|gcp|kubernetes|infrastructure",
+     ["Explain a deployment or migration you worked on, step by step.", "How do you find the cause of a production problem?", "How do you control cloud cost and access?", "What do you automate, and with which tool?"]),
+    (r"\bqa\b|test(er|ing)?\b|quality assurance",
+     ["How do you write test cases from a requirement?", "What is the difference between severity and priority?", "What would you automate first, and why?", "Describe a defect you found that others missed."]),
+    (r"security|network|system admin|windows|vmware|support engineer|helpdesk|soc\b",
+     ["A user cannot connect: what do you check, in order?", "How do you prioritise several incidents at once?", "What do you do when you see a suspicious alert or login?", "How do you document a fix?"]),
+    (r"data (analy|scien|engineer)|analytics|\bai\b|\bml\b|power bi",
+     ["How do you clean and check a new dataset?", "Explain a report or model you built and who used it.", "Write or explain a query that joins two tables.", "How do you explain a result to a non-technical manager?"]),
+    (r"developer|programmer|full stack|backend|android|ios|software engineer",
+     ["Explain a feature you built from start to finish.", "How do you debug something you did not write?", "How do you make your code easy to maintain?", "How do you test before release?"]),
+    (r"\bhr\b|recruit|talent",
+     ["How do you find and screen candidates?", "How do you handle a candidate who drops out late?", "Which hiring numbers do you track?", "How do you handle an employee complaint?"]),
+    (r"customer|voice|call|bpo|process associate",
+     ["Introduce yourself in one minute.", "How would you calm an angry customer?", "Are you comfortable with shifts and targets?", "What would you do if you did not know an answer?"]),
+    (r"sales|business development|relationship officer",
+     ["Sell me a product you use every day.", "How do you find new customers?", "How do you handle a no?", "Are you comfortable with field work and targets?"]),
+    (r"account|finance|audit|tax|billing",
+     ["What is the difference between accounts payable and receivable?", "How do you reconcile a bank statement?", "Which accounting software and Excel functions do you use?", "What do you check before closing a month?"]),
+    (r"production|quality control|\bqc\b|manufactur|pharma|r&d|chemist|packing|warehouse|logistics|purchase|design engineer",
+     ["Which machines, processes or instruments have you worked on?", "How do you follow safety and quality rules on the floor?", "What do you do when a result or count does not match?", "Are you comfortable with rotating shifts?"]),
+    (r"nurse|medical|clinical|health|clinic|pharmacist|doctor|coder",
+     ["Which registration or certificate do you hold?", "How do you keep patient information private?", "Describe a busy shift and how you handled it.", "What would you do if you noticed an error?"]),
+]
+GENERAL_QUESTIONS = ["Introduce yourself and say why this role suits you.", "What work or project are you most proud of?", "Which of the listed skills have you used, and where?", "When can you join, and what salary do you expect?"]
+
+
+def experience_note(text):
+    m = re.match(r"\s*(\d+)", text or "")
+    years = int(m.group(1)) if m else (0 if re.search("fresher", text or "", re.I) else None)
+    if years is None:
+        return "The listing does not state the experience needed, so compare the skills with your own work before you apply."
+    if years <= 1:
+        return "Freshers and early-career candidates can consider this opening. Show projects, training or internships that use the listed skills."
+    if years <= 6:
+        return f"This suits people with about {years} or more years of relevant work who can handle tasks on their own."
+    return f"This is a senior opening ({years}+ years). Be ready to show projects you led and decisions you made."
+
+
+def job_guide(job):
+    """Our own quick guide built from the job's fields; it adds no facts about the job.
+    A hand-written `summary` / `whoShouldApply` in jobs.json replaces the automatic text."""
+    e = html.escape
+    title, company = job.get("title", ""), org_name(job.get("company"))
+    where = str(job.get("location", "")).replace("(source hashtag)", "").strip()
+    exp = job.get("experience", "")
+    skills = [s.strip() for s in re.split("[,;]", job.get("skills", "")) if s.strip()]
+    questions = next((q for text in (title, job.get("skills", "")) for rx, q in QUESTION_SETS
+                      if re.search(rx, text, re.I)), GENERAL_QUESTIONS)
+    summary = job.get("summary") or (
+        f"{company} has an opening for {title}" + (f" in {where}" if where else "") + "."
+        + (f" Experience asked: {exp}." if exp and not re.search("not (specified|stated)", exp, re.I) else "")
+        + (f" The listing names {', '.join(skills[:6])}." if skills else ""))
+    named = f" ({e(', '.join(skills[:3]))})" if skills else ""
+    return ('<section style="margin-top:32px"><h2>Quick guide to this opening</h2>'
+            f"<p>{e(summary)}</p><h3>Who should apply</h3><p>{e(job.get('whoShouldApply') or experience_note(exp))}</p>"
+            "<h3>Practise these before the interview</h3><ul>"
+            + "".join(f"<li>{e(q)}</li>" for q in questions)
+            + f"</ul><h3>Before you apply</h3><ul><li>Put your matching skills{named} near the top of your resume.</li>"
+            "<li>Write the job title in your email subject.</li>"
+            "<li>Check on the original listing that the vacancy is still open.</li>"
+            "<li>Never pay anyone for a job or an interview.</li></ul></section>")
+
+
 def add_next_steps(jobs):
     live = open_jobs(jobs)
     for job in jobs:
@@ -335,6 +409,8 @@ def add_next_steps(jobs):
                       + "".join(job_link(j) for j in others[:5])
                       + '</ul><p><a href="/job-search.html">Search all jobs</a></p></section>')
         put_block(page, "rbt-more", block)
+        closed = job.get("validThrough", "9999") < dt.date.today().isoformat()
+        put_block(page, "rbt-guide", "" if closed else job_guide(job), before="<!-- rbt-more:start -->")
     listing = ROOT / "jobs.html"
     if listing.is_file() and live:
         put_block(listing, "rbt-openings",
