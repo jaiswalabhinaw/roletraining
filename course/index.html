@@ -357,7 +357,12 @@ function qa(){ return jget(KEY_QA,{}); }
 function openLesson(id){
   const L=allLessons(), idx=L.findIndex(l=>l.youtubeId===id);
   if(idx<0) return;
-  if(!hasAccess){ showLogin("Sign in with Google to open this lesson."); return; }
+  if(!hasAccess){
+    const u=auth&&auth.currentUser;
+    if(u){ signedInStatus(u,"You are signed in, but this account does not have course access yet. Ask the trainer to add this email, then reload the page."); }
+    else { pendingOpen=id; showLogin("Sign in with Google to open this lesson."); }
+    return;
+  }
   current=id; const l=L[idx];
   document.getElementById("lessonModule").textContent=l.module.title;
   document.getElementById("lessonTitle").textContent=`${l.order}. ${l.title}`;
