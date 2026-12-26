@@ -714,10 +714,9 @@ async function onUser(user){
 function signIn(){
   if(!auth){ loginMsg("Sign-in is not available right now."); return; }
   const prov=new firebase.auth.GoogleAuthProvider();
-  auth.signInWithPopup(prov).catch(e=>{
-    if(e.code==="auth/popup-blocked"||e.code==="auth/operation-not-supported-in-this-environment"){ auth.signInWithRedirect(prov); }
-    else loginMsg("Sign-in failed ("+(e.code||"error")+"). Please try again.");
-  });
+  prov.setCustomParameters({prompt:"select_account"});
+  loginMsg("Opening Google sign-in…");
+  auth.signInWithRedirect(prov).catch(e=>{ loginMsg("Sign-in failed ("+(e.code||"error")+"). Please try again."); });
 }
 try{
   firebase.initializeApp({apiKey:"AIzaSyAk8wNJQIszCoXoJN2sfy2__BCCIAK230E",authDomain:"rolebasedtraining-7a27e.firebaseapp.com",projectId:"rolebasedtraining-7a27e"});
