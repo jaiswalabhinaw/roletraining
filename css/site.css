@@ -522,3 +522,11 @@ body.dark .home-course h2,body.dark .home-course h3,body.dark .home-course p{col
 @media (max-width: 340px) {
   .site-header .nav-shell { padding-inline: 8px !important; gap: 3px; }
 }
+
+/* Display fixes: readable menu button and job search labels, tidy floating buttons on phones */
+.site-nav > a.job-desktop{color:#09243b!important}
+.workplace-theme .jobs-main label{color:#e0f4ef}
+@media(max-width:600px){
+  #career-kit-cta:not([style*="top"]){bottom:10px!important}
+  body{padding-bottom:64px}
+}
