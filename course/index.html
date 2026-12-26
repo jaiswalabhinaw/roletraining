@@ -29,7 +29,6 @@
   nav a.done::before{content:"✓";color:var(--mint2);font-weight:800}
   nav a:not(.done)::before{content:"○";color:var(--muted)}
   nav a.overview::before{content:"⌂";color:var(--muted)}
-  #search{margin:0 0 10px}
   .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:26px 28px;margin-bottom:18px}
   h1{font-size:1.6rem;margin:0 0 6px}
   h2{font-size:1.25rem;margin:0 0 8px}
@@ -98,7 +97,6 @@
 
 <div class="wrap">
   <nav>
-    <input id="search" placeholder="Search lessons…">
     <button class="btn ghost" id="navToggle">Show / hide lessons</button>
     <div id="navList" class="collapsed"></div>
   </nav>
@@ -136,7 +134,7 @@
         <div id="lessonTags"></div>
         <div class="video"><iframe id="player" title="Lesson video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
         <div class="btns">
-          <a class="btn ghost" id="ytBtn" target="_blank" rel="noopener">Open on YouTube ↗</a>
+          
           <button class="btn mint" id="doneBtn">Mark as done</button>
         </div>
         <h3>About this lesson</h3>
@@ -291,7 +289,6 @@ function doneSet(){ return new Set(jget("presales-course-done-v1",[])); }
 function saveDone(s){ localStorage.setItem(KEY_DONE, JSON.stringify([...s])); }
 function jget(k,def){ try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?def:v; }catch(e){ return def; } }
 function esc(s){ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
-function ytUrl(id){ return "https://www.youtube.com/watch?v="+encodeURIComponent(id); }
 function embedUrl(id){ return "https://www.youtube-nocookie.com/embed/"+encodeURIComponent(id)+"?rel=0"; }
 function parseId(input){
   const s=(input||"").trim();
@@ -329,7 +326,6 @@ function renderNav(){
     });
   });
   document.getElementById("navList").innerHTML=h;
-  applySearch();
 }
 function modDone(m){ const d=doneSet(); return m.lessons.filter(l=>d.has(l.youtubeId)).length; }
 function overviewLessons(m){
@@ -371,7 +367,6 @@ function openLesson(id){
   document.getElementById("lessonTitle").textContent=`${l.order}. ${l.title}`;
   document.getElementById("lessonTags").innerHTML=`<span class="tag">Lesson ${l.order} of ${L.length}</span>${l.group?`<span class="tag">${esc(l.group)}</span>`:""}`;
   document.getElementById("player").src=embedUrl(l.youtubeId);
-  document.getElementById("ytBtn").href=ytUrl(l.youtubeId);
   document.getElementById("lessonDesc").textContent=l.description||"";
   document.getElementById("lessonImpact").textContent=l.impact||"";
   document.getElementById("impactBlock").classList.toggle("hidden",!l.impact);
@@ -507,11 +502,6 @@ function askQuestion(){
   const all=qa(); all[current]=(all[current]||[]).concat([{text:t,at:new Date().toLocaleDateString("en-IN")}]);
   localStorage.setItem(KEY_QA,JSON.stringify(all));
   document.getElementById("qBox").value=""; err.textContent=""; renderQaList();
-}
-
-function applySearch(){
-  const q=(document.getElementById("search").value||"").toLowerCase().trim();
-  document.querySelectorAll("#navList a[data-lesson]").forEach(a=>{ a.style.display=(!q||a.textContent.toLowerCase().includes(q))?"":"none"; });
 }
 
 function exportJSON(){
@@ -668,7 +658,6 @@ document.getElementById("admFile").onchange=async e=>{
   }catch(err){ msg.textContent="That file is not valid course JSON."; }
   finally{ e.target.value=""; }
 };
-document.getElementById("search").oninput=applySearch;
 document.getElementById("resLesson").onchange=renderResourceAdmin;
 document.getElementById("resAdd").onclick=()=>{
   const err=document.getElementById("resErr"); err.textContent="";
