@@ -358,6 +358,7 @@ function openLesson(id){
   const L=allLessons(), idx=L.findIndex(l=>l.youtubeId===id);
   if(idx<0) return;
   if(!hasAccess){
+    if(loading){ pendingOpen=id; return; }
     const u=auth&&auth.currentUser;
     if(u){ signedInStatus(u,"You are signed in, but this account does not have course access yet. Ask the trainer to add this email, then reload the page."); }
     else { pendingOpen=id; showLogin("Sign in with Google to open this lesson."); }
@@ -639,6 +640,9 @@ document.getElementById("admSave").onclick=async()=>{
   const msg=document.getElementById("admMsg"); msg.textContent="Saving…";
   try{
     const data=JSON.parse(exportJSON());
+    if(data.modules.some(m=>m.lessons.some(l=>String(l.youtubeId).startsWith("locked-")))){
+      msg.textContent="Not saved: the full course is not loaded. Paste course-full.json above, click Use pasted JSON, then Save."; return;
+    }
     data.updatedAt=firebase.firestore.FieldValue.serverTimestamp();
     await db.collection("lmsCourses").doc(COURSE_DOC).set(data);
     msg.textContent="Saved to Firestore. Students will see it after they sign in.";
@@ -680,7 +684,7 @@ function renderAll(){ renderHeader(); renderNav(); renderOverview(); }
 
 // ---------- sign-in and access ----------
 const COURSE_DOC="presales-final";
-let hasAccess=false, auth=null, db=null, pendingOpen=null;
+let hasAccess=false, auth=null, db=null, pendingOpen=null, loading=false;
 function showLogin(why){ document.getElementById("loginWhy").textContent=why; document.getElementById("loginMsg").textContent=""; show("viewLogin"); }
 function loginMsg(t){ document.getElementById("loginMsg").textContent=t; }
 function signedInStatus(user,t){
@@ -703,17 +707,27 @@ async function onUser(user){
   hasAccess=false;
   document.getElementById("adminBtn").classList.add("hidden");
   setAuthUI(user);
-  if(!user){ renderAll(); return; }
+  if(!user){ loading=false; pendingOpen=null; renderAll(); return; }
+  loading=true;
   // Admin check first, so the Admin button shows even before the course is saved.
-  try{ await db.collection("lmsStudents").limit(1).get(); document.getElementById("adminBtn").classList.remove("hidden"); }catch(e){}
+  let isAdminUser=false;
+  try{ await db.collection("lmsStudents").limit(1).get(); isAdminUser=true; document.getElementById("adminBtn").classList.remove("hidden"); }catch(e){}
   try{
     const snap=await db.collection("lmsCourses").doc(COURSE_DOC).get();
-    if(!snap.exists){ signedInStatus(user,"Signed in. The course content is not published yet. Please check back later."); renderAll(); return; }
+    if(!snap.exists){ loading=false; signedInStatus(user,"Signed in. The course content is not published yet. Please check back later."); renderAll(); return; }
     loadFullCourse(snap.data());
-    if(pendingOpen){ const id=pendingOpen; pendingOpen=null; openLesson(id); }
+    loading=false;
+    if(pendingOpen){
+      let id=pendingOpen; pendingOpen=null;
+      // The public page uses placeholder ids (locked-N); map them to the real lesson.
+      const n=/^locked-(\d+)$/.exec(id);
+      if(n){ const l=allLessons().find(x=>x.order===+n[1]); if(l) id=l.youtubeId; }
+      openLesson(id);
+    }
     else if(document.getElementById("viewLogin").classList.contains("hidden")===false){ show("viewOverview"); }
   }catch(e){
-    signedInStatus(user, e.code==="permission-denied" ? "Signed in, but this Google account is not enrolled yet. Ask the trainer to add your email, then sign in again." : "Signed in, but the course could not load ("+(e.code||"error")+"). Please reload and try again.");
+    loading=false;
+    signedInStatus(user, isAdminUser && e.code==="permission-denied" ? "You are signed in as admin. To view the course, add this email under Admin, Students, then reload." : e.code==="permission-denied" ? "Signed in, but this Google account is not enrolled yet. Ask the trainer to add your email, then sign in again." : "Signed in, but the course could not load ("+(e.code||"error")+"). Please reload and try again.");
     renderAll();
   }
 }
@@ -721,8 +735,13 @@ function signIn(){
   if(!auth){ loginMsg("Sign-in is not available right now."); return; }
   const prov=new firebase.auth.GoogleAuthProvider();
   prov.setCustomParameters({prompt:"select_account"});
-  loginMsg("Opening Google sign-in…");
-  auth.signInWithRedirect(prov).catch(e=>{ loginMsg("Sign-in failed ("+(e.code||"error")+"). Please try again."); });
+  loginMsg("Choose your account in the Google window…");
+  auth.signInWithPopup(prov).then(()=>loginMsg("")).catch(e=>{
+    const c=e.code||"error";
+    loginMsg(c==="auth/popup-blocked" ? "Your browser blocked the Google window. Allow pop-ups for this site, then click Sign in again."
+      : c==="auth/popup-closed-by-user" ? "The Google window closed before sign-in finished. Click Sign in again and keep that window open until it closes by itself."
+      : "Sign-in failed ("+c+"). Please try again.");
+  });
 }
 try{
   firebase.initializeApp({apiKey:"AIzaSyAk8wNJQIszCoXoJN2sfy2__BCCIAK230E",authDomain:"rolebasedtraining-7a27e.firebaseapp.com",projectId:"rolebasedtraining-7a27e"});
