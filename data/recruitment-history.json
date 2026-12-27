@@ -1111,5 +1111,88 @@
     "applyUrl": "https://pharmawisdom.co.in/dishman-carbogen-amcis-walk-in-recruitment-27-december-2026-production-qc-engineering-ehs-jobs-in-ahmedabad/",
     "slug": "dishman-carbogen-amcis-walk-in-ahmedabad",
     "site": "Jobjila"
+  },
+  {
+    "company": "Zscaler",
+    "title": "Principal DevOps Engineer",
+    "location": "Bengaluru (hybrid)",
+    "category": "IT",
+    "skills": "AWS, EKS, Kubernetes, Terraform or OpenTofu, CI/CD, Python, Go, Linux, observability",
+    "publishedDate": "2026-12-27",
+    "applyUrl": "https://job-boards.greenhouse.io/zscaler/jobs/5298621007",
+    "site": "Role Based Training"
+  },
+  {
+    "company": "Meesho",
+    "title": "Product Manager II – Mall",
+    "location": "Bengaluru",
+    "category": "IT",
+    "skills": "Product management, user research, A/B testing, product requirements, roadmaps, metrics",
+    "publishedDate": "2026-12-27",
+    "applyUrl": "https://jobs.lever.co/meesho/e7f700a1-9d17-4cd5-ba42-1a6c3a8dbe3a",
+    "site": "Role Based Training"
+  },
+  {
+    "company": "Rubrik",
+    "title": "Specialist Sales Engineer, Cloud",
+    "location": "Bengaluru or Mumbai",
+    "category": "IT",
+    "skills": "Presales, AWS, Azure, Google Cloud, Kubernetes, backup and disaster recovery, POC, discovery",
+    "publishedDate": "2026-12-27",
+    "applyUrl": "https://www.rubrik.com/company/careers/departments/job.8486852?gh_jid=8486852",
+    "site": "Role Based Training"
+  },
+  {
+    "company": "Databricks",
+    "title": "Solutions Architect",
+    "location": "Hyderabad (hybrid)",
+    "category": "IT",
+    "skills": "Apache Spark, big data, Python, SQL, machine learning, AWS, Azure, GCP, presales",
+    "publishedDate": "2026-12-27",
+    "applyUrl": "https://databricks.com/company/careers/open-positions/job?gh_jid=8874900002",
+    "site": "Role Based Training"
+  },
+  {
+    "company": "MongoDB",
+    "title": "Associate Technical Services Engineer, Cloud",
+    "location": "Gurugram (hybrid)",
+    "category": "IT",
+    "skills": "Linux, networking, databases, cloud, technical support, performance tuning, monitoring",
+    "publishedDate": "2026-12-27",
+    "applyUrl": "https://www.mongodb.com/careers/job/?gh_jid=8511228",
+    "site": "Role Based Training"
+  },
+  {
+    "company": "Paytm",
+    "title": "Service Operation Associate (Freshers)",
+    "location": "Noida",
+    "category": "IT",
+    "skills": "MySQL, Linux, SQL, Microsoft Office, networking basics",
+    "publishedDate": "2026-12-27",
+    "applyUrl": "https://jobs.lever.co/paytm/21b116ee-3e3b-4abe-a104-31f2a456ca4d",
+    "slug": "paytm-service-operation-associate-noida",
+    "site": "Jobjila"
+  },
+  {
+    "company": "Paytm",
+    "title": "Talent Acquisition Intern – Remote (South Indian languages)",
+    "location": "Remote (company office in Bengaluru)",
+    "category": "Non-IT",
+    "skills": "Recruitment, calling, Malayalam, Tamil, Kannada or Telugu, Excel or Google Sheets",
+    "publishedDate": "2026-12-27",
+    "applyUrl": "https://jobs.lever.co/paytm/572e7bf8-6a5b-4393-b550-f66fa409fb02",
+    "slug": "paytm-talent-acquisition-intern-remote",
+    "site": "Jobjila"
+  },
+  {
+    "company": "Rubrik",
+    "title": "Product Management Intern",
+    "location": "Bengaluru",
+    "category": "IT",
+    "skills": "Product management, enterprise infrastructure, Linux, networking, AI tools",
+    "publishedDate": "2026-12-27",
+    "applyUrl": "https://www.rubrik.com/company/careers/departments/job.8506024?gh_jid=8506024",
+    "slug": "rubrik-product-management-intern-bengaluru",
+    "site": "Jobjila"
   }
 ]
