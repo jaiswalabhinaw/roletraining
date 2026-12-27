@@ -86,6 +86,21 @@
   .qitem .who{font-size:.8rem;color:var(--muted)}
   .backBtn{display:none;text-decoration:none;margin-bottom:12px}
   #mobNav{display:none}
+  .acc{border-top:5px solid var(--a,#2fb8a0)} .acc>h2{color:var(--h,#09243b)}
+  .c-teal{--a:#2fb8a0;--h:#12796a}.c-blue{--a:#3b82f6;--h:#1d4ed8}.c-purple{--a:#8b5cf6;--h:#6d28d9}.c-amber{--a:#f59e0b;--h:#b45309}.c-pink{--a:#ec4899;--h:#be185d}
+  .banner-top{background:linear-gradient(135deg,#09243b,#14507a);color:#fff;border:0}
+  .banner-top h1,.banner-top .muted{color:#fff}
+  #courseStats span{display:inline-block;background:rgba(255,255,255,.16);color:#fff;border-radius:99px;padding:4px 12px;margin:0 6px 6px 0}
+  .goal{text-align:center;background:linear-gradient(135deg,#fff7df,#fff);border:2px solid #f1c453}
+  .goal .medal{font-size:2.6rem}.goal h2{margin:4px 0}
+  .steps{display:flex;justify-content:center;gap:14px;margin:14px 0}
+  .step{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:78px}
+  .step span{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:#eef2f1;font-size:1.4rem}
+  .step.ok span{background:linear-gradient(135deg,#047857,#34d399);color:#fff;font-weight:900}
+  .goal .btns{justify-content:center}
+  .goal .pbar.big i{background:linear-gradient(90deg,#f59e0b,#f1c453)}
+  .mod{border-left:6px solid #2fb8a0!important}.mod:nth-child(7n+2){border-left-color:#3b82f6!important}.mod:nth-child(7n+3){border-left-color:#8b5cf6!important}.mod:nth-child(7n+4){border-left-color:#f59e0b!important}.mod:nth-child(7n+5){border-left-color:#ef4444!important}.mod:nth-child(7n+6){border-left-color:#ec4899!important}.mod:nth-child(7n+7){border-left-color:#10b981!important}
+  .qitem.rev{border-left:5px solid #f59e0b;padding-left:10px}.qitem.ask{border-left:5px solid #3b82f6;padding-left:10px}
   .hero{display:flex;gap:20px;align-items:center;background:linear-gradient(135deg,#09243b,#14507a);color:#fff;border:0}
   .hero h1{margin:0 0 6px;font-size:1.35rem;color:#fff}.hero p{margin:0 0 10px;color:#dbeafe}
   .ring{--p:0;flex:none;width:96px;height:96px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(closest-side,#0d3353 74%,transparent 76%),conic-gradient(#92e9d7 calc(var(--p)*1%),rgba(255,255,255,.18) 0)}
@@ -110,11 +125,20 @@
   .pitch h3{margin:0 0 6px}
   nav a .tag{white-space:nowrap;align-self:flex-start;font-size:.7rem;padding:2px 8px}
   #modules li a{color:inherit;text-decoration:none;cursor:pointer}
-  .cert{border:6px double var(--mint2);border-radius:10px;padding:40px 36px;text-align:center;background:#fff}
-  .cert .k{letter-spacing:.2em;text-transform:uppercase;font-size:.8rem;color:var(--muted)}
-  .cert .n{font-size:2rem;font-weight:800;margin:14px 0;border-bottom:2px solid var(--line);display:inline-block;padding:0 20px 6px}
-  .cert .t{font-size:1.4rem;font-weight:800;color:var(--ink)}
-  .cert .s{margin-top:18px;font-size:.92rem;color:var(--muted)}
+  .cert{position:relative;border:10px solid #09243b;outline:2px solid #c9a227;outline-offset:-18px;padding:48px 36px 36px;text-align:center;background:radial-gradient(circle at top left,#e9f8f4,#fff 45%),#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .cert .brandline{font-weight:800;color:#12796a;letter-spacing:.04em}
+  .cert .k{font-family:Georgia,serif;font-size:1.7rem;margin-top:10px;color:#09243b}
+  .cert .lead{margin:16px 0 0;color:var(--muted)}
+  .cert .n{font-family:Georgia,serif;font-size:2.2rem;font-weight:700;margin:8px auto;border-bottom:2px solid #c9a227;display:inline-block;padding:0 24px 6px}
+  .cert .t{font-size:1.5rem;font-weight:800;color:var(--ink);margin-top:6px}
+  .cert .foot{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-top:30px}
+  .cert .foot>div{flex:1;display:flex;flex-direction:column;align-items:center}
+  .cert .foot small{color:var(--muted);border-top:1px solid var(--line);padding-top:4px;min-width:110px}
+  .cert .sign{font-family:"Brush Script MT","Segoe Script",cursive;font-size:1.5rem}
+  .cert .seal{flex:none!important;width:86px;height:86px;border-radius:50%;background:radial-gradient(#f4d77a,#c9a227);color:#09243b;justify-content:center;font-size:1.8rem;font-weight:900}
+  .cert .seal small{border:0;min-width:0;padding:0;font-size:.55rem;letter-spacing:.08em;color:#09243b}
+  .cert .cid{margin-top:18px;font-size:.8rem;color:var(--muted)}
+  .batch{border:2px solid var(--mint2)}
   @media (max-width:860px){.wrap{grid-template-columns:1fr}nav{display:none}.backBtn{display:inline-block}#mobNav{display:block;position:static;max-height:none;margin-bottom:18px;overflow:visible}#modules ul,#modules .grp2{display:none}}
   @media print{
     body *{visibility:hidden}
@@ -163,8 +187,9 @@
         </div>
       </div>
       <div class="tiles" id="homeTiles"></div>
-      <div class="card">
-        <h2 style="margin-top:0">Your feedback</h2>
+      <div class="card goal" id="certGoal"></div>
+      <div class="card acc c-amber">
+        <h2 style="margin-top:0">⭐ Your feedback</h2>
         <p class="muted">Enrolled students can write here. It goes privately to the trainer and is not shown on this page yet.</p>
         <label>Your rating</label>
         <div id="starRow" role="group" aria-label="Rating"><button type="button" class="star on" data-star="1" aria-label="1 star">★</button><button type="button" class="star on" data-star="2" aria-label="2 star">★</button><button type="button" class="star on" data-star="3" aria-label="3 star">★</button><button type="button" class="star on" data-star="4" aria-label="4 star">★</button><button type="button" class="star on" data-star="5" aria-label="5 star">★</button></div>
@@ -174,8 +199,8 @@
         <div class="btns"><button class="btn" id="rvSend">Send review</button></div>
         <div class="err" id="rvMsg"></div>
       </div>
-      <div class="card hidden" id="myCard">
-        <h2 style="margin-top:0">My Learning</h2>
+      <div class="card hidden acc c-blue" id="myCard">
+        <h2 style="margin-top:0">📘 My Learning</h2>
         <p><strong>Presales Masterclass</strong> <span class="tag">Enrolled</span></p>
         <p id="myProg" style="margin-bottom:6px"></p>
         <div class="pbar big"><i id="myBar"></i></div>
@@ -184,16 +209,31 @@
         <div id="myModules"></div>
         <p class="muted" style="font-size:.85rem">A lesson completes after you watch 90% of its video. Your progress is saved to your account.</p>
       </div>
-      <div class="card">
-        <h2 style="margin-top:0">Courses</h2>
+      <div class="card batch acc c-teal">
+        <h2 style="margin-top:0">📅 Next live batch</h2>
+        <p><strong class="batchDate"></strong></p>
+        <div class="btns"><a class="btn mint batchBtn" target="_blank" rel="noopener" style="text-decoration:none" href="#">Enquire on WhatsApp</a></div>
+      </div>
+      <div class="card acc c-purple">
+        <h2 style="margin-top:0">🧰 Free templates</h2>
+        <div class="btns">
+          <a class="btn ghost" download href="/assets/downloads/discovery-sizing.xlsx">📗 Discovery and sizing (Excel)</a>
+          <a class="btn ghost" download href="/assets/downloads/discovery-checklist.docx">📘 Discovery checklist (Word)</a>
+          <a class="btn ghost" download href="/tools/sizing-estimate-template.csv">📊 Sizing estimate (CSV)</a>
+          <a class="btn ghost" target="_blank" rel="noopener" style="text-decoration:none" href="/discovery-checklist.html#calculator">🧮 Sizing calculators</a>
+          <a class="btn ghost" target="_blank" rel="noopener" style="text-decoration:none" href="/tools.html">All templates</a>
+        </div>
+      </div>
+      <div class="card acc c-blue">
+        <h2 style="margin-top:0">🎯 Courses</h2>
         <p class="muted">New courses will appear here when they launch.</p>
         <div id="homeCourses"></div>
       </div>
     </section>
 
     <section id="viewOverview">
-      <div class="card hidden" id="previewCard">
-        <h2 style="margin-top:0">Watch the free lesson</h2>
+      <div class="card hidden acc c-teal" id="previewCard">
+        <h2 style="margin-top:0">▶ Watch the free lesson</h2>
         <p class="muted" id="previewTitle"></p>
         <div class="video"><iframe id="previewPlayer" title="Free preview lesson" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
         <div class="pitch">
@@ -205,7 +245,7 @@
         </div>
       </div>
       <nav id="mobNav" aria-label="Lessons"></nav>
-      <div class="card">
+      <div class="card banner-top">
         <h1 id="courseTitle"></h1>
         <p class="muted" id="courseIntro"></p>
         <div id="courseStats"></div>
@@ -215,17 +255,18 @@
           <button class="btn ghost" id="shareBtn">Share this course</button>
         </div>
       </div>
-      <div class="card">
-        <h2>All courses</h2>
+      <div class="card acc c-blue">
+        <h2>🎯 All courses</h2>
         <div id="ovCourses"></div>
       </div>
-      <div class="card">
-        <h2>About your trainer</h2>
+      <div class="card acc c-teal">
+        <h2>👨‍🏫 About your trainer</h2>
         <p>Abhishek has been working in presales for 18 years. The course is taught the way a new joiner learns on the job: real situations, case studies and the reasons behind each decision.</p>
-        <div class="btns"><a class="btn ghost" id="liveBtn" target="_blank" rel="noopener" style="text-decoration:none" href="https://wa.me/918756680477?text=Hi%2C%20please%20tell%20me%20about%20the%20next%20live%20batch%20of%20the%20Presales%20course.">Ask about the next live batch</a></div>
+        <p><strong class="batchDate"></strong></p>
+        <div class="btns"><a class="btn ghost batchBtn" id="liveBtn" target="_blank" rel="noopener" style="text-decoration:none" href="#">Enquire on WhatsApp</a></div>
       </div>
-      <div class="card">
-        <h2>Free practice</h2>
+      <div class="card acc c-purple">
+        <h2>🧪 Free practice</h2>
         <p class="muted">Try these free before you buy.</p>
         <div class="btns">
           <a class="btn ghost" target="_blank" rel="noopener" style="text-decoration:none" href="/presales-mock-assessment.html">Are you presales ready? Take the test</a>
@@ -233,16 +274,16 @@
           <a class="btn ghost" target="_blank" rel="noopener" style="text-decoration:none" href="/daily-challenge.html">Daily IT interview challenge</a>
         </div>
       </div>
-      <div class="card">
-        <h2>High-level discussion</h2>
+      <div class="card acc c-amber">
+        <h2>💡 High-level discussion</h2>
         <div id="discussion"></div>
       </div>
-      <div class="card">
-        <h2>What you will learn</h2>
+      <div class="card acc c-blue">
+        <h2>📚 What you will learn</h2>
         <div id="modules"></div>
       </div>
-      <div class="card">
-        <h2>FAQ</h2>
+      <div class="card acc c-pink">
+        <h2>❓ FAQ</h2>
         <div id="faq"></div>
       </div>
     </section>
@@ -334,8 +375,9 @@
     </section>
 
     <section id="viewAdmin" class="hidden">
-      <div class="card">
-        <h2>Change a lesson's video</h2>
+      <div class="tiles" id="admTiles"></div>
+      <div class="card acc c-blue">
+        <h2>🎬 Change a lesson's video</h2>
         <p class="muted">Pick the lesson, paste the new YouTube link and save. It goes straight to students. No JSON file needed. Keep "Allow embedding" on for the new video in YouTube Studio.</p>
         <label>Lesson</label>
         <select id="edLesson"></select>
@@ -346,8 +388,8 @@
         <div class="btns"><button class="btn" id="edSave">Save this lesson</button></div>
         <div class="err" id="edMsg"></div>
       </div>
-      <div class="card">
-        <h2>Add a video</h2>
+      <div class="card acc c-teal">
+        <h2>➕ Add a video</h2>
         <p class="muted">Adds a new lesson. Then press "Save course to Firestore" at the bottom of this page so students get it.</p>
         <label>YouTube link or video ID</label>
         <input id="addUrl" placeholder="https://www.youtube.com/watch?v=...">
@@ -367,8 +409,8 @@
         <h3>Current course JSON</h3>
         <pre id="jsonOut"></pre>
       </div>
-      <div class="card">
-        <h2>Resources for a lesson</h2>
+      <div class="card acc c-purple">
+        <h2>📎 Resources for a lesson</h2>
         <p class="muted">Add Word, Excel, PDF or any other file to a lesson. You can add several files to the same lesson. Paste the file's link (Google Drive, OneDrive or GitHub). Students see these in the lesson's Resources section.</p>
         <label>Lesson</label>
         <select id="resLesson"></select>
@@ -389,13 +431,13 @@
         <div class="err" id="resErr"></div>
         <div class="btns"><button class="btn" id="resAdd">Add file to lesson</button></div>
       </div>
-      <div class="card">
-        <h2>Reviews and questions from students</h2>
+      <div class="card acc c-amber">
+        <h2>⭐ Reviews and questions from students</h2>
         <p class="muted">Only you can see these. Nothing is published on the course page.</p>
         <div id="fbList"></div>
       </div>
-      <div class="card">
-        <h2>Students</h2>
+      <div class="card acc c-teal">
+        <h2>👥 Students</h2>
         <p class="muted">Add a student here. They can sign in with that Google account straight away. No Firebase console needed.</p>
         <label>Google email</label>
         <input id="stuEmail" placeholder="name@gmail.com">
@@ -405,8 +447,8 @@
         <div class="err" id="stuMsg"></div>
         <div id="stuList" style="margin-top:14px"></div>
       </div>
-      <div class="card">
-        <h2>Course data in Firestore (students read this after sign-in)</h2>
+      <div class="card acc c-pink">
+        <h2>💾 Course data in Firestore (students read this after sign-in)</h2>
         <p class="muted">Save the course with video IDs, quizzes and resources to Firestore. Students get it only after they sign in and are active. First time only: paste the full course JSON below and save.</p>
         <label for="admFile"><strong>Easiest: choose the course-full.json file</strong> (it saves straight away)</label>
         <input type="file" id="admFile" accept=".json,application/json">
@@ -630,13 +672,19 @@ function renderCert(){
 function renderCertBox(){
   document.getElementById("certBox").innerHTML=`
     <div class="cert" id="certCard">
+      <div class="brandline">RoleBasedTraining.in</div>
       <div class="k">Certificate of Completion</div>
-      <p style="margin:18px 0 0">This certifies that</p>
+      <p class="lead">This certifies that</p>
       <div class="n">${esc(localStorage.getItem(KEY_NAME)||"")}</div>
-      <p style="margin:0">has successfully completed</p>
-      <div class="t">Presales Course</div>
-      <p class="muted" style="margin:6px 0 0">including the final assessment</p>
-      <div class="s">Issued ${esc(localStorage.getItem(KEY_CERTDATE)||"")} · Certificate ID ${esc(localStorage.getItem(KEY_CERTID)||"")}<br>RoleBasedTraining.in · Trainer: Abhishek</div>
+      <p class="lead">has successfully completed the</p>
+      <div class="t">Presales Masterclass</div>
+      <p class="muted">${allLessons().length} lessons across ${COURSE.modules.length} modules, and the final assessment</p>
+      <div class="foot">
+        <div><b>${esc(localStorage.getItem(KEY_CERTDATE)||"")}</b><small>Date of issue</small></div>
+        <div class="seal">✓<small>COMPLETED</small></div>
+        <div><b class="sign">Abhishek</b><small>Trainer</small></div>
+      </div>
+      <div class="cid">Certificate ID ${esc(localStorage.getItem(KEY_CERTID)||"")}</div>
     </div>`;
 }
 function genCert(){
@@ -704,7 +752,8 @@ async function loadFeedback(){
   try{
     const snap=await db.collection("lmsFeedback").orderBy("createdAt","desc").limit(100).get();
     const rows=[]; snap.forEach(d=>rows.push({id:d.id,...d.data()}));
-    box.innerHTML=rows.length? rows.map(r=>`<div class="qitem"><strong>${r.type==="review"?"Review "+"★".repeat(r.rating):"Question, lesson "+esc(r.lesson)}</strong><br>${esc(r.text)}<div class="who">${esc(r.name)} ${esc(r.email)} · ${r.createdAt?esc(r.createdAt.toDate().toLocaleDateString("en-IN")):""}</div><button class="btn ghost sm" data-fbdel="${esc(r.id)}">Delete</button></div>`).join("")
+    admCounts.messages=rows.length; renderAdmTiles();
+    box.innerHTML=rows.length? rows.map(r=>`<div class="qitem ${r.type==="review"?"rev":"ask"}"><strong>${r.type==="review"?"Review "+"★".repeat(r.rating):"Question, lesson "+esc(r.lesson)}</strong><br>${esc(r.text)}<div class="who">${esc(r.name)} ${esc(r.email)} · ${r.createdAt?esc(r.createdAt.toDate().toLocaleDateString("en-IN")):""}</div><button class="btn ghost sm" data-fbdel="${esc(r.id)}">Delete</button></div>`).join("")
       : '<p class="muted">No reviews or questions yet.</p>';
   }catch(e){ box.innerHTML='<p class="muted">'+(e.code==="permission-denied"?"Publish the new Firebase rules to receive reviews and questions.":"Could not load: "+esc(e.code||e.message))+'</p>'; }
 }
@@ -845,6 +894,36 @@ function markDone(id){
   document.getElementById("doneBtn").classList.add("hidden");
   showWatchInfo(id);
 }
+// ---------- one device at a time: a new sign-in signs the older device out ----------
+const KEY_DEVICE="presales-course-device-v1", KEY_CLAIM="presales-course-claim-v1", KEY_KICKED="presales-course-kicked-v1";
+let deviceWatch=null;
+function stopDeviceWatch(){ if(deviceWatch){ deviceWatch(); deviceWatch=null; } }
+async function signedOutElsewhere(){
+  stopDeviceWatch(); localStorage.removeItem(KEY_DEVICE);
+  sessionStorage.setItem(KEY_KICKED,"1");
+  await auth.signOut(); location.reload();  // the reload also removes the course from this page
+}
+async function oneDevice(user){
+  stopDeviceWatch();
+  const ref=db.collection("lmsSessions").doc(user.email.toLowerCase());
+  try{
+    let mine=localStorage.getItem(KEY_DEVICE);
+    if(localStorage.getItem(KEY_CLAIM) || !mine){
+      mine=Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+      await ref.set({sid:mine,at:firebase.firestore.FieldValue.serverTimestamp()});
+      localStorage.setItem(KEY_DEVICE,mine); localStorage.removeItem(KEY_CLAIM);
+    } else {
+      const snap=await ref.get();
+      if(snap.exists && snap.data().sid!==mine){ await signedOutElsewhere(); return false; }
+    }
+    deviceWatch=ref.onSnapshot(s=>{
+      const now=localStorage.getItem(KEY_DEVICE);
+      if(s.exists && !s.metadata.hasPendingWrites && !s.metadata.fromCache && now && s.data().sid!==now) signedOutElsewhere();
+    },()=>{});
+  }catch(e){}  // if the rules are not published yet, nobody is locked out
+  return true;
+}
+
 // ---------- progress saved in Firebase, so it follows the student across devices ----------
 const KEY_OWNER="presales-course-owner-v1";
 function progressRef(){ const u=auth&&auth.currentUser; return u&&hasAccess?db.collection("lmsProgress").doc(u.email.toLowerCase()):null; }
@@ -910,7 +989,30 @@ function renderHome(){
   document.getElementById("homeTiles").innerHTML=hasAccess
     ? tile("t1","📚","1","Course enrolled")+tile("t2","✅",`${n}/${L.length}`,"Lessons done")+tile("t3","📝",f&&f.passed?"Passed":"Pending","Final exam")+tile("t4",certEligible()?"🎓":"🔒",certEligible()?"Ready":"Locked","Certificate")
     : tile("t1","📚",String(COURSE.modules.length),"Modules")+tile("t2","▶",String(L.length),"Lessons")+tile("t3","📝","Exam","Final test")+tile("t4","🎓","Yes","Certificate");
+  renderCertGoal();
   document.getElementById("homeSignIn").classList.toggle("hidden",!!u);
+}
+function renderCertGoal(){
+  const box=document.getElementById("certGoal"), L=allLessons(), d=doneSet();
+  const n=hasAccess?L.filter(l=>d.has(l.youtubeId)).length:0, f=finalState(), passed=hasAccess&&!!(f&&f.passed);
+  const ready=hasAccess&&certEligible(), pct=Math.round(n/L.length*100);
+  const cheer=ready?"You did it! Your certificate is ready."
+    : !hasAccess?"Finish the course and earn your certificate."
+    : n===0?"Start your first lesson today. Every certificate begins with one."
+    : pct<50?"Good start! Keep a steady pace, one lesson at a time."
+    : n<L.length?"More than halfway. Your certificate is getting close!"
+    : "All lessons done. Just pass the final exam!";
+  const step=(ok,icon,text)=>`<div class="step ${ok?"ok":""}"><span>${ok?"✓":icon}</span><small>${esc(text)}</small></div>`;
+  box.innerHTML=`<div class="medal">🏆</div><h2>Your certificate</h2><p>${esc(cheer)}</p>
+    <div class="steps">${step(n===L.length,"📚",`Lessons ${n}/${L.length}`)}${step(passed,"📝","Final exam")}${step(ready,"🎓","Certificate")}</div>
+    <div class="pbar big"><i style="width:${(n/L.length*80)+(passed?20:0)}%"></i></div>
+    <div class="btns"><button class="btn mint" id="goalBtn">${ready?"Get my certificate":!hasAccess?"Sign in":n===L.length?"Take the final exam":"Continue learning"}</button></div>`;
+  document.getElementById("goalBtn").onclick=()=>{
+    if(!hasAccess) return showLogin("Sign in with Google to start the course.");
+    if(ready){ renderCert(); show("viewCert"); }
+    else if(n===L.length){ renderExamIntro(); show("viewExam"); }
+    else openLesson(firstUndone().youtubeId);
+  };
 }
 document.getElementById("userHomeBtn").onclick=()=>{ renderHome(); renderMyLearning(); show("viewHome"); renderNav(); };
 document.getElementById("homeSignIn").onclick=()=>showLogin("Sign in with Google to see your courses.");
@@ -933,13 +1035,18 @@ document.getElementById("certShare").onclick=shareCourse;
 document.getElementById("certLinkedIn").onclick=()=>{
   if(!genCert()) return;
   const d=new Date(localStorage.getItem(KEY_CERTDATE)||Date.now()), when=isNaN(d)?new Date():d;
-  const q=new URLSearchParams({startTask:"CERTIFICATION_NAME",name:"Presales Course",organizationName:"RoleBasedTraining.in",issueYear:when.getFullYear(),issueMonth:when.getMonth()+1,certId:localStorage.getItem(KEY_CERTID)||"",certUrl:"https://rolebasedtraining.in/course/"});
+  const q=new URLSearchParams({startTask:"CERTIFICATION_NAME",name:"Presales Masterclass",organizationName:"RoleBasedTraining.in",issueYear:when.getFullYear(),issueMonth:when.getMonth()+1,certId:localStorage.getItem(KEY_CERTID)||"",certUrl:"https://rolebasedtraining.in/course/"});
   window.open("https://www.linkedin.com/profile/add?"+q.toString(),"_blank","noopener");
 };
 document.getElementById("adminBtn").onclick=()=>{ renderAdminModules(); loadStudents(); loadFeedback(); show("viewAdmin"); };
 document.getElementById("authBtn").onclick=()=>{ if(auth && auth.currentUser) auth.signOut(); else showLogin("Sign in with Google."); };
 document.getElementById("googleBtn").onclick=signIn;
 document.getElementById("logoutBtn").onclick=()=>{ if(auth) auth.signOut(); };
+const admCounts={students:"…",active:"…",avg:0,messages:"…"};
+function renderAdmTiles(){
+  const tile=(c,i,b,l)=>`<div class="tile ${c}"><span class="ic">${i}</span><b>${esc(b)}</b><small>${esc(l)}</small></div>`;
+  document.getElementById("admTiles").innerHTML=tile("t1","👥",admCounts.students,"Students")+tile("t2","✅",admCounts.active,"Active")+tile("t3","📈",admCounts.avg+"%","Average progress")+tile("t4","💬",admCounts.messages,"Reviews and questions");
+}
 async function loadStudents(){
   const box=document.getElementById("stuList");
   try{
@@ -957,7 +1064,11 @@ async function loadStudents(){
       const n=L.filter(l=>(p.done||[]).includes(l.youtubeId)).length, last=L.find(l=>l.youtubeId===p.last);
       return `${n} of ${L.length} lessons · ${Math.round(n/L.length*100)}%`+(last?` · last opened: ${last.order}. ${last.title}`:"")+(p.updatedAt?` · active ${p.updatedAt.toDate().toLocaleDateString("en-IN")}`:"");
     };
-    box.innerHTML=rows.length? rows.map(r=>`<div class="qitem"><strong>${esc(r.id)}</strong> ${r.name?`<span class="muted">(${esc(r.name)})</span>`:""} <span class="tag">${r.active?"active":"inactive"}</span><br><span class="muted">${esc(report(r.id))}</span><br><button class="btn ghost sm" data-stutoggle="${esc(r.id)}" data-active="${r.active?"1":"0"}" style="margin-top:6px">${r.active?"Deactivate":"Activate"}</button></div>`).join("")
+    const share=id=>{ const p=prog[id]; return p?Math.round(L.filter(l=>(p.done||[]).includes(l.youtubeId)).length/L.length*100):0; };
+    const studentBar=id=>`<div class="pbar" style="margin:8px 0 4px"><i style="width:${share(id)}%;background:linear-gradient(90deg,#2fb8a0,#3b82f6)"></i></div>`;
+    admCounts.students=rows.length; admCounts.active=rows.filter(r=>r.active).length;
+    admCounts.avg=rows.length?Math.round(rows.reduce((a,r)=>a+share(r.id),0)/rows.length):0; renderAdmTiles();
+    box.innerHTML=rows.length? rows.map(r=>`<div class="qitem"><strong>${esc(r.id)}</strong> ${r.name?`<span class="muted">(${esc(r.name)})</span>`:""} <span class="tag">${r.active?"active":"inactive"}</span><br>${studentBar(r.id)}<span class="muted">${esc(report(r.id))}</span><br><button class="btn ghost sm" data-stutoggle="${esc(r.id)}" data-active="${r.active?"1":"0"}" style="margin-top:6px">${r.active?"Deactivate":"Activate"}</button></div>`).join("")
       : '<p class="muted">No students yet.</p>';
   }catch(e){ box.innerHTML='<p class="err">Could not load students: '+esc(e.code||e.message)+'</p>'; }
 }
@@ -1110,7 +1221,7 @@ async function onUser(user){
   hasAccess=false;
   document.getElementById("adminBtn").classList.add("hidden");
   setAuthUI(user);
-  if(!user){ loading=false; pendingOpen=null; renderAll(); return; }
+  if(!user){ stopDeviceWatch(); loading=false; pendingOpen=null; renderAll(); return; }
   loading=true;
   // Admin check first, so the Admin button shows even before the course is saved.
   let isAdminUser=false;
@@ -1119,6 +1230,7 @@ async function onUser(user){
     const snap=await db.collection("lmsCourses").doc(COURSE_DOC).get();
     if(!snap.exists){ loading=false; signedInStatus(user,"Signed in. The course content is not published yet. Please check back later."); renderAll(); return; }
     loadFullCourse(snap.data());
+    if(!isAdminUser && !(await oneDevice(user))) return;
     await syncProgress();
     loading=false;
     if(pendingOpen){
@@ -1140,7 +1252,9 @@ function signIn(){
   const prov=new firebase.auth.GoogleAuthProvider();
   prov.setCustomParameters({prompt:"select_account"});
   loginMsg("Choose your account in the Google window…");
+  localStorage.setItem(KEY_CLAIM,"1");  // this sign-in takes over from any other device
   auth.signInWithPopup(prov).then(()=>loginMsg("")).catch(e=>{
+    localStorage.removeItem(KEY_CLAIM);
     const c=e.code||"error";
     loginMsg(c==="auth/popup-blocked" ? "Your browser blocked the Google window. Allow pop-ups for this site, then click Sign in again."
       : c==="auth/popup-closed-by-user" ? "The Google window closed before sign-in finished. Click Sign in again and keep that window open until it closes by itself."
@@ -1150,12 +1264,20 @@ function signIn(){
 try{
   firebase.initializeApp({apiKey:"AIzaSyAk8wNJQIszCoXoJN2sfy2__BCCIAK230E",authDomain:"rolebasedtraining-7a27e.firebaseapp.com",projectId:"rolebasedtraining-7a27e"});
   auth=firebase.auth(); db=firebase.firestore();
+  if(sessionStorage.getItem(KEY_KICKED)){ sessionStorage.removeItem(KEY_KICKED); setTimeout(()=>showLogin("You were signed out because this account signed in on another device."),0); }
   auth.onAuthStateChanged(onUser);
 }catch(e){
   setTimeout(()=>{ if(!auth) loginMsg("Sign-in could not load. Check your internet connection and reload."); },0);
 }
 
 prepCourse(); applySavedResources(); renderAll();
+(function nextBatch(){
+  const d=new Date(); d.setDate(d.getDate()+(((6-d.getDay()+7)%7)||7));
+  const when=d.toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  document.querySelectorAll(".batchDate").forEach(e=>e.textContent="Next live batch starts "+when);
+  const msg="Hi, I want to know about the Presales live batch starting "+when+".";
+  document.querySelectorAll(".batchBtn").forEach(a=>a.href="https://wa.me/918756680477?text="+encodeURIComponent(msg));
+})();
 if(location.hash==="#home"){ renderHome(); show("viewHome"); }
 if(location.hash.length>1 && allLessons().some(l=>l.youtubeId===location.hash.slice(1))) openLesson(location.hash.slice(1));
 else show("viewOverview");
