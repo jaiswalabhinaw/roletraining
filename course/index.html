@@ -86,6 +86,21 @@
   .qitem .who{font-size:.8rem;color:var(--muted)}
   .backBtn{display:none;text-decoration:none;margin-bottom:12px}
   #mobNav{display:none}
+  .nextgoal{display:flex;gap:14px;align-items:center;background:linear-gradient(135deg,#09243b,#14507a);color:#fff;border:0}
+  .nextgoal i{font-style:normal;font-size:2.4rem}.nextgoal b{font-size:1.1rem}.nextgoal p{margin:4px 0 10px;color:#dbeafe}
+  .lmap{display:grid;grid-template-columns:repeat(auto-fill,minmax(36px,1fr));gap:6px}
+  .lmap button{height:36px;border:0;border-radius:8px;background:#eef2f1;color:var(--ink);font-weight:700;cursor:pointer;padding:0}
+  .lmap .ok{background:#059669;color:#fff}.lmap .now{background:#f59e0b;color:#fff;box-shadow:0 0 0 3px #fde68a}
+  .lkey{display:flex;gap:14px;margin-top:10px;font-size:.8rem}.lkey i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px}
+  .badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:10px;text-align:center}
+  .badges div{border-radius:12px;padding:10px 4px;background:#fff7df;border:2px solid #f1c453}.badges div.lock{background:#f3f5f5;border-color:#e1e7e6;filter:grayscale(1);opacity:.55}
+  .badges i{font-style:normal;font-size:1.8rem;display:block}.badges small{font-weight:700}
+  .qchart{display:flex;align-items:flex-end;gap:8px;height:150px;border-bottom:2px solid var(--line)}
+  .qchart div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:.75rem;font-weight:800;gap:4px}
+  .qchart i{display:block;width:100%;border-radius:7px 7px 0 0;max-height:calc(100% - 22px)}
+  .qx{display:flex;gap:8px;margin-top:4px;font-size:.72rem;color:var(--muted)}.qx span{flex:1;text-align:center}
+  .duo{display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:center}
+  .sring.big{width:96px;height:96px;font-size:1.25rem;margin:0 auto}
   .charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;margin-bottom:16px}
   .donut{width:150px;height:150px;border-radius:50%;display:grid;place-items:center;margin:0 auto 10px}.donut b{font-size:2rem}
   .legend{display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:.85rem}.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
@@ -222,6 +237,7 @@
         <div id="myModules"></div>
         <p class="muted" style="font-size:.85rem">A lesson completes after you watch 90% of its video. Your progress is saved to your account.</p>
       </div>
+      <div id="dash"></div>
       <div class="card batch acc c-teal">
         <h2 style="margin-top:0">📅 Next live batch</h2>
         <p><strong class="batchDate"></strong></p>
@@ -1031,6 +1047,7 @@ function renderHome(){
     ? tile("t1","📚","1","Course enrolled")+tile("t2","✅",`${n}/${L.length}`,"Lessons done")+tile("t3","📝",f&&f.passed?"Passed":"Pending","Final exam")+tile("t4",certEligible()?"🎓":"🔒",certEligible()?"Ready":"Locked","Certificate")
     : tile("t1","📚",String(COURSE.modules.length),"Modules")+tile("t2","▶",String(L.length),"Lessons")+tile("t3","📝","Exam","Final test")+tile("t4","🎓","Yes","Certificate");
   renderCertGoal();
+  renderDash();
   document.getElementById("homeSignIn").classList.toggle("hidden",!!u);
 }
 function renderCertGoal(){
@@ -1054,6 +1071,32 @@ function renderCertGoal(){
     else if(n===L.length){ renderExamIntro(); show("viewExam"); }
     else openLesson(firstUndone().youtubeId);
   };
+}
+// Student dashboard: built only from this student's own progress, quiz and exam results.
+function renderDash(){
+  const box=document.getElementById("dash");
+  if(!hasAccess){ box.innerHTML=""; return; }
+  const L=allLessons(), d=doneSet(), n=L.filter(l=>d.has(l.youtubeId)).length, quiz=jget(KEY_QUIZ,{}), f=finalState();
+  const mods=COURSE.modules.map((m,i)=>({m,i,done:m.lessons.filter(l=>d.has(l.youtubeId)).length,score:quiz[m.id]}));
+  const next=n<L.length?firstUndone():null;
+  const cur=next&&mods.find(x=>x.m.lessons.includes(next));
+  const left=cur?cur.m.lessons.length-cur.done:0;
+  const goal=next?`${left} lesson${left===1?"":"s"} left to finish Module ${cur.i+1} and move forward.`
+    : f&&f.passed?"Course complete. Collect your certificate!":"All lessons done. Now pass the final exam.";
+  const badge=(on,icon,name)=>`<div class="${on?"":"lock"}" aria-label="${name}: ${on?"earned":"not yet earned"}"><i>${icon}</i><small>${name}</small></div>`;
+  const scored=mods.filter(x=>x.score!==undefined).sort((a,b)=>a.score-b.score);
+  const weak=scored.length&&scored[0].score<80?scored[0]:null;
+  box.innerHTML=`
+   <div class="card nextgoal"><i>🎯</i><div><b>Next goal</b><p>${esc(goal)}</p>${next?`<button class="btn mint" data-lesson="${esc(next.youtubeId)}">▶ Continue lesson ${next.order}</button>`:""}</div></div>
+   <div class="card acc c-blue"><h2>🗺️ Lesson map</h2><div class="lmap">${L.map(l=>`<button data-lesson="${esc(l.youtubeId)}" class="${d.has(l.youtubeId)?"ok":next===l?"now":""}" title="${esc(l.title)}" aria-label="Lesson ${l.order}: ${esc(l.title)}${d.has(l.youtubeId)?", completed":""}">${l.order}</button>`).join("")}</div>
+     <div class="lkey"><span><i style="background:#059669"></i>Done</span><span><i style="background:#f59e0b"></i>Next</span><span><i style="background:#eef2f1"></i>Left</span></div></div>
+   <div class="card acc c-amber"><h2>🏅 Your badges</h2><div class="badges">${badge(n>0,"🚀","First lesson")}${badge(n>=10,"🔟","10 lessons")}${badge(mods.some(x=>x.done===x.m.lessons.length),"📘","First module")}${badge(n*2>=L.length,"⭐","Halfway")}${badge(!!(f&&f.passed),"📝","Exam passed")}${badge(certEligible(),"🎓","Certified")}</div></div>
+   <div class="card acc c-purple"><h2>📊 Module quiz scores</h2><div class="qchart">${mods.map(x=>`<div title="${esc(x.m.title)}">${x.score===undefined?"–":x.score+"%"}<i style="height:${x.score===undefined?2:Math.max(2,x.score)}%;background:${x.score===undefined?"#e5ecea":MODC[x.i%7]}"></i></div>`).join("")}</div>
+     <div class="qx">${mods.map(x=>`<span>M${x.i+1}</span>`).join("")}</div><p class="muted" style="font-size:.85rem">The quiz is at the last lesson of each module.</p></div>
+   <div class="duo">
+     <div class="card acc c-teal"><h2>📝 Final exam</h2><div class="sring big" style="background:radial-gradient(closest-side,#fff 70%,transparent 72%),conic-gradient(${f&&f.passed?"#059669":"#f59e0b"} ${f?f.pct:0}%,#e5ecea 0)">${f?f.pct+"%":"–"}</div><p class="muted">${f?(f.passed?"Passed":"Not passed yet. Try again."):"Not attempted yet"}</p></div>
+     <div class="card acc c-pink"><h2>💪 Focus here</h2>${weak?`<div style="font-size:2rem">📉</div><strong>Module ${weak.i+1}</strong><p class="muted">Quiz ${weak.score}%. Revise and try again.</p>`:`<div style="font-size:2rem">👍</div><p class="muted">${scored.length?"Your quiz scores look good.":"Take a module quiz to see your weak areas."}</p>`}</div>
+   </div>`;
 }
 document.getElementById("userHomeBtn").onclick=()=>{ renderHome(); renderMyLearning(); show("viewHome"); renderNav(); };
 document.getElementById("homeSignIn").onclick=()=>showLogin("Sign in with Google to see your courses.");
