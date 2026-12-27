@@ -157,6 +157,30 @@
         </div>
       </div>
       <div class="card">
+        <h2>About your trainer</h2>
+        <p>Abhishek has been working in presales for 18 years. The course is taught the way a new joiner learns on the job: real situations, case studies and the reasons behind each decision.</p>
+        <div class="btns"><a class="btn ghost" id="liveBtn" target="_blank" rel="noopener" style="text-decoration:none" href="https://wa.me/918756680477?text=Hi%2C%20please%20tell%20me%20about%20the%20next%20live%20batch%20of%20the%20Presales%20course.">Ask about the next live batch</a></div>
+      </div>
+      <div class="card">
+        <h2>Free practice</h2>
+        <p class="muted">Try these free before you buy.</p>
+        <div class="btns">
+          <a class="btn ghost" target="_blank" rel="noopener" style="text-decoration:none" href="/presales-mock-assessment.html">Are you presales ready? Take the test</a>
+          <a class="btn ghost" target="_blank" rel="noopener" style="text-decoration:none" href="/presales-interview-guide.html">Presales interview guide</a>
+          <a class="btn ghost" target="_blank" rel="noopener" style="text-decoration:none" href="/daily-challenge.html">Daily IT interview challenge</a>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Reviews and comments</h2>
+        <p class="muted">Enrolled students can write here. It goes privately to the trainer and is not shown on this page yet.</p>
+        <label for="rvStars">Rating</label>
+        <select id="rvStars"><option value="5">5 - Excellent</option><option value="4">4 - Good</option><option value="3">3 - Okay</option><option value="2">2 - Poor</option><option value="1">1 - Bad</option></select>
+        <label for="rvText">Your review or comment</label>
+        <textarea id="rvText" maxlength="2000"></textarea>
+        <div class="btns"><button class="btn" id="rvSend">Send review</button></div>
+        <div class="err" id="rvMsg"></div>
+      </div>
+      <div class="card">
         <h2>High-level discussion</h2>
         <div id="discussion"></div>
       </div>
@@ -198,7 +222,7 @@
       </div>
       <div class="card">
         <h2>Questions about this lesson</h2>
-        <p class="muted" style="font-size:.9rem">Your question is saved in this browser for now. A shared Q&amp;A that the trainer can answer for everyone comes with login.</p>
+        <p class="muted" style="font-size:.9rem">Enrolled students: your question is sent to the trainer. A copy stays in this browser.</p>
         <textarea id="qBox" placeholder="Type your question…"></textarea>
         <div class="btns"><button class="btn ghost" id="qAsk">Post question</button><span class="err" id="qErr"></span></div>
         <div id="qList"></div>
@@ -225,6 +249,7 @@
         <div class="btns">
           <button class="btn" id="certGen">Generate certificate</button>
           <button class="btn ghost" id="certPrint">Print / save as PDF</button>
+          <button class="btn ghost" id="certLinkedIn">Add to LinkedIn</button>
           <button class="btn ghost" id="certShare">Share</button>
         </div>
       </div>
@@ -309,6 +334,11 @@
         </select>
         <div class="err" id="resErr"></div>
         <div class="btns"><button class="btn" id="resAdd">Add file to lesson</button></div>
+      </div>
+      <div class="card">
+        <h2>Reviews and questions from students</h2>
+        <p class="muted">Only you can see these. Nothing is published on the course page.</p>
+        <div id="fbList"></div>
       </div>
       <div class="card">
         <h2>Students</h2>
@@ -468,7 +498,7 @@ function openLesson(id){
 function renderQaList(){
   const items=qa()[current]||[];
   document.getElementById("qList").innerHTML=items.length
-    ? items.map(q=>`<div class="qitem">${esc(q.text)}<div class="who">Saved ${esc(q.at)} · in this browser only</div></div>`).join("")
+    ? items.map(q=>`<div class="qitem">${esc(q.text)}<div class="who">${q.sent?"Sent to the trainer":"Saved in this browser only"} · ${esc(q.at)}</div></div>`).join("")
     : '<p class="muted">No questions yet for this lesson.</p>';
 }
 function nextLesson(delta){ const L=allLessons(); const j=L.findIndex(l=>l.youtubeId===current)+delta; if(j>=0&&j<L.length) openLesson(L[j].youtubeId); }
@@ -574,14 +604,54 @@ function shareCourse(){
   navigator.clipboard?.writeText(url+"\n"+text).then(()=>alert("Link copied. You can paste it anywhere."));
 }
 
-function askQuestion(){
+// Reviews and lesson questions are stored privately; only the admin can read them.
+function sendFeedback(type,text,rating,lesson){
+  const u=auth&&auth.currentUser;
+  return db.collection("lmsFeedback").add({type,text:text.slice(0,2000),rating,lesson,
+    name:(u.displayName||"").slice(0,100),email:u.email.toLowerCase(),published:false,
+    createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+}
+async function askQuestion(){
   const t=document.getElementById("qBox").value.trim();
   const err=document.getElementById("qErr");
   if(t.length<5){ err.textContent="Please write a little more."; return; }
-  const all=qa(); all[current]=(all[current]||[]).concat([{text:t,at:new Date().toLocaleDateString("en-IN")}]);
+  const id=current, lesson=allLessons().find(l=>l.youtubeId===id), btn=document.getElementById("qAsk");
+  let sent=false; err.textContent="";
+  if(hasAccess && auth && auth.currentUser){
+    btn.disabled=true;
+    try{ await sendFeedback("comment",t,0,lesson?lesson.order:0); sent=true; }
+    catch(e){ err.textContent="Could not send it to the trainer. It is saved in this browser."; }
+    btn.disabled=false;
+  }
+  const all=qa(); all[id]=(all[id]||[]).concat([{text:t,at:new Date().toLocaleDateString("en-IN"),sent}]);
   localStorage.setItem(KEY_QA,JSON.stringify(all));
-  document.getElementById("qBox").value=""; err.textContent=""; renderQaList();
+  document.getElementById("qBox").value=""; renderQaList();
 }
+document.getElementById("rvSend").onclick=async()=>{
+  const msg=document.getElementById("rvMsg"), box=document.getElementById("rvText"), btn=document.getElementById("rvSend");
+  const text=box.value.trim();
+  if(!auth||!auth.currentUser){ showLogin("Sign in with Google to write a review."); return; }
+  if(!hasAccess){ msg.textContent="Only enrolled students can send a review."; return; }
+  if(text.length<5){ msg.textContent="Please write a little more."; return; }
+  btn.disabled=true; msg.textContent="Sending…";
+  try{ await sendFeedback("review",text,+document.getElementById("rvStars").value,0); box.value=""; msg.textContent="Thank you. Your review reached the trainer."; }
+  catch(e){ msg.textContent=e.code==="permission-denied"?"Reviews are not open yet. Please try again later.":"Could not send ("+(e.code||"error")+"). Please try again later."; }
+  btn.disabled=false;
+};
+async function loadFeedback(){
+  const box=document.getElementById("fbList");
+  try{
+    const snap=await db.collection("lmsFeedback").orderBy("createdAt","desc").limit(100).get();
+    const rows=[]; snap.forEach(d=>rows.push({id:d.id,...d.data()}));
+    box.innerHTML=rows.length? rows.map(r=>`<div class="qitem"><strong>${r.type==="review"?"Review "+"★".repeat(r.rating):"Question, lesson "+esc(r.lesson)}</strong><br>${esc(r.text)}<div class="who">${esc(r.name)} ${esc(r.email)} · ${r.createdAt?esc(r.createdAt.toDate().toLocaleDateString("en-IN")):""}</div><button class="btn ghost sm" data-fbdel="${esc(r.id)}">Delete</button></div>`).join("")
+      : '<p class="muted">No reviews or questions yet.</p>';
+  }catch(e){ box.innerHTML='<p class="muted">'+(e.code==="permission-denied"?"Publish the new Firebase rules to receive reviews and questions.":"Could not load: "+esc(e.code||e.message))+'</p>'; }
+}
+document.getElementById("fbList").onclick=async e=>{
+  const b=e.target.closest("[data-fbdel]"); if(!b||!confirm("Delete this message?")) return;
+  try{ await db.collection("lmsFeedback").doc(b.dataset.fbdel).delete(); loadFeedback(); }
+  catch(err){ alert("Could not delete: "+(err.code||err.message)); }
+};
 
 function exportJSON(){
   return JSON.stringify({title:COURSE.title,intro:COURSE.intro,discussion:COURSE.discussion,faq:COURSE.faq,
@@ -670,7 +740,14 @@ document.getElementById("certHeaderBtn").onclick=()=>{ if(!hasAccess) return sho
 document.getElementById("certGen").onclick=genCert;
 document.getElementById("certPrint").onclick=()=>{ if(genCert()) window.print(); };
 document.getElementById("certShare").onclick=shareCourse;
-document.getElementById("adminBtn").onclick=()=>{ renderAdminModules(); loadStudents(); show("viewAdmin"); };
+// LinkedIn's own "add certification" form, filled in with this certificate.
+document.getElementById("certLinkedIn").onclick=()=>{
+  if(!genCert()) return;
+  const d=new Date(localStorage.getItem(KEY_CERTDATE)||Date.now()), when=isNaN(d)?new Date():d;
+  const q=new URLSearchParams({startTask:"CERTIFICATION_NAME",name:"Presales Course",organizationName:"RoleBasedTraining.in",issueYear:when.getFullYear(),issueMonth:when.getMonth()+1,certId:localStorage.getItem(KEY_CERTID)||"",certUrl:"https://rolebasedtraining.in/course/"});
+  window.open("https://www.linkedin.com/profile/add?"+q.toString(),"_blank","noopener");
+};
+document.getElementById("adminBtn").onclick=()=>{ renderAdminModules(); loadStudents(); loadFeedback(); show("viewAdmin"); };
 document.getElementById("authBtn").onclick=()=>{ if(auth && auth.currentUser) auth.signOut(); else showLogin("Sign in with Google."); };
 document.getElementById("googleBtn").onclick=signIn;
 document.getElementById("logoutBtn").onclick=()=>{ if(auth) auth.signOut(); };
