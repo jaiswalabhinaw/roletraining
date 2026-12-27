@@ -527,7 +527,7 @@ body.dark .home-course h2,body.dark .home-course h3,body.dark .home-course p{col
 .site-nav > a.job-desktop{color:#09243b!important}
 .workplace-theme .jobs-main label{color:#e0f4ef}
 @media(max-width:600px){
-  #career-kit-cta:not([style*="top"]){bottom:10px!important}
+  #career-kit-cta:not(.pst-moved){bottom:10px!important}
   body{padding-bottom:64px}
 }
 
@@ -549,4 +549,6 @@ main.wrap>.rbt-block{width:100%}
 .rbt-block section{padding:0!important;margin:0!important;background:none}.rbt-block h2{margin:16px 0 10px}.rbt-block h3{margin:18px 0 6px}.rbt-block ul,.rbt-block ol{padding-left:22px}
 .job-detail-page .jobs-main .job-tabs a{color:#92e9d7!important}
 /* Phones: keep the floating buttons apart, and never on top of the apply buttons of a job */
-@media(max-width:760px){body:has(.rc-blink-cta) #career-kit-cta{bottom:72px!important}body:has(.job-sticky) #career-kit-cta,body:has(.job-sticky) .rc-fab{bottom:calc(84px + env(safe-area-inset-bottom))!important}}
+@media(max-width:760px){body:has(.rc-blink-cta) #career-kit-cta:not(.pst-moved){bottom:72px!important}body:has(.job-sticky) #career-kit-cta:not(.pst-moved),body:has(.job-sticky) .rc-fab{bottom:calc(84px + env(safe-area-inset-bottom))!important}}
+main.wrap>p{margin:0 0 12px;line-height:1.6}
+.job-closed{background:#fef3c7;color:#78350f!important;border-radius:10px;padding:10px 14px;margin:10px 0;font-weight:700}.job-closed a{color:#78350f!important;text-decoration:underline}.job-is-closed .job-sticky{display:none}.jbadge.shut{background:#e5e7eb;color:#374151}.job-card.is-closed{opacity:.78}

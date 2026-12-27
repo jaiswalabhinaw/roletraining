@@ -415,7 +415,8 @@
     "publishedDate": "2026-12-20",
     "category": "Non-IT",
     "verification": "Public hiring source checked 20 December 2026; recruitment contact explicitly advertised. Current vacancy availability not independently confirmed.",
-    "detailUrl": "jobs/arene-lifesciences-purchase-logistics-walk-in.html"
+    "detailUrl": "jobs/arene-lifesciences-purchase-logistics-walk-in.html",
+    "validThrough": "2026-12-26"
   },
   {
     "title": "AR&D, CR&D, Peptide DQA and IPR (Walk-in)",
@@ -431,7 +432,8 @@
     "publishedDate": "2026-12-20",
     "category": "Non-IT",
     "verification": "Public hiring source checked 20 December 2026; recruitment contact explicitly advertised. Current vacancy availability not independently confirmed.",
-    "detailUrl": "jobs/arene-lifesciences-rnd-walk-in.html"
+    "detailUrl": "jobs/arene-lifesciences-rnd-walk-in.html",
+    "validThrough": "2026-12-31"
   },
   {
     "title": "Duty Medical Officer (Walk-in)",
@@ -448,7 +450,8 @@
     "publishedDate": "2026-12-20",
     "category": "Non-IT",
     "verification": "Public hiring source checked 20 December 2026; recruitment contact explicitly advertised. Current vacancy availability not independently confirmed.",
-    "detailUrl": "jobs/kims-kondapur-duty-medical-officer.html"
+    "detailUrl": "jobs/kims-kondapur-duty-medical-officer.html",
+    "validThrough": "2026-12-30"
   },
   {
     "title": "Manufacturing, Packing, Quality Control, Engineering, API and EHS (Walk-in)",
@@ -463,7 +466,8 @@
     "publishedDate": "2026-12-20",
     "category": "Non-IT",
     "verification": "Public hiring source checked 20 December 2026; recruitment contact explicitly advertised. Current vacancy availability not independently confirmed.",
-    "detailUrl": "jobs/laurus-labs-manufacturing-qc-walk-in.html"
+    "detailUrl": "jobs/laurus-labs-manufacturing-qc-walk-in.html",
+    "validThrough": "2026-12-28"
   },
   {
     "title": "Production Trainee, Operator and Chemist (Walk-in)",
@@ -479,7 +483,8 @@
     "publishedDate": "2026-12-20",
     "category": "Non-IT",
     "verification": "Public hiring source checked 20 December 2026; recruitment contact explicitly advertised. Current vacancy availability not independently confirmed.",
-    "detailUrl": "jobs/metrochem-api-production-walk-in.html"
+    "detailUrl": "jobs/metrochem-api-production-walk-in.html",
+    "validThrough": "2026-12-31"
   },
   {
     "title": "Showroom Sales Executive (Walk-in)",
@@ -495,7 +500,8 @@
     "publishedDate": "2026-12-20",
     "category": "Non-IT",
     "verification": "Public hiring source checked 20 December 2026; recruitment contact explicitly advertised. Current vacancy availability not independently confirmed.",
-    "detailUrl": "jobs/kalyan-jewellers-sales-executive-dilsukhnagar.html"
+    "detailUrl": "jobs/kalyan-jewellers-sales-executive-dilsukhnagar.html",
+    "validThrough": "2027-02-21"
   },
   {
     "title": "Senior Presales Consultant – AWS Infrastructure",

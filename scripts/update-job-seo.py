@@ -318,6 +318,14 @@ def ensure_measurement_and_sharing():
             page.write_text(text, encoding="utf-8")
 
 
+# Shows itself from the day after the employer's closing date (India time).
+CLOSED_NOTICE = ('<p class="job-closed" data-until="%s" hidden>This job has closed. '
+                 '<a href="/job-search.html">See open jobs</a></p><script>(function(p){'
+                 'var t=new Date(Date.now()+198e5).toISOString().slice(0,10);'
+                 'if(t>p.dataset.until){p.hidden=false;document.body.classList.add("job-is-closed")}'
+                 '})(document.currentScript.previousElementSibling)</script>')
+
+
 def put_block(path, name, block, before="</main>"):
     """Write or replace a generated block just before </main>."""
     text = path.read_text(encoding="utf-8")
@@ -455,6 +463,8 @@ def add_next_steps(jobs):
                       + '</ul><p><a href="/job-search.html">Search all jobs</a></p></section>')
         put_block(page, "rbt-more", f'<div class="rbt-block">{block}</div>')
         closed = job.get("validThrough", "9999") < dt.date.today().isoformat()
+        if job.get("validThrough"):
+            put_block(page, "rbt-closed", CLOSED_NOTICE % job["validThrough"], before="<h1")
         put_block(page, "rbt-guide", "" if closed else f'<div class="rbt-block">{job_guide(job)}{job_short(job)}</div>', before="<!-- rbt-more:start -->")
     listing = ROOT / "jobs.html"
     if listing.is_file() and live:
