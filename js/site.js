@@ -128,6 +128,7 @@
     ['Books and workbooks', 'books.html', 'Cloud presales workbook, SDM playbook, full access'],
     ['Live training batches', 'live.html', 'Batch schedule, presales batch, SDM batch, enrol'],
     ['For colleges and universities', 'colleges.html', 'Campus workshop, alumni session, pre-placement readiness'],
+    ['Presales training in UAE and the Gulf', 'gulf.html', 'UAE Dubai Saudi Riyadh Qatar Doha Kuwait Bahrain Oman live class time'],
     ['For companies', 'companies.html', 'Team training, custom role paths, proposal'],
     ['For trainers', 'trainers.html', 'Teach on rolebasedtraining.in, trainer terms, revenue share'],
     ['Join rolebasedtraining.in', 'join.html', 'Trainer, company, college, learner form'],
@@ -373,5 +374,3 @@ document.addEventListener('visibilitychange',run);show(0);run();
 
 /* Site-wide job navigation fallback */
 (function(){function add(){var nav=document.getElementById('navLinks'),btn=document.getElementById('menuBtn');if(nav&&!nav.querySelector('a[href$="jobs.html"]')){var a=document.createElement('a');a.href='/jobs.html';a.textContent='Job Alerts';a.className='job-desktop';nav.prepend(a)}if(btn&&!document.querySelector('.job-alert-link')){var a=document.createElement('a');a.href='/jobs.html';a.textContent='Job Alerts';a.className='job-alert-link';btn.before(a)}var s=document.createElement('style');s.textContent='.job-alert-link{display:none;background:#92e9d7;color:#09243b!important;border-radius:9px;padding:8px;font:700 .8rem system-ui;white-space:nowrap}.site-nav .job-desktop{font-weight:800}@media(max-width:1040px){.job-alert-link{display:inline-flex;margin-left:auto}.site-nav .job-desktop{display:none}}@media(max-width:420px){.nav-shell{gap:6px}.menu-label{display:none}.site-brand .brand-domain{font-size:.86rem}}';document.head.append(s)}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add);else add()})();
-
-

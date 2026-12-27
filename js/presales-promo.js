@@ -35,3 +35,21 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 
 /* Move promotional overlays without triggering their links on drag. */
 (function(){function attach(el,handle){if(!el||el.dataset.dragReady)return;el.dataset.dragReady='1';handle.style.touchAction='none';handle.style.cursor='grab';var p=null,moved=false;handle.addEventListener('pointerdown',function(e){if(e.button!==0||e.target.closest('button'))return;var r=el.getBoundingClientRect();p={id:e.pointerId,x:e.clientX,y:e.clientY,l:r.left,t:r.top};moved=false});handle.addEventListener('pointermove',function(e){if(!p||p.id!==e.pointerId)return;var dx=e.clientX-p.x,dy=e.clientY-p.y;if(!moved&&Math.hypot(dx,dy)<7)return;if(!moved){moved=true;el.classList.add('pst-moved');handle.setPointerCapture(e.pointerId)}el.style.right='auto';el.style.bottom='auto';el.style.left=Math.max(4,Math.min(innerWidth-el.offsetWidth-4,p.l+dx))+'px';el.style.top=Math.max(4,Math.min(innerHeight-el.offsetHeight-4,p.t+dy))+'px';e.preventDefault()});function end(){p=null;setTimeout(function(){moved=false},350)}handle.addEventListener('pointerup',end);handle.addEventListener('pointercancel',end);el.addEventListener('click',function(e){if(moved){e.preventDefault();e.stopImmediatePropagation()}},true)}function scan(){['pst-promo','career-kit-cta','pst-mock-popup'].forEach(function(id){var el=document.getElementById(id);if(el)attach(el,id==='pst-mock-popup'?el.querySelector('strong'):el)})}function init(){scan();new MutationObserver(scan).observe(document.body,{childList:true,subtree:true})}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init()})();
+
+/* Visitors whose device is on Gulf time see a link to the Gulf page. Nothing is stored or sent. */
+(function () {
+  function strip() {
+  var z = '';
+  try { z = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) {}
+  if (!/^Asia\/(Dubai|Riyadh|Qatar|Kuwait|Bahrain|Muscat)$/.test(z) || /gulf|admin|privacy|terms/.test(location.pathname)) return;
+  var main = document.querySelector('main');
+  if (!main) return;
+  var a = document.createElement('a');
+  a.className = 'rc-gulf';
+  a.style.cssText = 'display:block;background:#fbbf24;color:#1f2937;text-align:center;padding:11px 16px;font:750 .95rem system-ui,sans-serif;text-decoration:none';
+  a.href = '/gulf.html';
+  a.textContent = 'In the UAE or the Gulf? See presales training in your local time →';
+  main.parentNode.insertBefore(a, main);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', strip); else strip();
+})();

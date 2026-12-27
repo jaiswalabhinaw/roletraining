@@ -20,7 +20,7 @@
       var msg = old ? old + ' (Source: ' + pageName + ')'
                     : 'Hello, I came from the "' + pageName + '" page on rolebasedtraining.in. Please share the details.';
       u.searchParams.set('text', msg);
-      a.href = u.toString();
+      a.href = u.toString().replace(/\+/g, '%20');
     } catch (e) {}
   });
 })();
