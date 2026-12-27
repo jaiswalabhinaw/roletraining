@@ -1,10 +1,11 @@
 /* Articles and case studies: tables, notes and animated diagrams */
 .art{max-width:820px;margin:0 auto}.art p,.art li{line-height:1.7}.art p{margin:0 0 13px}.art h2{font-size:1.5rem;margin:36px 0 10px}.art h3{font-size:1.12rem;margin:22px 0 6px}.art ul,.art ol{margin:10px 0 14px 22px}.art li{margin:5px 0}
+.art a:not(.btn){color:#0b5f9e;text-decoration:underline}
 .art-short{background:#e6f6f2;border-left:5px solid #0f766e;border-radius:10px;padding:14px 18px;margin:0 0 18px}.art-short p{margin:0;color:#10343a}
 .art-case{background:#fef3c7;color:#78350f;border-radius:10px;padding:10px 14px;font-size:.95rem}
 .art-tw{overflow-x:auto;margin:14px 0 18px;border:1px solid #d5dee6;border-radius:12px;background:#fff}.art-tw table{border-collapse:collapse;width:100%;min-width:480px;font-size:.95rem}.art-tw th{background:#10243c;color:#fff;text-align:left;padding:10px 12px}.art-tw td{padding:9px 12px;border-top:1px solid #e3e9ee;color:#1d3344;vertical-align:top}.art-tw tr:nth-child(even) td{background:#f6f9fb}
 .art-fig{margin:20px 0 24px}.art-fig svg{display:block;width:100%;height:auto;border-radius:16px;background:#0b2338}.art-fig figcaption{font-size:.9rem;color:#52636f;margin-top:8px}
-.art-cta{background:#10243c;color:#fff;border-radius:16px;padding:22px;margin:32px 0}.art-cta h2{color:#fff;margin:0 0 8px;font-size:1.3rem}.art-cta p{color:#dbeafe}.art-cta a{display:inline-block;margin:10px 10px 0 0;padding:11px 18px;border-radius:10px;font-weight:750;text-decoration:none;background:#92e9d7;color:#09243b}.art-cta a+a{background:transparent;color:#fff;border:1px solid #92e9d7}
+.art-cta{background:#10243c;color:#fff;border-radius:16px;padding:22px;margin:32px 0}.art-cta h2{color:#fff;margin:0 0 8px;font-size:1.3rem}.art-cta p{color:#dbeafe}.art .art-cta a,.art-cta a{display:inline-block;margin:10px 10px 0 0;padding:11px 18px;border-radius:10px;font-weight:750;text-decoration:none;background:#92e9d7;color:#09243b;text-decoration:none}.art .art-cta a+a,.art-cta a+a{background:transparent;color:#fff;border:1px solid #92e9d7}
 .art svg text{font-family:system-ui,sans-serif}
 .hl{animation:arthl 8s infinite both;animation-delay:var(--d,0s)}.gx{transform-box:fill-box;transform-origin:left;animation:artgx 8s infinite both;animation-delay:var(--d,0s)}.gy{transform-box:fill-box;transform-origin:bottom;animation:artgy 8s infinite both;animation-delay:var(--d,0s)}
 .mv{animation:artmv var(--t,2.4s) linear infinite;animation-delay:var(--d,0s)}.dw{stroke-dasharray:1;animation:artdw 8s infinite both}.bl{animation:artbl 1.6s ease-in-out infinite}
