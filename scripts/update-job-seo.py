@@ -155,7 +155,7 @@ def create_page(path, job):
                     f'style="display:inline-block;background:#0b3d4f;color:#fff;font-weight:700;padding:13px 22px;border-radius:10px;text-decoration:none">{label}</a></p>')
     path.write_text(
         '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-        f'<title>{e(job["title"])}</title><link rel="canonical" href="{url}"><link rel="stylesheet" href="/css/site.css"><style>main p{margin:0 0 14px;line-height:1.6}main h1{margin:14px 0 4px}main h2{margin:0 0 10px}</style></head>'
+        f'<title>{e(job["title"])}</title><link rel="canonical" href="{url}"><link rel="stylesheet" href="/css/site.css"><style>main p{{margin:0 0 14px;line-height:1.6}}main h1{{margin:14px 0 4px}}main h2{{margin:0 0 10px}}</style></head>'
         '<body><main class="wrap" style="max-width:850px;padding:32px 20px"><a href="/job-search.html">← Job Alerts</a>'
         f'<h1>{e(job["title"])}</h1><h2>{e(job["company"])}</h2><p>{e(job["location"])} · {e(job.get("experience", ""))}</p>{lines}'
         f'<p><strong>Skills:</strong> {e(job.get("skills", ""))}</p><p>{e(job.get("sourceDate", ""))}</p><p>{e(job.get("verification", ""))}</p>{buttons}'
