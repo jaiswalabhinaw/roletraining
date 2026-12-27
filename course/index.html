@@ -86,6 +86,8 @@
   .qitem .who{font-size:.8rem;color:var(--muted)}
   .backBtn{display:none;text-decoration:none;margin-bottom:12px}
   #mobNav{display:none}
+  .star{background:none;border:0;font-size:2rem;line-height:1;padding:4px;cursor:pointer;color:#c9d3d1}
+  .star.on{color:#f5a623}
   .pitch{margin-top:18px;border-left:4px solid var(--mint2);padding:4px 0 4px 14px}
   .pitch h3{margin:0 0 6px}
   nav a .tag{white-space:nowrap;align-self:flex-start;font-size:.7rem;padding:2px 8px}
@@ -138,6 +140,17 @@
         <h1 style="margin-top:0" id="homeHello">Your home</h1>
         <p class="muted" id="homeSummary"></p>
         <div class="btns"><button class="btn hidden" id="homeSignIn">Sign in to see your courses</button></div>
+      </div>
+      <div class="card">
+        <h2 style="margin-top:0">Your feedback</h2>
+        <p class="muted">Enrolled students can write here. It goes privately to the trainer and is not shown on this page yet.</p>
+        <label>Your rating</label>
+        <div id="starRow" role="group" aria-label="Rating"><button type="button" class="star on" data-star="1" aria-label="1 star">★</button><button type="button" class="star on" data-star="2" aria-label="2 star">★</button><button type="button" class="star on" data-star="3" aria-label="3 star">★</button><button type="button" class="star on" data-star="4" aria-label="4 star">★</button><button type="button" class="star on" data-star="5" aria-label="5 star">★</button></div>
+        <select id="rvStars" class="hidden"><option value="5">5 - Excellent</option><option value="4">4 - Good</option><option value="3">3 - Okay</option><option value="2">2 - Poor</option><option value="1">1 - Bad</option></select>
+        <label for="rvText">Your review or comment</label>
+        <textarea id="rvText" maxlength="2000"></textarea>
+        <div class="btns"><button class="btn" id="rvSend">Send review</button></div>
+        <div class="err" id="rvMsg"></div>
       </div>
       <div class="card hidden" id="myCard">
         <h2 style="margin-top:0">My Learning</h2>
@@ -196,16 +209,6 @@
           <a class="btn ghost" target="_blank" rel="noopener" style="text-decoration:none" href="/presales-interview-guide.html">Presales interview guide</a>
           <a class="btn ghost" target="_blank" rel="noopener" style="text-decoration:none" href="/daily-challenge.html">Daily IT interview challenge</a>
         </div>
-      </div>
-      <div class="card">
-        <h2>Reviews and comments</h2>
-        <p class="muted">Enrolled students can write here. It goes privately to the trainer and is not shown on this page yet.</p>
-        <label for="rvStars">Rating</label>
-        <select id="rvStars"><option value="5">5 - Excellent</option><option value="4">4 - Good</option><option value="3">3 - Okay</option><option value="2">2 - Poor</option><option value="1">1 - Bad</option></select>
-        <label for="rvText">Your review or comment</label>
-        <textarea id="rvText" maxlength="2000"></textarea>
-        <div class="btns"><button class="btn" id="rvSend">Send review</button></div>
-        <div class="err" id="rvMsg"></div>
       </div>
       <div class="card">
         <h2>High-level discussion</h2>
@@ -657,6 +660,11 @@ async function askQuestion(){
   localStorage.setItem(KEY_QA,JSON.stringify(all));
   document.getElementById("qBox").value=""; renderQaList();
 }
+document.getElementById("starRow").onclick=e=>{
+  const b=e.target.closest("[data-star]"); if(!b) return;
+  const n=+b.dataset.star; document.getElementById("rvStars").value=String(n);
+  document.querySelectorAll("#starRow .star").forEach(s=>s.classList.toggle("on",+s.dataset.star<=n));
+};
 document.getElementById("rvSend").onclick=async()=>{
   const msg=document.getElementById("rvMsg"), box=document.getElementById("rvText"), btn=document.getElementById("rvSend");
   const text=box.value.trim();
@@ -902,7 +910,18 @@ async function loadStudents(){
     const snap=await db.collection("lmsStudents").get();
     const rows=[]; snap.forEach(d=>rows.push({id:d.id,...d.data()}));
     rows.sort((a,b)=>a.id.localeCompare(b.id));
-    box.innerHTML=rows.length? rows.map(r=>`<div class="qitem"><strong>${esc(r.id)}</strong> ${r.name?`<span class="muted">(${esc(r.name)})</span>`:""} <span class="tag">${r.active?"active":"inactive"}</span><br><button class="btn ghost sm" data-stutoggle="${esc(r.id)}" data-active="${r.active?"1":"0"}" style="margin-top:6px">${r.active?"Deactivate":"Activate"}</button></div>`).join("")
+    // progress report: one read per student who has saved progress
+    const prog={}; let progNote="";
+    try{ (await db.collection("lmsProgress").get()).forEach(d=>prog[d.id]=d.data()); }
+    catch(e){ progNote=e.code==="permission-denied"?"Publish the new Firebase rules to see progress.":"Progress could not be loaded."; }
+    const L=allLessons();
+    const report=id=>{
+      if(progNote) return progNote;
+      const p=prog[id]; if(!p) return "Not started";
+      const n=L.filter(l=>(p.done||[]).includes(l.youtubeId)).length, last=L.find(l=>l.youtubeId===p.last);
+      return `${n} of ${L.length} lessons · ${Math.round(n/L.length*100)}%`+(last?` · last opened: ${last.order}. ${last.title}`:"")+(p.updatedAt?` · active ${p.updatedAt.toDate().toLocaleDateString("en-IN")}`:"");
+    };
+    box.innerHTML=rows.length? rows.map(r=>`<div class="qitem"><strong>${esc(r.id)}</strong> ${r.name?`<span class="muted">(${esc(r.name)})</span>`:""} <span class="tag">${r.active?"active":"inactive"}</span><br><span class="muted">${esc(report(r.id))}</span><br><button class="btn ghost sm" data-stutoggle="${esc(r.id)}" data-active="${r.active?"1":"0"}" style="margin-top:6px">${r.active?"Deactivate":"Activate"}</button></div>`).join("")
       : '<p class="muted">No students yet.</p>';
   }catch(e){ box.innerHTML='<p class="err">Could not load students: '+esc(e.code||e.message)+'</p>'; }
 }
