@@ -86,6 +86,24 @@
   .qitem .who{font-size:.8rem;color:var(--muted)}
   .backBtn{display:none;text-decoration:none;margin-bottom:12px}
   #mobNav{display:none}
+  .hero{display:flex;gap:20px;align-items:center;background:linear-gradient(135deg,#09243b,#14507a);color:#fff;border:0}
+  .hero h1{margin:0 0 6px;font-size:1.35rem;color:#fff}.hero p{margin:0 0 10px;color:#dbeafe}
+  .ring{--p:0;flex:none;width:96px;height:96px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(closest-side,#0d3353 74%,transparent 76%),conic-gradient(#92e9d7 calc(var(--p)*1%),rgba(255,255,255,.18) 0)}
+  .ring span{font-weight:800;font-size:1.3rem}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:18px}
+  .tile{border-radius:14px;padding:14px;color:#fff;display:flex;flex-direction:column;gap:2px}
+  .tile .ic{font-size:1.6rem}.tile b{font-size:1.4rem}.tile small{opacity:.92}
+  .t1{background:linear-gradient(135deg,#2563eb,#60a5fa)}.t2{background:linear-gradient(135deg,#047857,#34d399)}
+  .t3{background:linear-gradient(135deg,#b45309,#f59e0b)}.t4{background:linear-gradient(135deg,#6d28d9,#a78bfa)}
+  .pbar{height:8px;background:#e5ecea;border-radius:99px;overflow:hidden}.pbar i{display:block;height:100%;width:0;border-radius:99px}
+  .pbar.big{height:16px}.pbar.big i{background:linear-gradient(90deg,#2fb8a0,#3b82f6,#8b5cf6)}
+  .mrow{margin-top:14px}.mlab{display:flex;justify-content:space-between;gap:10px;font-size:.85rem;margin-bottom:5px}
+  .mlab i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}
+  .course{border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:10px}
+  .course .banner{background:linear-gradient(135deg,#09243b,#2fb8a0);color:#fff;padding:18px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+  .course .badge{background:#fff;color:#09243b;border-radius:99px;padding:2px 10px;font-size:.75rem;font-weight:800}
+  .course .body{padding:14px}.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+  .chips span{background:var(--paper);border-radius:99px;padding:5px 11px;font-size:.82rem}
   .star{background:none;border:0;font-size:2rem;line-height:1;padding:4px;cursor:pointer;color:#c9d3d1}
   .star.on{color:#f5a623}
   .pitch{margin-top:18px;border-left:4px solid var(--mint2);padding:4px 0 4px 14px}
@@ -136,11 +154,15 @@
 
   <main>
     <section id="viewHome" class="hidden">
-      <div class="card">
-        <h1 style="margin-top:0" id="homeHello">Your home</h1>
-        <p class="muted" id="homeSummary"></p>
-        <div class="btns"><button class="btn hidden" id="homeSignIn">Sign in to see your courses</button></div>
+      <div class="card hero">
+        <div class="ring" id="homeRing" role="img"><span id="homeRingTxt">0%</span></div>
+        <div>
+          <h1 id="homeHello">Your home</h1>
+          <p id="homeSummary"></p>
+          <button class="btn mint hidden" id="homeSignIn">Sign in to see your courses</button>
+        </div>
       </div>
+      <div class="tiles" id="homeTiles"></div>
       <div class="card">
         <h2 style="margin-top:0">Your feedback</h2>
         <p class="muted">Enrolled students can write here. It goes privately to the trainer and is not shown on this page yet.</p>
@@ -156,9 +178,10 @@
         <h2 style="margin-top:0">My Learning</h2>
         <p><strong>Presales Masterclass</strong> <span class="tag">Enrolled</span></p>
         <p id="myProg" style="margin-bottom:6px"></p>
-        <div style="height:10px;background:var(--line);border-radius:99px;overflow:hidden"><div id="myBar" style="height:100%;width:0;background:var(--mint2)"></div></div>
+        <div class="pbar big"><i id="myBar"></i></div>
         <p class="muted" id="myNext"></p>
-        <div class="btns"><button class="btn" id="myResume">Resume</button></div>
+        <div class="btns"><button class="btn" id="myResume">▶ Resume</button></div>
+        <div id="myModules"></div>
         <p class="muted" style="font-size:.85rem">A lesson completes after you watch 90% of its video. Your progress is saved to your account.</p>
       </div>
       <div class="card">
@@ -855,6 +878,11 @@ function renderMyLearning(){
   const next=last&&!d.has(last.youtubeId)?last:firstUndone();
   document.getElementById("myProg").textContent=`${n} of ${L.length} lessons completed · ${pct}%`;
   document.getElementById("myBar").style.width=pct+"%";
+  const colours=["#2fb8a0","#3b82f6","#8b5cf6","#f59e0b","#ef4444","#ec4899","#10b981"];
+  document.getElementById("myModules").innerHTML=COURSE.modules.map((m,i)=>{
+    const done=m.lessons.filter(l=>d.has(l.youtubeId)).length, c=colours[i%colours.length];
+    return `<div class="mrow"><div class="mlab"><span><i style="background:${c}"></i>${esc(m.title)}</span><b>${done}/${m.lessons.length}</b></div><div class="pbar"><i style="width:${done/m.lessons.length*100}%;background:${c}"></i></div></div>`;
+  }).join("");
   document.getElementById("myNext").textContent=n===L.length?"All lessons completed. Take the final exam for your certificate.":`Next: ${next.order}. ${next.title}`;
   document.getElementById("myResume").onclick=()=>openLesson(next.youtubeId);
 }
@@ -862,18 +890,26 @@ function renderMyLearning(){
 // Add a new course here when it launches.
 const CATALOG=[{id:"presales",title:"Presales Masterclass: Recorded + Live Training",about:"7 modules, 47 lessons, case studies, final exam and certificate. Lesson 1 is free.",status:"Live now",buy:"https://wa.me/918756680477?text=Hi%2C%20I%20want%20to%20buy%20your%20Presales%20course."}];
 function courseCards(){
-  return CATALOG.map(c=>`<div class="qitem"><strong>${esc(c.title)}</strong> <span class="tag">${hasAccess&&c.id==="presales"?"Enrolled":esc(c.status)}</span><p class="muted" style="margin:6px 0">${esc(c.about)}</p>
-    <div class="btns"><button class="btn ghost sm" data-go="overview">View course</button>${hasAccess&&c.id==="presales"?"":`<a class="btn sm" style="background:#128c4a;color:#fff;text-decoration:none" target="_blank" rel="noopener" href="${esc(c.buy)}">Buy on WhatsApp</a>`}</div></div>`).join("");
+  return CATALOG.map(c=>{const mine=hasAccess&&c.id==="presales"; return `<div class="course">
+    <div class="banner"><span class="badge">${mine?"✓ Enrolled":"● "+esc(c.status)}</span><strong>${esc(c.title)}</strong></div>
+    <div class="body"><div class="chips"><span>📚 7 modules</span><span>▶ 47 lessons</span><span>📝 Exam</span><span>🎓 Certificate</span></div>
+    <div class="btns"><button class="btn ghost sm" data-go="overview">View course</button>${mine?"":`<a class="btn sm" style="background:#128c4a;color:#fff;text-decoration:none" target="_blank" rel="noopener" href="${esc(c.buy)}">Buy on WhatsApp</a>`}</div></div></div>`;}).join("");
 }
 function renderHome(){
   const u=auth&&auth.currentUser, L=allLessons(), d=doneSet(), n=L.filter(l=>d.has(l.youtubeId)).length;
   document.getElementById("homeCourses").innerHTML=courseCards();
   document.getElementById("ovCourses").innerHTML=courseCards();
   document.getElementById("homeHello").textContent=u?"Welcome, "+(u.displayName||u.email):"Your home";
-  const f=finalState();
-  document.getElementById("homeSummary").textContent=hasAccess
-    ? `Courses enrolled: 1 · Lessons completed: ${n} of ${L.length} · Final exam: ${f&&f.passed?"passed":"not passed yet"} · Certificate: ${certEligible()?"ready":"locked"}`
-    : u?"No course is enrolled on this account yet." : "Sign in to see your enrolled courses and progress. You can look at all courses below.";
+  const f=finalState(), pct=hasAccess?Math.round(n/L.length*100):0;
+  const ring=document.getElementById("homeRing");
+  ring.style.setProperty("--p",pct); ring.setAttribute("aria-label",pct+"% of the course completed");
+  document.getElementById("homeRingTxt").textContent=pct+"%";
+  document.getElementById("homeSummary").textContent=hasAccess?(n===L.length?"All lessons completed. Great work!":`${L.length-n} lessons to go. Keep it up!`)
+    : u?"No course is enrolled on this account yet." : "Sign in to see your progress.";
+  const tile=(cls,icon,big,label)=>`<div class="tile ${cls}"><span class="ic">${icon}</span><b>${esc(big)}</b><small>${esc(label)}</small></div>`;
+  document.getElementById("homeTiles").innerHTML=hasAccess
+    ? tile("t1","📚","1","Course enrolled")+tile("t2","✅",`${n}/${L.length}`,"Lessons done")+tile("t3","📝",f&&f.passed?"Passed":"Pending","Final exam")+tile("t4",certEligible()?"🎓":"🔒",certEligible()?"Ready":"Locked","Certificate")
+    : tile("t1","📚",String(COURSE.modules.length),"Modules")+tile("t2","▶",String(L.length),"Lessons")+tile("t3","📝","Exam","Final test")+tile("t4","🎓","Yes","Certificate");
   document.getElementById("homeSignIn").classList.toggle("hidden",!!u);
 }
 document.getElementById("userHomeBtn").onclick=()=>{ renderHome(); renderMyLearning(); show("viewHome"); renderNav(); };
