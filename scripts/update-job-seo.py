@@ -453,9 +453,9 @@ def add_next_steps(jobs):
             block += ('<section style="margin-top:24px"><h2>More openings</h2><ul>'
                       + "".join(job_link(j) for j in others[:5])
                       + '</ul><p><a href="/job-search.html">Search all jobs</a></p></section>')
-        put_block(page, "rbt-more", block)
+        put_block(page, "rbt-more", f'<div class="rbt-block">{block}</div>')
         closed = job.get("validThrough", "9999") < dt.date.today().isoformat()
-        put_block(page, "rbt-guide", "" if closed else job_guide(job) + job_short(job), before="<!-- rbt-more:start -->")
+        put_block(page, "rbt-guide", "" if closed else f'<div class="rbt-block">{job_guide(job)}{job_short(job)}</div>', before="<!-- rbt-more:start -->")
     listing = ROOT / "jobs.html"
     if listing.is_file() and live:
         put_block(listing, "rbt-openings",

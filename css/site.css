@@ -530,3 +530,21 @@ body.dark .home-course h2,body.dark .home-course h3,body.dark .home-course p{col
   #career-kit-cta:not([style*="top"]){bottom:10px!important}
   body{padding-bottom:64px}
 }
+
+/* Readable text everywhere: light text on the dark theme, darker labels on light pages */
+.workplace-theme .jobs-main>.wrap>p,.workplace-theme .jobs-main #jobStatus{color:#d5e3ea!important}
+.workplace-theme .jobs-main>.wrap>a:not([class]),.workplace-theme .jobs-main>.wrap>p a:not([class]){color:#92e9d7!important}
+.workplace-theme #allOpenings h2{color:#fff!important}
+.workplace-theme #allOpenings li,.workplace-theme #allOpenings p{color:#d5e3ea!important}
+.workplace-theme #allOpenings a{color:#92e9d7!important}
+header.site-header a.job-desktop{color:#09243b!important;background:#92e9d7;border-radius:9px;padding:8px 10px}
+.workplace-theme:not(.job-detail-page) .site-nav>a.active:not(.job-desktop){color:#7eead1!important}
+.eyebrow{color:#00706a}
+.calculator small,.calculator .u,.lead-wrap .note{color:#52636f}
+/* job guide and "more openings": white cards, so they read well on the dark job pages */
+.rbt-block{box-sizing:border-box;width:min(100% - 40px,1120px);margin:22px auto;padding:8px 24px 22px;background:#fff;color:#1d3344;border-radius:16px;box-shadow:0 6px 20px rgba(0,0,0,.12)}
+main.wrap>.rbt-block{width:100%}
+.rbt-block h2,.rbt-block h3{color:#0e2b43}.rbt-block p,.rbt-block li,.rbt-block strong{color:#1d3344}.rbt-block a{color:#0b5f9e;text-decoration:underline}
+.calculator small,.calculator .u,.lead-wrap .note{color:#52636f!important}
+.rbt-block section{padding:0!important;margin:0!important;background:none}.rbt-block h2{margin:16px 0 10px}.rbt-block h3{margin:18px 0 6px}.rbt-block ul,.rbt-block ol{padding-left:22px}
+.job-detail-page .jobs-main .job-tabs a{color:#92e9d7!important}
