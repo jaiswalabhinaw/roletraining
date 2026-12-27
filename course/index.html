@@ -84,13 +84,15 @@
   .qitem{border-top:1px solid var(--line);padding:10px 0}
   .qitem .who{font-size:.8rem;color:var(--muted)}
   .backBtn{display:none;text-decoration:none;margin-bottom:12px}
+  #mobNav{display:none}
+  nav a .tag{white-space:nowrap;align-self:flex-start;font-size:.7rem;padding:2px 8px}
   #modules li a{color:inherit;text-decoration:none;cursor:pointer}
   .cert{border:6px double var(--mint2);border-radius:10px;padding:40px 36px;text-align:center;background:#fff}
   .cert .k{letter-spacing:.2em;text-transform:uppercase;font-size:.8rem;color:var(--muted)}
   .cert .n{font-size:2rem;font-weight:800;margin:14px 0;border-bottom:2px solid var(--line);display:inline-block;padding:0 20px 6px}
   .cert .t{font-size:1.4rem;font-weight:800;color:var(--ink)}
   .cert .s{margin-top:18px;font-size:.92rem;color:var(--muted)}
-  @media (max-width:860px){.wrap{grid-template-columns:1fr}nav{display:none}.backBtn{display:inline-block}}
+  @media (max-width:860px){.wrap{grid-template-columns:1fr}nav{display:none}.backBtn{display:inline-block}#mobNav{display:block;margin-bottom:18px;overflow:visible}#modules ul,#modules .grp2{display:none}}
   @media print{
     body *{visibility:hidden}
     #certBox, #certBox *{visibility:visible}
@@ -133,6 +135,7 @@
         <p class="muted" id="previewTitle"></p>
         <div class="video"><iframe id="previewPlayer" title="Free preview lesson" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
       </div>
+      <nav id="mobNav" aria-label="Lessons"></nav>
       <div class="card">
         <h1 id="courseTitle"></h1>
         <p class="muted" id="courseIntro"></p>
@@ -389,6 +392,7 @@ function renderNav(){
     });
   });
   document.getElementById("navList").innerHTML=h;
+  document.getElementById("mobNav").innerHTML=h;
 }
 function modDone(m){ const d=doneSet(); return m.lessons.filter(l=>d.has(l.youtubeId)).length; }
 function overviewLessons(m){
