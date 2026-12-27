@@ -118,7 +118,8 @@
     <span id="whoami" class="muted" style="font-size:.85rem"></span>
   </div>
   <div class="hbtns">
-    <a class="btn ghost sm" href="/" style="text-decoration:none">Home</a>
+    <button class="btn ghost sm" id="userHomeBtn">Home</button>
+    <a class="btn ghost sm" href="/" style="text-decoration:none">Website</a>
     <a class="btn ghost sm" href="/jobs.html" style="text-decoration:none">Job Alerts</a>
     <button class="btn ghost sm" id="examHeaderBtn">Final exam</button>
     <button class="btn ghost sm" id="certHeaderBtn">Certificate</button>
@@ -132,6 +133,28 @@
   </nav>
 
   <main>
+    <section id="viewHome" class="hidden">
+      <div class="card">
+        <h1 style="margin-top:0" id="homeHello">Your home</h1>
+        <p class="muted" id="homeSummary"></p>
+        <div class="btns"><button class="btn hidden" id="homeSignIn">Sign in to see your courses</button></div>
+      </div>
+      <div class="card hidden" id="myCard">
+        <h2 style="margin-top:0">My Learning</h2>
+        <p><strong>Presales Masterclass</strong> <span class="tag">Enrolled</span></p>
+        <p id="myProg" style="margin-bottom:6px"></p>
+        <div style="height:10px;background:var(--line);border-radius:99px;overflow:hidden"><div id="myBar" style="height:100%;width:0;background:var(--mint2)"></div></div>
+        <p class="muted" id="myNext"></p>
+        <div class="btns"><button class="btn" id="myResume">Resume</button></div>
+        <p class="muted" style="font-size:.85rem">A lesson completes after you watch 90% of its video. Your progress is saved to your account.</p>
+      </div>
+      <div class="card">
+        <h2 style="margin-top:0">Courses</h2>
+        <p class="muted">New courses will appear here when they launch.</p>
+        <div id="homeCourses"></div>
+      </div>
+    </section>
+
     <section id="viewOverview">
       <div class="card hidden" id="previewCard">
         <h2 style="margin-top:0">Watch the free lesson</h2>
@@ -155,6 +178,10 @@
           <button class="btn ghost" id="resumeBtn">Continue where I stopped</button>
           <button class="btn ghost" id="shareBtn">Share this course</button>
         </div>
+      </div>
+      <div class="card">
+        <h2>All courses</h2>
+        <div id="ovCourses"></div>
       </div>
       <div class="card">
         <h2>About your trainer</h2>
@@ -203,7 +230,8 @@
         <div class="video"><iframe id="player" title="Lesson video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
         <div class="btns">
           
-          <button class="btn mint" id="doneBtn">Mark as done</button>
+          <span id="watchInfo" class="muted" style="align-self:center;font-weight:700"></span>
+          <button class="btn mint hidden" id="doneBtn">Mark as done</button>
         </div>
         <h3>About this lesson</h3>
         <p id="lessonDesc"></p>
@@ -399,7 +427,7 @@ function certEligible(){ const f=finalState(); return courseComplete() && !!(f &
 
 let current=null;
 function show(view){
-  ["viewOverview","viewLesson","viewExam","viewCert","viewAdmin","viewLogin"].forEach(v=>document.getElementById(v).classList.toggle("hidden", v!==view));
+  ["viewHome","viewOverview","viewLesson","viewExam","viewCert","viewAdmin","viewLogin"].forEach(v=>document.getElementById(v).classList.toggle("hidden", v!==view));
   syncPlayers(view);
   window.scrollTo(0,0);
 }
@@ -412,7 +440,7 @@ function syncPlayers(view){
   const want=(free && view==="viewOverview")?embedUrl(free.youtubeId):"";
   if((pv.getAttribute("src")||"")!==want){ if(want) pv.src=want; else pv.removeAttribute("src"); }
   if(free) document.getElementById("previewTitle").textContent=`${free.order}. ${free.title}`;
-  if(view!=="viewLesson") document.getElementById("player").removeAttribute("src");
+  if(view!=="viewLesson"){ stopTracking(); document.getElementById("player").removeAttribute("src"); }
 }
 
 function renderHeader(){
@@ -447,6 +475,7 @@ function overviewLessons(m){
   return html+(open?"</ul>":"");
 }
 function renderOverview(){
+  renderMyLearning(); renderHome();
   document.getElementById("discussion").innerHTML=(COURSE.discussion||[]).map(p=>`<p>${esc(p)}</p>`).join("");
   document.getElementById("modules").innerHTML=COURSE.modules.map(m=>`
     <div class="mod">
@@ -472,14 +501,15 @@ function openLesson(id){
     return;
   }
   current=id; const l=L[idx];
+  if(hasAccess && localStorage.getItem(KEY_LAST)!==id){ localStorage.setItem(KEY_LAST,id); saveProgress(); }
   document.getElementById("lessonModule").textContent=l.module.title;
   document.getElementById("lessonTitle").textContent=`${l.order}. ${l.title}`;
   document.getElementById("lessonTags").innerHTML=`<span class="tag">Lesson ${l.order} of ${L.length}</span>${l.group?`<span class="tag">${esc(l.group)}</span>`:""}`;
-  document.getElementById("player").src=embedUrl(l.youtubeId);
+  startPlayer(l.youtubeId);
   document.getElementById("lessonDesc").textContent=l.description||"";
   document.getElementById("lessonImpact").textContent=l.impact||"";
   document.getElementById("impactBlock").classList.toggle("hidden",!l.impact);
-  document.getElementById("doneBtn").textContent=doneSet().has(l.youtubeId)?"✓ Done (click to undo)":"Mark as done";
+  showWatchInfo(l.youtubeId);
   document.getElementById("prevBtn").disabled=idx===0;
   document.getElementById("nextBtn").disabled=idx===L.length-1;
   document.getElementById("nextBtn").textContent=idx===L.length-1?"End of course":"Next lesson →";
@@ -560,7 +590,7 @@ function renderCert(){
   const lock=document.getElementById("certLocked");
   if(!certEligible()){
     lock.innerHTML=`<h2>Certificate locked</h2><p class="muted">To get your certificate:</p>
-      <p>${courseComplete()?"✓":"○"} Mark all ${L} lessons as done (${Math.min(d,L)} done now)<br>${f&&f.passed?"✓":"○"} Pass the final exam with ${PASS}% or more</p>`;
+      <p>${courseComplete()?"✓":"○"} Complete all ${L} lessons (${Math.min(d,L)} done now)<br>${f&&f.passed?"✓":"○"} Pass the final exam with ${PASS}% or more</p>`;
     document.getElementById("certControls").classList.add("hidden");
     document.getElementById("certBox").innerHTML="";
     return;
@@ -725,9 +755,124 @@ document.getElementById("resumeBtn").onclick=()=>{ if(!hasAccess) return showLog
 document.getElementById("shareBtn").onclick=shareCourse;
 document.getElementById("prevBtn").onclick=()=>nextLesson(-1);
 document.getElementById("nextBtn").onclick=()=>nextLesson(1);
+// ---------- a lesson completes itself after 90% of its video has been watched ----------
+const KEY_WATCH="presales-course-watch-v1", KEY_LAST="presales-course-last-v1", NEED=0.9, SLOT=5;
+let ytPlayer=null, watchTimer=null, lastPos=null, ytReady=null;
+function loadYouTubeApi(){
+  if(ytReady) return ytReady;
+  ytReady=new Promise((resolve,reject)=>{
+    if(window.YT&&YT.Player) return resolve();
+    window.onYouTubeIframeAPIReady=()=>resolve();
+    const s=document.createElement("script"); s.src="https://www.youtube.com/iframe_api"; s.onerror=reject; document.head.appendChild(s);
+    setTimeout(()=>{ if(!(window.YT&&YT.Player)) reject(new Error("timeout")); },8000);
+  });
+  ytReady.catch(()=>{ ytReady=null; });
+  return ytReady;
+}
+function stopTracking(){ clearInterval(watchTimer); watchTimer=null; lastPos=null; ytPlayer=null; }
+function showWatchInfo(id){
+  const info=document.getElementById("watchInfo"), rec=jget(KEY_WATCH,{})[id];
+  if(doneSet().has(id)){ info.textContent="✓ Completed"; return; }
+  const pct=rec&&rec.total?Math.min(99,Math.floor(rec.slots.length/rec.total*100)):0;
+  info.textContent=`Watched ${pct}% · completes at ${NEED*100}%`;
+}
+function startPlayer(id){
+  stopTracking();
+  // A fresh frame for every lesson, so the player object always belongs to this video.
+  const old=document.getElementById("player"), frame=old.cloneNode(false);
+  const origin=location.protocol.startsWith("http")?"&origin="+encodeURIComponent(location.origin):"";
+  frame.src=embedUrl(id)+"&enablejsapi=1"+origin;
+  old.replaceWith(frame);
+  const manual=document.getElementById("doneBtn"); manual.classList.add("hidden");
+  loadYouTubeApi().then(()=>{
+    if(current!==id||!frame.isConnected) return;
+    ytPlayer=new YT.Player(frame);
+    watchTimer=setInterval(()=>tick(id),1000);
+  }).catch(()=>{
+    // If YouTube's tracking script is blocked, the student can still mark the lesson.
+    if(current===id && !doneSet().has(id)) manual.classList.remove("hidden");
+  });
+}
+function tick(id){
+  const p=ytPlayer; if(!p||!p.getPlayerState) return;
+  if(p.getPlayerState()!==1){ lastPos=null; return; }
+  const pos=p.getCurrentTime(), len=p.getDuration(); if(!len) return;
+  const prev=lastPos; lastPos=pos;
+  // Count only normal playing (up to 2x speed). Skipping ahead does not count.
+  if(prev===null || pos<=prev || pos-prev>3) return;
+  const all=jget(KEY_WATCH,{}), rec=all[id]||{slots:[],total:0};
+  rec.total=Math.max(1,Math.floor(len/SLOT));
+  const have=new Set(rec.slots);
+  for(let s=Math.floor(prev/SLOT); s<=Math.floor(pos/SLOT); s++) if(s<rec.total) have.add(s);
+  rec.slots=[...have]; all[id]=rec; localStorage.setItem(KEY_WATCH,JSON.stringify(all));
+  if(!doneSet().has(id) && rec.slots.length>=rec.total*NEED) markDone(id);
+  showWatchInfo(id);
+}
+function markDone(id){
+  const d=doneSet(); d.add(id); saveDone(d); saveProgress();
+  renderHeader(); renderNav(); renderOverview();
+  document.getElementById("doneBtn").classList.add("hidden");
+  showWatchInfo(id);
+}
+// ---------- progress saved in Firebase, so it follows the student across devices ----------
+const KEY_OWNER="presales-course-owner-v1";
+function progressRef(){ const u=auth&&auth.currentUser; return u&&hasAccess?db.collection("lmsProgress").doc(u.email.toLowerCase()):null; }
+function saveProgress(){
+  const ref=progressRef(); if(!ref) return Promise.resolve();
+  return ref.set({done:[...doneSet()].filter(x=>!x.startsWith("locked-")).slice(0,500),last:localStorage.getItem(KEY_LAST)||"",updatedAt:firebase.firestore.FieldValue.serverTimestamp()})
+    .catch(()=>{});  // the copy in this browser is kept; it is sent again next time
+}
+async function syncProgress(){
+  const ref=progressRef(); if(!ref) return;
+  const me=auth.currentUser.email.toLowerCase(), owner=localStorage.getItem(KEY_OWNER);
+  // Another student used this browser before: do not mix their progress into this account.
+  if(owner&&owner!==me){ [KEY_DONE,KEY_LAST,KEY_WATCH].forEach(k=>localStorage.removeItem(k)); }
+  localStorage.setItem(KEY_OWNER,me);
+  try{
+    const snap=await ref.get(), cloud=snap.exists?snap.data():{done:[],last:""};
+    const local=doneSet(), all=new Set([...(cloud.done||[]),...local]);
+    saveDone(all);
+    if(!localStorage.getItem(KEY_LAST)&&cloud.last) localStorage.setItem(KEY_LAST,cloud.last);
+    renderHeader(); renderNav(); renderOverview();
+    if(all.size>(cloud.done||[]).length) await saveProgress();
+  }catch(e){}
+}
+
+// ---------- My Learning: what an enrolled student has, and how far they are ----------
+function renderMyLearning(){
+  const box=document.getElementById("myCard");
+  box.classList.toggle("hidden",!hasAccess); if(!hasAccess) return;
+  const L=allLessons(), d=doneSet(), n=L.filter(l=>d.has(l.youtubeId)).length, pct=Math.round(n/L.length*100);
+  const last=L.find(l=>l.youtubeId===localStorage.getItem(KEY_LAST));
+  const next=last&&!d.has(last.youtubeId)?last:firstUndone();
+  document.getElementById("myProg").textContent=`${n} of ${L.length} lessons completed · ${pct}%`;
+  document.getElementById("myBar").style.width=pct+"%";
+  document.getElementById("myNext").textContent=n===L.length?"All lessons completed. Take the final exam for your certificate.":`Next: ${next.order}. ${next.title}`;
+  document.getElementById("myResume").onclick=()=>openLesson(next.youtubeId);
+}
+// ---------- user home: summary and every course, for signed-in and signed-out visitors ----------
+// Add a new course here when it launches.
+const CATALOG=[{id:"presales",title:"Presales Masterclass: Recorded + Live Training",about:"7 modules, 47 lessons, case studies, final exam and certificate. Lesson 1 is free.",status:"Live now",buy:"https://wa.me/918756680477?text=Hi%2C%20I%20want%20to%20buy%20your%20Presales%20course."}];
+function courseCards(){
+  return CATALOG.map(c=>`<div class="qitem"><strong>${esc(c.title)}</strong> <span class="tag">${hasAccess&&c.id==="presales"?"Enrolled":esc(c.status)}</span><p class="muted" style="margin:6px 0">${esc(c.about)}</p>
+    <div class="btns"><button class="btn ghost sm" data-go="overview">View course</button>${hasAccess&&c.id==="presales"?"":`<a class="btn sm" style="background:#128c4a;color:#fff;text-decoration:none" target="_blank" rel="noopener" href="${esc(c.buy)}">Buy on WhatsApp</a>`}</div></div>`).join("");
+}
+function renderHome(){
+  const u=auth&&auth.currentUser, L=allLessons(), d=doneSet(), n=L.filter(l=>d.has(l.youtubeId)).length;
+  document.getElementById("homeCourses").innerHTML=courseCards();
+  document.getElementById("ovCourses").innerHTML=courseCards();
+  document.getElementById("homeHello").textContent=u?"Welcome, "+(u.displayName||u.email):"Your home";
+  const f=finalState();
+  document.getElementById("homeSummary").textContent=hasAccess
+    ? `Courses enrolled: 1 · Lessons completed: ${n} of ${L.length} · Final exam: ${f&&f.passed?"passed":"not passed yet"} · Certificate: ${certEligible()?"ready":"locked"}`
+    : u?"No course is enrolled on this account yet." : "Sign in to see your enrolled courses and progress. You can look at all courses below.";
+  document.getElementById("homeSignIn").classList.toggle("hidden",!!u);
+}
+document.getElementById("userHomeBtn").onclick=()=>{ renderHome(); renderMyLearning(); show("viewHome"); renderNav(); };
+document.getElementById("homeSignIn").onclick=()=>showLogin("Sign in with Google to see your courses.");
 document.getElementById("doneBtn").onclick=()=>{
   const d=doneSet(); if(d.has(current)) d.delete(current); else d.add(current);
-  saveDone(d); renderHeader(); renderNav(); openLesson(current);
+  saveDone(d); saveProgress(); renderHeader(); renderNav(); renderOverview(); document.getElementById("doneBtn").classList.add("hidden"); showWatchInfo(current);
 };
 document.getElementById("noteSave").onclick=()=>{
   const n=notes(); n[current]=document.getElementById("noteBox").value;
@@ -843,7 +988,7 @@ function renderAdminModules(){
   renderResourceAdmin();
   fillEditor();
 }
-function renderAll(){ renderHeader(); renderNav(); renderOverview(); const v=["viewLesson","viewExam","viewCert","viewAdmin","viewLogin"].find(id=>!document.getElementById(id).classList.contains("hidden"))||"viewOverview"; syncPlayers(v); }
+function renderAll(){ renderHeader(); renderNav(); renderOverview(); const v=["viewHome","viewLesson","viewExam","viewCert","viewAdmin","viewLogin"].find(id=>!document.getElementById(id).classList.contains("hidden"))||"viewOverview"; syncPlayers(v); }
 
 // ---------- change one lesson's video (admin) ----------
 function fillEditor(keep){
@@ -919,6 +1064,7 @@ async function onUser(user){
     const snap=await db.collection("lmsCourses").doc(COURSE_DOC).get();
     if(!snap.exists){ loading=false; signedInStatus(user,"Signed in. The course content is not published yet. Please check back later."); renderAll(); return; }
     loadFullCourse(snap.data());
+    await syncProgress();
     loading=false;
     if(pendingOpen){
       let id=pendingOpen; pendingOpen=null;
@@ -927,7 +1073,7 @@ async function onUser(user){
       if(n){ const l=allLessons().find(x=>x.order===+n[1]); if(l) id=l.youtubeId; }
       openLesson(id);
     }
-    else if(document.getElementById("viewLogin").classList.contains("hidden")===false){ show("viewOverview"); }
+    else if(["viewLogin","viewOverview"].some(v=>!document.getElementById(v).classList.contains("hidden"))){ renderHome(); show("viewHome"); }
   }catch(e){
     loading=false;
     signedInStatus(user, isAdminUser && e.code==="permission-denied" ? "You are signed in as admin. To view the course, add this email under Admin, Students, then reload." : e.code==="permission-denied" ? "Signed in, but this Google account is not enrolled yet. Ask the trainer to add your email, then sign in again." : "Signed in, but the course could not load ("+(e.code||"error")+"). Please reload and try again.");
@@ -955,6 +1101,7 @@ try{
 }
 
 prepCourse(); applySavedResources(); renderAll();
+if(location.hash==="#home"){ renderHome(); show("viewHome"); }
 if(location.hash.length>1 && allLessons().some(l=>l.youtubeId===location.hash.slice(1))) openLesson(location.hash.slice(1));
 else show("viewOverview");
 </script>
