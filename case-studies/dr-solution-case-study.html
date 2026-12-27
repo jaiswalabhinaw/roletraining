@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DR Solution Case Study: RPO, RTO, Bandwidth and Drill</title>
+<meta name="description" content="A disaster recovery case study with application tiers, RPO and RTO, link bandwidth calculation, DR sizing and what the first drill taught.">
+<link rel="canonical" href="https://rolebasedtraining.in/case-studies/dr-solution-case-study.html">
+<meta property="og:type" content="article"><meta property="og:site_name" content="RoleBasedTraining.in"><meta property="og:title" content="DR Solution Case Study: RPO, RTO, Bandwidth and Drill"><meta property="og:description" content="A disaster recovery case study with application tiers, RPO and RTO, link bandwidth calculation, DR sizing and what the first drill taught."><meta property="og:url" content="https://rolebasedtraining.in/case-studies/dr-solution-case-study.html"><meta property="og:image" content="https://rolebasedtraining.in/assets/images/share-card.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/css/site.css?v=jobnav20261220"><link rel="stylesheet" href="/css/articles.css?v=1">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Article", "headline": "DR solution case study: RPO, RTO, bandwidth and the first drill", "description": "A disaster recovery case study with application tiers, RPO and RTO, link bandwidth calculation, DR sizing and what the first drill taught.", "url": "https://rolebasedtraining.in/case-studies/dr-solution-case-study.html", "mainEntityOfPage": "https://rolebasedtraining.in/case-studies/dr-solution-case-study.html", "image": "https://rolebasedtraining.in/assets/images/share-card.jpg", "datePublished": "2026-12-28", "dateModified": "2026-12-28", "author": {"@type": "Organization", "name": "RoleBasedTraining.in", "url": "https://rolebasedtraining.in/"}, "publisher": {"@type": "Organization", "name": "RoleBasedTraining.in", "url": "https://rolebasedtraining.in/"}, "inLanguage": "en-IN"}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://rolebasedtraining.in/"}, {"@type": "ListItem", "position": 2, "name": "Case studies", "item": "https://rolebasedtraining.in/case-studies.html"}, {"@type": "ListItem", "position": 3, "name": "DR solution case study: RPO, RTO, bandwidth and the first drill", "item": "https://rolebasedtraining.in/case-studies/dr-solution-case-study.html"}]}]</script>
+<style>.job-alert-link{display:none;background:#92e9d7;color:#09243b!important;border-radius:9px;padding:8px 10px;font:700 .82rem system-ui;white-space:nowrap}.site-nav .job-desktop{font-weight:800;color:#92e9d7!important}@media(max-width:1040px){.nav-shell{gap:8px}.job-alert-link{display:inline-flex;margin-left:auto}.site-nav .job-desktop{display:none}}@media(max-width:420px){.nav-shell{gap:6px}.job-alert-link{padding:7px;font-size:.75rem}.menu-label{display:none}.site-brand .brand-domain{font-size:.86rem}}</style></head>
+<body>
+  <div class="site-strip">Practical learning for real roles · Case studies · Practitioner-led sessions</div>
+  <header class="site-header"><div class="wrap nav-shell"><a href="../index.html" class="site-brand" aria-label="rolebasedtraining.in home"><span class="brand-domain">rolebasedtraining.in</span><small>ROLE-BASED LEARNING</small></a><a class="job-alert-link" href="/jobs.html">Job Alerts</a><button class="menu-btn" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="navLinks" id="menuBtn"><span class="menu-icon" aria-hidden="true">☰</span><span class="menu-label">Menu</span></button><nav class="site-nav" id="navLinks" aria-label="Main navigation"><a href="../index.html">Home</a><details class="nav-group"><summary>Learn</summary><div class="nav-panel"><a href="../presales.html">Cloud Presales</a><a href="../sdm.html">Service Delivery Manager</a><a href="../day-one.html">First 90 Days</a></div></details><details class="nav-group"><summary>Resources</summary><div class="nav-panel"><a href="/discovery-checklist.html#calculator">Free Sizing Calculators</a><a href="/discovery-checklist.html#checklist">Discovery Checklist</a><a href="../tools.html">Tools library</a><a href="../case-studies.html">Case studies</a><a href="../books.html">Books & workbooks</a><a href="../blog.html">Insights & articles</a></div></details><details class="nav-group"><summary>For teams</summary><div class="nav-panel"><a href="../companies.html">Companies</a><a href="../colleges.html">Colleges & universities</a><a href="../trainers.html">Become a trainer</a></div></details><a class="job-desktop" href="/jobs.html">Job Alerts</a><a href="../join.html">Join</a><a href="../about.html">About</a><a class="nav-cta" href="../discovery-checklist.html">Discovery checklist</a></nav></div></header>
+  <main>
+<section class="page-hero"><div class="wrap"><span class="eyebrow">Case study</span><h1>DR solution case study: RPO, RTO, bandwidth and the first drill</h1><div class="btn-row"><a href="../case-studies.html" class="btn btn-ghost">All case studies</a></div></div></section>
+<section><div class="wrap"><article class="art">
+<div class="art-short"><p><strong>In short:</strong> a good DR solution starts with how much data and time the business can lose. Hardware comes later. This case shows the full path from questions to a tested plan.</p></div>
+<p class="art-case">Worked example for learning. The company is fictional and all prices, salaries and tariffs are assumptions. Replace them with your own figures.</p>
+<h2>The customer</h2>
+<p>A lending company runs 150 virtual machines in one data centre. It has nightly backups but no second site. After a six-hour power failure, the board asks one question: how long would we be down if we lost the building?</p>
+<figure class="art-fig"><svg viewBox="0 0 360 220" role="img" aria-label="Data copies from the main data centre to the DR site, then users move to the DR site when the main site fails"><rect x="20" y="60" width="130" height="110" rx="6" fill="#12344d"/><text x="85" y="52" fill="#e2e8f0" font-size="10.5" text-anchor="middle" font-weight="600">MAIN DATA CENTRE</text><rect x="34" y="72" width="102" height="16" rx="3" fill="#1e4560"/><circle cx="128" cy="80.0" r="2.6" fill="#2dd4bf" class="bl"/><rect x="34" y="96" width="102" height="16" rx="3" fill="#1e4560"/><circle cx="128" cy="104.0" r="2.6" fill="#2dd4bf" class="bl"/><rect x="34" y="120" width="102" height="16" rx="3" fill="#1e4560"/><circle cx="128" cy="128.0" r="2.6" fill="#2dd4bf" class="bl"/><rect x="34" y="144" width="102" height="16" rx="3" fill="#1e4560"/><circle cx="128" cy="152.0" r="2.6" fill="#2dd4bf" class="bl"/><rect x="210" y="60" width="130" height="110" rx="6" fill="#0f3f3c"/><text x="275" y="52" fill="#2dd4bf" font-size="10.5" text-anchor="middle" font-weight="600">DR SITE</text><rect x="224" y="72" width="102" height="16" rx="3" fill="#13605a"/><circle cx="318" cy="80.0" r="2.6" fill="#2dd4bf" class="bl"/><rect x="224" y="96" width="102" height="16" rx="3" fill="#13605a"/><circle cx="318" cy="104.0" r="2.6" fill="#2dd4bf" class="bl"/><rect x="224" y="120" width="102" height="16" rx="3" fill="#13605a"/><circle cx="318" cy="128.0" r="2.6" fill="#2dd4bf" class="bl"/><rect x="224" y="144" width="102" height="16" rx="3" fill="#13605a"/><circle cx="318" cy="152.0" r="2.6" fill="#2dd4bf" class="bl"/><circle cx="152" cy="80" r="4" fill="#fbbf24" class="mv" style="--x:56px;--y:0px;--d:0.0s;--t:1.6s"/><circle cx="152" cy="104" r="4" fill="#fbbf24" class="mv" style="--x:56px;--y:0px;--d:0.35s;--t:1.6s"/><circle cx="152" cy="128" r="4" fill="#fbbf24" class="mv" style="--x:56px;--y:0px;--d:0.7s;--t:1.6s"/><circle cx="152" cy="152" r="4" fill="#fbbf24" class="mv" style="--x:56px;--y:0px;--d:1.0499999999999998s;--t:1.6s"/><circle cx="152" cy="80" r="4" fill="#fbbf24" class="mv" style="--x:56px;--y:0px;--d:1.4s;--t:1.6s"/><circle cx="152" cy="104" r="4" fill="#fbbf24" class="mv" style="--x:56px;--y:0px;--d:1.75s;--t:1.6s"/><circle cx="152" cy="128" r="4" fill="#fbbf24" class="mv" style="--x:56px;--y:0px;--d:2.0999999999999996s;--t:1.6s"/><text x="180" y="190" fill="#fbbf24" font-size="11" text-anchor="middle" font-weight="600">copy of data, all the time</text><text x="85" y="28" fill="#e2e8f0" font-size="11" text-anchor="middle" font-weight="600">Users</text><circle cx="85" cy="30" r="4" fill="#60a5fa" class="mv" style="--x:0px;--y:22px;--d:0s;--t:2s"/><g class="hl" style="--d:3s"><text x="275" y="28" fill="#2dd4bf" font-size="11" text-anchor="middle" font-weight="600">Users after failover</text></g></svg><figcaption>Data flows to the DR site all the time. In a disaster, users are sent there.</figcaption></figure>
+<h2>Step 1: ask the business, not the server team</h2>
+<p>Two numbers decide the design:</p>
+<ul><li><strong>RPO</strong> (recovery point objective): how much recent data can we lose?</li><li><strong>RTO</strong> (recovery time objective): how soon must the service work again?</li></ul>
+<p>At first every department asks for zero loss and zero downtime. When the team shows the cost of each level, the list changes.</p>
+<div class="art-tw"><table><thead><tr><th>Tier</th><th>Applications</th><th>RPO</th><th>RTO</th><th>Method</th></tr></thead><tbody><tr><td>1</td><td>6: loan system, payments, login</td><td>15 minutes</td><td>2 hours</td><td>Continuous replication, servers ready at DR</td></tr><tr><td>2</td><td>14: CRM, document store, reports</td><td>4 hours</td><td>8 hours</td><td>Scheduled replication, start when needed</td></tr><tr><td>3</td><td>30: internal tools, archives</td><td>24 hours</td><td>72 hours</td><td>Restore from the off-site backup</td></tr></tbody></table></div>
+<h2>Step 2: calculate the link</h2>
+<p>The size of the link depends on <strong>changed data</strong>, not on total data.</p>
+<p><strong>Tier 1.</strong> 300 GB changes per day, and 40% of it changes in the four busiest hours. That is 120 GB in 4 hours, or 30 GB an hour.</p>
+<p>30 GB × 8 × 1,000 ÷ 3,600 = <strong>67 Mbps</strong>. If only 70% of the link is usable, 67 ÷ 0.7 = <strong>95 Mbps</strong>.</p>
+<p><strong>Tier 2.</strong> 200 GB a day, spread over 24 hours, needs about <strong>26 Mbps</strong> after the same allowance.</p>
+<p>Together they need about 121 Mbps, so the team proposes <strong>150 Mbps</strong>, with a second link from another provider. You can check your own numbers in the <a href="/discovery-checklist.html#calculator">free bandwidth calculator</a>.</p>
+<h2>Step 3: size the DR site</h2>
+<p>Only Tier 1 and Tier 2 run at DR in the first hours. That is 60 of the 150 virtual machines, so the DR site is smaller than the main site. The proposal says this clearly, so nobody expects all 150 to start.</p>
+<h2>Step 4: plan the order of recovery</h2>
+<ol><li>Network, firewall rules and DNS</li><li>Login and directory service</li><li>Databases</li><li>Loan system and payments</li><li>Tier 2 applications</li><li>Checks by business users before customers are allowed in</li></ol>
+<h2>Step 5: the first drill</h2>
+<p>The target for Tier 1 was two hours. The first drill took <strong>3 hours 40 minutes</strong>.</p>
+<div class="art-tw"><table><thead><tr><th>Delay</th><th>Cause</th><th>Fix</th></tr></thead><tbody><tr><td>55 minutes</td><td>Firewall rules were not on the DR firewall</td><td>Rules now copied automatically and compared weekly</td></tr><tr><td>30 minutes</td><td>DNS records changed by hand</td><td>Prepared script, short DNS time-to-live</td></tr><tr><td>15 minutes</td><td>Nobody knew who could declare a disaster</td><td>Two named people with phone numbers</td></tr></tbody></table></div>
+<p>The second drill took <strong>1 hour 35 minutes</strong>. The servers were never the problem. The missing steps between them were.</p>
+<h2>What to put in the proposal</h2>
+<ul><li>RPO and RTO for each tier, signed by the business</li><li>What is <strong>not</strong> covered</li><li>The link calculation with its assumptions</li><li>Two drills a year, with who attends and what counts as a pass</li><li>The steps to return to the main site, because going back is also a migration</li></ul>
+<h2>Discussion questions</h2>
+<ul><li>Replication also copies mistakes and ransomware. What else does this company need? See <a href="/blog/backup-vs-disaster-recovery.html">backup vs disaster recovery</a>.</li><li>What would change if the loan system needed an RPO of zero?</li></ul>
+<div class="art-cta"><h2>Practise this with real scenarios</h2><p>The Presales Masterclass covers discovery, data centre design and sizing, RFPs and pricing. Lesson 1 is free.</p><a href="/course/">See the course</a><a href="/discovery-checklist.html#calculator">Free sizing calculators</a></div>
+<h2>Read next</h2><ul><li><a href="/blog/backup-vs-disaster-recovery.html">Backup vs disaster recovery: the difference, with a case study</a></li><li><a href="/blog/data-centre-design-sizing-boq.html">Data centre design: rack, power and cooling sizing with a BOQ</a></li><li><a href="/blog/how-to-handle-an-rfp.html">How to handle an RFP end to end: a 21-day plan</a></li></ul>
+</article></div></section>
+</main>
+  <footer>
+    <div class="wrap foot">
+      <div>
+        <strong>rolebasedtraining.in</strong><br>
+        Practical, role-based learning from industry professionals.<br>
+        <span class="domain">rolebasedtraining.in</span><br>
+        <a href="https://wa.me/918756680477">WhatsApp: +91 8756680477</a>
+      </div>
+      <nav>
+        <a href="../presales.html">Presales</a>
+        <a href="../sdm.html">SDM</a>
+        <a href="../tools.html">Tools</a>
+        <a href="../blog.html">Blog</a>
+        <a href="../case-studies.html">Case Studies</a>
+        <a href="../books.html">Books</a>
+        
+        <a href="../join.html">Join Us</a>
+        <a href="../terms.html">Terms</a>
+        <a href="../privacy.html">Privacy</a>
+        <a href="../refunds.html">Refunds</a>
+        <a href="#" data-rc-link="whatsappGroupLink">WhatsApp</a>
+        <a href="#" data-rc-link="youtubeChannel">YouTube</a>
+      </nav>
+    </div>
+  </footer>
+  <script src="../js/site.js"></script>
+<script src="../js/cta.js" defer></script>
+<script src="../js/analytics.js" defer></script>
+<script src="/js/presales-promo.js?v=20261223circle" defer></script></body>
+</html>

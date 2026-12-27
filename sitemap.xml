@@ -1,15 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://rolebasedtraining.in/about.html</loc></url>
-  <url><loc>https://rolebasedtraining.in/blog.html</loc></url>
   <url><loc>https://rolebasedtraining.in/blog/root-cause-analysis-without-blame.html</loc></url>
   <url><loc>https://rolebasedtraining.in/blog/sizing-estimates-state-every-assumption.html</loc></url>
   <url><loc>https://rolebasedtraining.in/blog/sla-ola-and-underpinning-contracts.html</loc></url>
-  <url><loc>https://rolebasedtraining.in/blog/tco-and-roi-are-different-questions.html</loc></url>
   <url><loc>https://rolebasedtraining.in/blog/what-a-discovery-call-is-for.html</loc></url>
   <url><loc>https://rolebasedtraining.in/blog/your-first-30-days-what-to-ask.html</loc></url>
   <url><loc>https://rolebasedtraining.in/books.html</loc></url>
-  <url><loc>https://rolebasedtraining.in/case-studies.html</loc></url>
   <url><loc>https://rolebasedtraining.in/case-studies/cost-sensitive-buyer-proposal.html</loc></url>
   <url><loc>https://rolebasedtraining.in/case-studies/failed-demo-recovery.html</loc></url>
   <url><loc>https://rolebasedtraining.in/case-studies/handover-across-shifts-major-incident.html</loc></url>
@@ -119,4 +116,20 @@
   <url><loc>https://rolebasedtraining.in/jobs/rubrik-specialist-sales-engineer-cloud-india.html</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://rolebasedtraining.in/jobs/databricks-solutions-architect-hyderabad.html</loc><lastmod>2026-12-27</lastmod></url>
   <url><loc>https://rolebasedtraining.in/jobs/mongodb-associate-technical-services-engineer-gurugram.html</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://rolebasedtraining.in/blog/data-centre-modernization.html</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://rolebasedtraining.in/blog/greenfield-migration.html</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://rolebasedtraining.in/case-studies/dr-solution-case-study.html</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://rolebasedtraining.in/blog/data-centre-refresh.html</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://rolebasedtraining.in/blog/how-to-handle-an-rfp.html</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://rolebasedtraining.in/case-studies/bid-management-story.html</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://rolebasedtraining.in/blog/cloud-migration-strategy.html</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://rolebasedtraining.in/blog/data-centre-design-sizing-boq.html</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://rolebasedtraining.in/blog/tco-manpower-estimation.html</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://rolebasedtraining.in/blog/it-cost-optimization.html</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://rolebasedtraining.in/blog/rfi-rfp-rfq-difference.html</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://rolebasedtraining.in/blog/backup-vs-disaster-recovery.html</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://rolebasedtraining.in/blog/tco-and-roi-are-different-questions.html</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://rolebasedtraining.in/course/</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://rolebasedtraining.in/blog.html</loc><lastmod>2026-12-28</lastmod></url>
+  <url><loc>https://rolebasedtraining.in/case-studies.html</loc><lastmod>2026-12-28</lastmod></url>
 </urlset>

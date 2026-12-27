@@ -462,7 +462,7 @@ body.dark .home-course h2,body.dark .home-course h3,body.dark .home-course p{col
 
 /* Role introduction carousel and real session */
 .workplace-theme .new-home .role-intro{padding:55px 0 65px;background:#071b2c}
-.role-intro h1{color:#fff;font-size:clamp(1.8rem,3.8vw,3.2rem);max-width:850px;line-height:1.17}
+.role-intro h1,.role-intro h2{color:#fff;font-size:clamp(1.8rem,3.8vw,3.2rem);max-width:850px;line-height:1.17}
 .role-intro-lead{color:#c6dce1!important;max-width:750px;font-size:1.08rem;margin:18px 0 26px}
 .role-slider{overflow:hidden;border:1px solid #365964;border-radius:16px;background:#103244}
 .role-slider-track{display:flex;transition:transform .6s ease;will-change:transform}
@@ -548,3 +548,5 @@ main.wrap>.rbt-block{width:100%}
 .calculator small,.calculator .u,.lead-wrap .note{color:#52636f!important}
 .rbt-block section{padding:0!important;margin:0!important;background:none}.rbt-block h2{margin:16px 0 10px}.rbt-block h3{margin:18px 0 6px}.rbt-block ul,.rbt-block ol{padding-left:22px}
 .job-detail-page .jobs-main .job-tabs a{color:#92e9d7!important}
+/* Phones: keep the floating buttons apart, and never on top of the apply buttons of a job */
+@media(max-width:760px){body:has(.rc-blink-cta) #career-kit-cta{bottom:72px!important}body:has(.job-sticky) #career-kit-cta,body:has(.job-sticky) .rc-fab{bottom:calc(84px + env(safe-area-inset-bottom))!important}}
