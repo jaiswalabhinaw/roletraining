@@ -96,16 +96,16 @@ def schema_for(job):
     if not DATE_RE.fullmatch(str(original_posted)):
         return None
     posted = dt.date.fromisoformat(original_posted)
-    # A genuine employer closing date takes precedence. Otherwise use the
-    # portal's 30-day listing window from its own publication date.
+    # Google wants an expiry only when the employer gave one, so none is
+    # invented here. A job that has closed carries validThrough in jobs.json.
     employer_closing = job.get("employerClosingDate", "")
     if DATE_RE.fullmatch(str(employer_closing)):
         valid = dt.date.fromisoformat(employer_closing)
     else:
-        valid = dt.date.fromisoformat(job["publishedDate"]) + dt.timedelta(days=VALID_DAYS)
+        valid = None
     parts = []
     if job.get("description"):
-        parts.append("<p>" + html.escape(job["description"]) + "</p>")
+        parts += ["<p>" + html.escape(line) + "</p>" for line in job["description"].split("\n") if line.strip()]
     for label, key in (("Skills", "skills"), ("Experience", "experience"), ("Location", "location")):
         if job.get(key):
             parts.append(f"<p>{label}: " + html.escape(job[key]) + "</p>")
@@ -122,7 +122,7 @@ def schema_for(job):
         "title": job["title"],
         "description": "".join(parts) or html.escape(job["title"]),
         "datePosted": posted.isoformat(),
-        "validThrough": valid.isoformat() + "T23:59:59+05:30",
+        **({"validThrough": valid.isoformat() + "T23:59:59+05:30"} if valid else {}),
         "hiringOrganization": {"@type": "Organization", "name": org_name(job.get("company"))},
         "jobLocation": places(job.get("location")),
         "directApply": False,
@@ -137,6 +137,30 @@ def schema_for(job):
         data["jobLocationType"] = "TELECOMMUTE"
         data["applicantLocationRequirements"] = {"@type": "Country", "name": "India"}
     return data
+
+
+def create_page(path, job):
+    """First version of a job page. update_page() then adds the title, tags and schema."""
+    e = html.escape
+    url = SITE + job["detailUrl"]
+    lines = "".join(f"<p>{e(x)}</p>" for x in str(job.get("description", "")).split("\n") if x.strip())
+    buttons = ""
+    if job.get("email"):
+        buttons += f'<p>Recruitment email: {e(job["email"])}</p>'
+    if job.get("phone"):
+        buttons += f'<p>Recruitment phone: {e(job["phone"])}</p>'
+    label = "Apply on the company website" if job.get("companyList") else "View hiring source / Apply"
+    if str(job.get("applyUrl", "")).startswith("https://"):
+        buttons += (f'<p><a href="{e(job["applyUrl"], quote=True)}" rel="noopener noreferrer" target="_blank" '
+                    f'style="display:inline-block;background:#0b3d4f;color:#fff;font-weight:700;padding:13px 22px;border-radius:10px;text-decoration:none">{label}</a></p>')
+    path.write_text(
+        '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+        f'<title>{e(job["title"])}</title><link rel="canonical" href="{url}"><link rel="stylesheet" href="/css/site.css"><style>main p{margin:0 0 14px;line-height:1.6}main h1{margin:14px 0 4px}main h2{margin:0 0 10px}</style></head>'
+        '<body><main class="wrap" style="max-width:850px;padding:32px 20px"><a href="/job-search.html">← Job Alerts</a>'
+        f'<h1>{e(job["title"])}</h1><h2>{e(job["company"])}</h2><p>{e(job["location"])} · {e(job.get("experience", ""))}</p>{lines}'
+        f'<p><strong>Skills:</strong> {e(job.get("skills", ""))}</p><p>{e(job.get("sourceDate", ""))}</p><p>{e(job.get("verification", ""))}</p>{buttons}'
+        '<p>Independent job alert; confirm availability with the employer. Never pay to apply.</p></main></body></html>',
+        encoding="utf-8")
 
 
 def update_page(path, job):
@@ -229,7 +253,8 @@ def ensure_training_promotions():
     tag = '<script src="/js/presales-promo.js?v=20261223circle" defer></script>'
     excluded = {"admin.html", "job-admin-demo.html", "post-job.html"}
     for page in ROOT.rglob("*.html"):
-        if page.name in excluded or any(p in {".git", "node_modules"} for p in page.parts):
+        # course/ is the paid course page; nothing is added to it here
+        if page.name in excluded or any(p in {".git", "node_modules", "course"} for p in page.parts):
             continue
         old = page.read_text(encoding="utf-8")
         if "/js/presales-promo.js" in old:
@@ -247,7 +272,7 @@ SHARE_IMAGE = SITE + "assets/images/share-card.jpg"
 
 def public_pages():
     for page in ROOT.rglob("*.html"):
-        if any(p in {".git", "node_modules"} for p in page.parts):
+        if any(p in {".git", "node_modules", "course"} for p in page.parts):
             continue
         if page.name.startswith(("admin", "job-admin", "career-kit")) or page.name == "404.html":
             continue
@@ -408,7 +433,7 @@ def job_guide(job):
             "<h3>Practise these before the interview</h3><ul>"
             + "".join(f"<li>{e(q)}</li>" for q in questions)
             + f"</ul><h3>Before you apply</h3><ul><li>Put your matching skills{named} near the top of your resume.</li>"
-            "<li>Write the job title in your email subject.</li>"
+            + ("<li>Write the job title in your email subject.</li>" if job.get("email") else "<li>Apply on the company's own website with the button above.</li>") +
             "<li>Check on the original listing that the vacancy is still open.</li>"
             "<li>Never pay anyone for a job or an interview.</li></ul></section>")
 
@@ -506,10 +531,10 @@ def main():
         if not url or not job.get("publishedDate"):
             continue
         page = ROOT / url
-        if page.is_file():
-            update_page(page, job)
-        else:
-            print("missing page:", url)
+        if not page.is_file():
+            create_page(page, job)
+            print("created page:", url)
+        update_page(page, job)
     add_next_steps(jobs)
     landing_pages(jobs)
     ensure_measurement_and_sharing()
