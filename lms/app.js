@@ -43,6 +43,7 @@ async function save(id){
   const p=progress[id], d={done:p.done.slice(0,500),last:p.last||"",pos:p.pos,week:p.week,quiz:p.quiz,certId:p.certId||"",updatedAt:now()};
   if(p.exam) d.exam={passed:!!p.exam.passed,pct:p.exam.pct|0,at:String(p.exam.at||"")};
   room(id);
+  hdr();
   try{ await pRef(id).set(d); }catch(e){ toast("Progress could not be saved. Please check your internet connection."); }
   if(id===PRESALES){ const o={done:d.done,last:d.last.slice(0,20),updatedAt:now()}; if(d.exam) o.exam=d.exam; if(Object.keys(d.quiz).length&&Object.keys(d.quiz).length<=30) o.quiz=d.quiz; oldRef().set(o,{merge:true}).catch(()=>{}); }
 }
@@ -233,12 +234,13 @@ let turn=0;
 async function route(){
   const my=++turn; stopVideo(); if(!ready) return;
   let [,a,id,b,n]=location.hash.split("/");
-  if(START&&!location.hash.startsWith("#/")&&location.hash!=="#home"){ a="c"; id=START; b=n=undefined; }   // empty or old addresses
+  if(!location.hash.startsWith("#/")){ const own=student&&(!START||has(START)); if(location.hash==="#home"||(own&&!location.hash)){ a="home"; id=START&&has(START)?START:undefined; } else if(START){ a="c"; id=START; } b=n=undefined; }   // empty or old addresses
   if(!START&&a==="c"&&id===PRESALES){ location.replace("/course/"+location.hash); return; }                  // the Presales course has one address
   const ex=$("#extra"); if(ex) ex.hidden=!(a==="c"&&id===START&&!b);
   app.innerHTML='<div class="card">Loading…</div>';
-  try{ if(a==="t"&&id) await trainerPage(id); else if(a!=="c"||!id) await home(); else if(b==="l") await lessonPage(id,+n); else if(b==="q") await quizPage(id,+n); else if(b==="exam") await examPage(id); else await coursePage(id); }
+  try{ if(a==="home") await myHome(id&&decodeURIComponent(id)); else if(a==="t"&&id) await trainerPage(id); else if(a!=="c"||!id) await home(); else if(b==="l") await lessonPage(id,+n); else if(b==="q") await quizPage(id,+n); else if(b==="exam") await examPage(id); else await coursePage(id); }
   catch(e){ console.warn(e); if(my===turn&&e.code==="permission-denied") app.innerHTML='<div class="card banner-top"><h1>New courses are coming here soon</h1><p class="muted">The Presales Masterclass is open now.</p><p><a class="btn hot" href="/course/">Go to the course</a></p></div>'; else if(my===turn) app.innerHTML='<div class="card"><h1>This page could not load</h1><p>Check your internet connection and try again.</p><button class="btn" onclick="location.reload()">Try again</button></div>'; }
+  if(a==="c"&&id&&courses[id]&&has(id)) setCur(id); hdr();
   scrollTo(0,0);
 }
 async function signIn(){ localStorage.setItem(K_CLAIM,"1"); try{ await googleSignIn(); }catch(e){ localStorage.removeItem(K_CLAIM); toast(authError(e.code||"error")); } }

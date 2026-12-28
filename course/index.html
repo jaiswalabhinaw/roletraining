@@ -17,13 +17,13 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://rolebasedtraining.in/course/">
-<link rel="stylesheet" href="/lms/lms.css?v=20261229a">
+<link rel="stylesheet" href="/lms/lms.css?v=20261229c">
 </head>
 <body>
 <header>
-  <div class="hleft"><a class="brand" href="#/" style="color:#fff;text-decoration:none">Role Based <span>Courses</span></a></div>
+  <div class="hleft"><a class="brand" href="#/" style="color:#fff;text-decoration:none">Role Based <span>Courses</span></a><div class="progress hidden" id="hp"><small></small><div class="bar"><i></i></div></div></div>
   <div class="hmid"><button class="btn" id="authBtn" type="button">Sign in</button><small id="whoami"></small></div>
-  <div class="hbtns"><details class="cmenu" id="cmenu"><summary class="btn ghost sm">📚 Courses ▾</summary><div id="cmenuList"></div></details><a class="btn ghost sm" href="/">Website</a><a class="btn ghost sm" href="/jobs.html">Job Alerts</a><a class="btn ghost sm hidden" id="admLink" href="/lms/admin.html">Admin</a></div>
+  <div class="hbtns"><a class="btn mint sm" id="homeBtn" href="#/home">🏠 Home</a><a class="btn ghost sm hidden" id="exBtn" href="#/home">Final exam</a><a class="btn ghost sm hidden" id="ceBtn" href="#/home">Certificate</a><details class="cmenu" id="cmenu"><summary class="btn ghost sm">📚 Courses ▾</summary><div id="cmenuList"></div></details><a class="btn ghost sm" href="/">Website</a><a class="btn ghost sm" href="/jobs.html">Job Alerts</a><a class="btn ghost sm hidden" id="admLink" href="/lms/admin.html">Admin</a></div>
 </header>
 <main class="page2" id="app">
   <div class="card banner-top"><h1>Presales Masterclass</h1><p class="muted">A structured presales course covering qualification, cloud adoption, data centre design and sizing, managed services, RFP and bid management, and commercials.</p></div>
@@ -49,6 +49,7 @@ window.LMS_START="presales-final";
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
 <script src="/lms/core.js?v=20261229a"></script>
 <script src="/lms/qrcode.js?v=20261229a"></script>
-<script src="/lms/app.js?v=20261229b"></script>
+<script src="/lms/home.js?v=20261229c"></script>
+<script src="/lms/app.js?v=20261229c"></script>
 </body>
 </html>
