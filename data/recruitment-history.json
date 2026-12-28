@@ -1293,5 +1293,55 @@
     "applyUrl": "https://procainconsulting.com/careers",
     "slug": "procain-consulting-business-development-hr-manager-bengaluru",
     "site": "Jobjila"
+  },
+  {
+    "company": "Netskope",
+    "title": "Principal Engineer, AI Command Center",
+    "location": "India",
+    "category": "IT",
+    "skills": "Distributed systems, Apache Iceberg, ClickHouse, streaming, graph data, AI security",
+    "publishedDate": "2026-12-28",
+    "applyUrl": "https://www.netskope.com/company/careers/open-positions/?gh_jid=8511324",
+    "site": "Role Based Training"
+  },
+  {
+    "company": "Rubrik",
+    "title": "Specialist Sales Engineer, Identity Resilience",
+    "location": "Bengaluru or Mumbai",
+    "category": "IT",
+    "skills": "Presales, Active Directory, Microsoft Entra ID, identity security, PowerShell, Azure or AWS, POC",
+    "publishedDate": "2026-12-28",
+    "applyUrl": "https://www.rubrik.com/company/careers/departments/job.8486849?gh_jid=8486849",
+    "site": "Role Based Training"
+  },
+  {
+    "company": "Paytm",
+    "title": "Product Manager – AI and Data Platform",
+    "location": "Noida, Uttar Pradesh",
+    "category": "IT",
+    "skills": "SQL, LLMs and AI agents, data analysis, product management, Python",
+    "publishedDate": "2026-12-28",
+    "applyUrl": "https://jobs.lever.co/paytm/54bf71dc-4496-4d3d-a6db-24d7e71f54b9",
+    "site": "Role Based Training"
+  },
+  {
+    "company": "Samsara",
+    "title": "Product Support Engineer III – AI and Video Safety",
+    "location": "Bengaluru",
+    "category": "IT",
+    "skills": "Technical support, SQL, Python, APIs, logs, SaaS troubleshooting, AI products",
+    "publishedDate": "2026-12-28",
+    "applyUrl": "https://www.samsara.com/company/careers/roles/8438515?gh_jid=8438515",
+    "site": "Role Based Training"
+  },
+  {
+    "company": "Couchbase",
+    "title": "Full Stack Web Developer (WordPress and React)",
+    "location": "Bengaluru",
+    "category": "IT",
+    "skills": "WordPress, PHP, MySQL, JavaScript, React, TypeScript, Git, Core Web Vitals, SEO",
+    "publishedDate": "2026-12-28",
+    "applyUrl": "https://job-boards.greenhouse.io/couchbaseinc/jobs/4738379006",
+    "site": "Role Based Training"
   }
 ]
