@@ -11,7 +11,7 @@
   function parse(d) {
     var list = (d.documents || []).map(function (x) {
       var id = x.name.split('/').pop(), f = x.fields;
-      return { id: id, open: !!(f && f.public && f.public.booleanValue === true), title: val(f, 'title') || id, line: val(f, 'line'), level: val(f, 'level'), lessons: +val(f, 'lessonCount') || 0, cover: +val(f, 'cover') || 0, href: '/lms/#/c/' + encodeURIComponent(id) };
+      return { id: id, open: !!(f && f.public && f.public.booleanValue === true), title: val(f, 'title') || id, line: val(f, 'line'), level: val(f, 'level'), lessons: +val(f, 'lessonCount') || 0, cover: +val(f, 'cover') || 0, href: id === PRESALES ? '/course/' : '/lms/#/c/' + encodeURIComponent(id) };
     });
     list = list.filter(function (c) { return c.open || c.id === PRESALES; });   // a course is shown only after the admin opens it for everyone
     var first = list.filter(function (c) { return c.id === PRESALES; });

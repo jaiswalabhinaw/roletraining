@@ -5,6 +5,7 @@ let user=null, student=null, isAdmin=false, ready=false, catalog=null, reviews=n
 const courses={}, progress={};          // full course and progress, by course id
 let stopVideo=()=>{};
 
+const START=window.LMS_START||"";       // /course/ is this same page, opened on the Presales course
 /* ---------- data ---------- */
 const mail=()=>user?user.email.toLowerCase():"";
 const myIds=()=>student?(student.courses||[PRESALES]):[];
@@ -15,7 +16,7 @@ async function loadCatalog(){
   catalog={}; s.forEach(d=>{ if(isPublic(d.id,d.data())) catalog[d.id]=d.data(); }); return catalog;
 }
 async function loadCourse(id){
-  if(!courses[id]){ const s=await db.collection("lmsCourses").doc(id).get(); if(!s.exists) throw Error("missing"); courses[id]=s.data(); await loadProgress(id); }
+  if(!courses[id]){ const s=await db.collection("lmsCourses").doc(id).get(); if(!s.exists||s.data().deleted) throw Error("missing"); courses[id]=s.data(); await loadProgress(id); }
   return courses[id];
 }
 const pRef=id=>db.collection("lmsProgress").doc(mail()).collection("courses").doc(id);
@@ -128,7 +129,7 @@ async function home(){
   const words=x=>[x.c.title,x.c.line,x.c.who,x.c.trainer,...(x.c.modules||[]).flatMap(m=>[m.title,...m.lessons.map(l=>l.title)])].join(" ").toLowerCase();
   const draw=()=>{ const q=$("#mkT").value.trim().toLowerCase(), l=$("#mkL")?$("#mkL").value:"", L=all.filter(x=>(!q||words(x).includes(q))&&(!l||x.c.level===l));
     $("#mkN").textContent=L.length?L.length+(L.length===1?" course":" courses"):"No course matches. Try another word.";
-    $("#all").innerHTML=L.map(x=>{ const free=(x.c.modules||[]).flatMap(m=>m.lessons).some(k=>k.free)||x.c===OLD_PRESALES; return card(x.id,x.c,`<p>${esc(x.c.line)}</p><div>${has(x.id)?'<span class="pill live">✓ You have this course</span> ':free?'<span class="pill live">Free lesson</span> ':""}<span class="tag">${x.c.lessonCount|0} ${(x.c.lessonCount|0)===1?"lesson":"lessons"}</span>${x.c.level?`<span class="tag">${esc(x.c.level)}</span>`:""}${x.c.lang?`<span class="tag">${esc(x.c.lang)}</span>`:""}</div>${x.c.trainer?`<p class="muted">👨‍🏫 ${esc(x.c.trainer)}</p>`:""}<a class="btn sm mint" style="margin-top:auto" href="${esc(x.href)}">${has(x.id)?"Open the course":"See lessons and details"}</a>`); }).join(""); };
+    $("#all").innerHTML=L.map(x=>{ const free=(x.c.modules||[]).flatMap(m=>m.lessons).some(k=>k.free)||x.c===OLD_PRESALES; return card(x.id,x.c,`<p>${esc(x.c.line)}</p><div>${has(x.id)?'<span class="pill live">✓ You have this course</span> ':free?'<span class="pill live">Free lesson</span> ':""}<span class="tag">${x.c.lessonCount|0} ${(x.c.lessonCount|0)===1?"lesson":"lessons"}</span>${x.c.level?`<span class="tag">${esc(x.c.level)}</span>`:""}${x.c.lang?`<span class="tag">${esc(x.c.lang)}</span>`:""}</div>${x.c.trainer?`<p class="muted">👨‍🏫 ${esc(x.c.trainer)}</p>`:""}<a class="btn sm mint" style="margin-top:auto" href="${esc(x.href)}">${has(x.id)?"Open the course":"See lessons and details"}</a>${x.c===OLD_PRESALES?"":`<a class="btn sm wa" target="_blank" rel="noopener" aria-label="Share ${esc(x.c.title)} on WhatsApp" href="${esc(shareLink(x.id,x.c))}">↗ Share on WhatsApp</a>`}`); }).join(""); };
   $("#mkT").addEventListener("input",draw); if($("#mkL")) $("#mkL").addEventListener("change",draw); draw();
 }
 async function coursePage(id){
@@ -137,7 +138,7 @@ async function coursePage(id){
   if(!c){ app.innerHTML=`<div class="card" style="text-align:center"><h1>${user?"This course is not open for this email":"Sign in to see this course"}</h1><p class="muted">${user?"You are signed in as "+esc(user.email)+".":"This course is only for its students."}</p><div class="btns" style="justify-content:center">${user?"":'<button class="btn mint" data-signin>Sign in with Google</button>'}<a class="btn ghost" href="#/">See all courses</a></div></div>`; return; }
   const free=(cat?cat.modules:c.modules).flatMap(m=>m.lessons).findIndex(l=>l.free), L=lessonsOf(c), n=p?doneIn(c,p):0; let i=-1;
   const rv=(await loadReviews()).filter(r=>r.courseId===id), ex=examOf(c);
-  app.innerHTML=`<p><a href="#/">← All courses</a></p><div class="hero2" style="background:${cover(c)[0]}"><div>${c.level||c.lang?`<span class="tag">${esc([c.level,c.lang].filter(Boolean).join(" · "))}</span>`:""}<h1>${esc(c.title)}</h1><p>${esc(c.line||c.intro||"")}</p><div class="btns">${p?`<a class="btn hot" href="#/c/${esc(id)}/l/${nextIndex(c,p)+1}">${n?"▶ Continue":"▶ Start the course"}</a>`:`${free>=0?`<a class="btn hot" href="#/c/${esc(id)}/l/${free+1}">▶ Watch the free lesson</a>`:""}<a class="btn ghost" href="${esc(buy(c,id))}">Buy on WhatsApp</a>`}</div></div><div class="big" aria-hidden="true">${cover(c)[1]}</div></div>
+  app.innerHTML=`<p><a href="#/">← All courses</a></p><div class="hero2" style="background:${cover(c)[0]}"><div>${c.level||c.lang?`<span class="tag">${esc([c.level,c.lang].filter(Boolean).join(" · "))}</span>`:""}<h1>${esc(c.title)}</h1><p>${esc(c.line||c.intro||"")}</p><div class="btns">${p?`<a class="btn hot" href="#/c/${esc(id)}/l/${nextIndex(c,p)+1}">${n?"▶ Continue":"▶ Start the course"}</a>`:`${free>=0?`<a class="btn hot" href="#/c/${esc(id)}/l/${free+1}">▶ Watch the free lesson</a>`:""}<a class="btn ghost" href="${esc(buy(c,id))}">Buy on WhatsApp</a>`}${cat?`<a class="btn wa" target="_blank" rel="noopener" href="${esc(shareLink(id,cat))}">↗ Share on WhatsApp</a>`:""}</div></div><div class="big" aria-hidden="true">${cover(c)[1]}</div></div>
   <div class="two"><div>${(c.learn||[]).length?`<div class="card acc c-blue"><h2>📚 What you will learn</h2><ul>${c.learn.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}
   <div class="card acc c-teal"><h2>🎬 Lessons</h2>${c.modules.map((m,mi)=>`<h3>Module ${mi+1}: ${esc(m.title)}</h3>${m.lessons.map(l=>{ i++; const d=p&&p.done.includes(lessonId(l)), lk=p?locked(c,p,i):!l.free; return `<div class="lk"><b>${d?"✅":i+1}</b>${lk?`<span>${esc(l.title)}</span><span aria-label="Locked">🔒</span>`:`<a href="#/c/${esc(id)}/l/${i+1}">${esc(l.title)}</a><span>${!p&&l.free?'<span class="pill live">Free</span>':""}</span>`}</div>`; }).join("")}${p&&(m.quiz||[]).length?`<div class="lk"><b>❓</b><a href="#/c/${esc(id)}/q/${mi+1}">Module quiz</a><span>${p.quiz[mi+1]!=null?p.quiz[mi+1]+"%":""}</span></div>`:""}`).join("")}</div>
   ${rv.length?`<div class="card acc c-pink"><h2>⭐ Student reviews</h2>${rv.map(r=>`<div class="rev"><span class="stars">${"★".repeat(r.rating|0)}</span><p>${esc(r.text)}</p><b>${esc(r.name||"Student")}</b></div>`).join("")}</div>`:""}
@@ -147,6 +148,7 @@ async function coursePage(id){
   ${p?"":`<div class="card acc c-amber"><h2>${esc(c.price||"Ask for the fee")}</h2>${c.live?`<p class="muted">${esc(c.live)}</p>`:""}${c.trainer?`<p>👨‍🏫 ${esc(c.trainer)}</p>`:""}${c.who?`<p class="muted">For: ${esc(c.who)}</p>`:""}<a class="btn" href="${esc(buy(c,id))}">Buy on WhatsApp</a></div>`}</aside></div>`;
 }
 async function loadReviews(){ if(!reviews){ try{ reviews=(await db.collection("lmsPublicReviews").get()).docs.map(d=>d.data()); }catch(e){ reviews=[]; } } return reviews; }
+const K_NOTES="presales-course-notes-v1", notes=()=>{ try{ return JSON.parse(localStorage.getItem(K_NOTES))||{}; }catch(e){ return {}; } };   // same place as the first course page
 async function lessonPage(id,num){
   const cat=(await loadCatalog())[id]; let c=cat, p=null;
   if(has(id)){ try{ c=await loadCourse(id); p=progress[id]; }catch(e){} }
@@ -157,9 +159,11 @@ async function lessonPage(id,num){
   const lid=lessonId(l), start=p?(p.pos[lid]|0):0, done=p&&p.done.includes(lid), u=lessonUrl(l); let k=-1;
   app.innerHTML=`<p><a href="#/c/${esc(id)}">← ${esc(c.title)}</a></p><div class="lay"><nav aria-label="Lessons">${c.modules.map((m,mi)=>`<h4>${mi+1}. ${esc(m.title)}</h4>${m.lessons.map(x=>{k++;const lk=p?locked(c,p,k):!x.free;return lk?`<a class="lock" aria-disabled="true">🔒 ${esc(x.title)}</a>`:`<a href="#/c/${esc(id)}/l/${k+1}" class="${k===i?"on ":""}${p&&p.done.includes(lessonId(x))?"done":""}">${esc(x.title)}</a>`}).join("")}`).join("")}</nav>
   <div><div class="card"><span class="tag">Lesson ${num} of ${L.length}</span><h1>${esc(l.title)}</h1>${playerHTML(u,start)}<p class="muted" id="watched">${done?"✓ Completed":linkInfo(u).auto&&p?"The lesson completes after you watch 90%.":""}</p>${start>5&&!done?`<p class="muted">You continue from ${Math.floor(start/60)}:${String(start%60).padStart(2,"0")}.</p>`:""}
-  <button class="btn mint hidden" id="doneBtn">✓ Mark as done</button>${l.description?`<h3>About this lesson</h3><p style="white-space:pre-line">${esc(l.description)}</p>`:""}
+  <button class="btn mint hidden" id="doneBtn">✓ Mark as done</button>${l.description?`<h3>About this lesson</h3><p style="white-space:pre-line">${esc(l.description)}</p>`:""}${l.impact?`<h3>Why it matters</h3><p style="white-space:pre-line">${esc(l.impact)}</p>`:""}
   ${p&&(l.resources||[]).some(r=>safeUrl(r.url))?`<h3>Files</h3>${l.resources.filter(r=>safeUrl(r.url)).map(r=>`<a class="resItem" href="${esc(safeUrl(r.url))}" target="_blank" rel="noopener noreferrer">📎 ${esc(r.title||r.name||"File")}</a>`).join("")}`:""}
   <div class="navrow">${i>0&&(p||L[i-1].free)?`<a class="btn ghost" href="#/c/${esc(id)}/l/${i}">← Previous</a>`:"<span></span>"}${p?`<a class="btn" id="nextBtn" href="#/c/${esc(id)}${i+1<L.length?"/l/"+(i+2):"/exam"}">${i+1<L.length?"Next lesson →":"Final exam →"}</a>`:""}</div></div>
+  ${p?`<div class="card"><h2>📝 My notes</h2><textarea id="ntT" rows="4" placeholder="Write your notes for this lesson" aria-label="My notes">${esc(notes()[lid]||"")}</textarea><div class="btns"><button class="btn ghost sm" id="ntS" data-lid="${esc(lid)}">Save notes</button><small class="muted" id="ntM">Notes stay in this browser.</small></div></div>
+  <div class="card"><h2>💬 Ask about this lesson</h2><p class="muted">Your question goes privately to the trainer.</p><textarea id="qsT" rows="3" maxlength="2000" placeholder="Write your question" aria-label="Your question"></textarea><div class="btns"><button class="btn sm" id="qsS" data-id="${esc(id)}" data-n="${num}">Send question</button></div></div>`:""}
   ${p?"":`<div class="card goal"><h2>Did you like this lesson?</h2><p class="muted">Leave your WhatsApp number. We will send the course details.</p><div class="row"><input id="ldN" placeholder="Your name" maxlength="80" aria-label="Your name"><input id="ldP" placeholder="WhatsApp number" inputmode="tel" maxlength="20" aria-label="WhatsApp number"><button class="btn hot" id="ldS" data-id="${esc(id)}">Send me the details</button></div><p class="err" id="ldM"></p><a href="${esc(buy(c,id))}">Or message us on WhatsApp</a></div>`}</div></div>`;
   if(!p){ stopVideo(); return; }
   p.last=lid; const hand=$("#doneBtn"); if(!done){ let saved=Date.now(), pos=start; const finish=()=>{ markDone(id,l); hand.classList.add("hidden"); const w=$("#watched"); if(w) w.textContent="✓ Completed"; };
@@ -202,15 +206,20 @@ async function certPage(id,back){
       try{ await db.collection("lmsCerts").doc(cid).set({email:mail(),name,courseId:id,courseTitle:c.title.slice(0,120),pct:p.exam.pct|0,issued:false,at:now()}); p.certId=cid; await save(id); certPage(id,back); }catch(e){ $("#cG").disabled=false; $("#cE").textContent="Could not save the certificate. Please try again."; } };
     return;
   }
-  const link=location.href.split("#")[0].replace(/[^/]*$/,"")+"verify.html?id="+encodeURIComponent(p.certId), q=qrcode(0,"M"); q.addData(link); q.make();
+  const link=location.origin+"/lms/verify.html?id="+encodeURIComponent(p.certId), q=qrcode(0,"M"); q.addData(link); q.make();
   const d=cert.at&&cert.at.toDate?cert.at.toDate():new Date();
-  app.innerHTML=`<div class="noprint">${back}<div class="msg">${valid?"✅ Verified by the trainer. Anyone can check this certificate with the QR code.":"⏳ The trainer checks your result first. After that, the QR code shows it as verified."}</div></div><div class="cert"><div class="brandline">RoleBasedTraining.in</div><div class="k">Certificate of Completion</div><p class="lead">This certifies that</p><div class="n">${esc(cert.name)}</div><p class="lead">has successfully completed</p><div class="t">${esc(cert.courseTitle)}</div><p class="muted">${lessonsOf(c).length} lessons and the final assessment</p><div class="foot"><div><b>${d.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"})}</b><small>Date of issue</small></div><img class="qr" alt="QR code to check this certificate" src="${q.createDataURL(4,0)}"><div><b class="sign">${esc(c.trainer||"Abhishek")}</b><small>Trainer</small></div></div><div class="cid">Certificate ID ${esc(p.certId)}</div></div><div class="btns noprint" style="justify-content:center"><button class="btn" onclick="print()">Print or save as PDF</button><a class="btn ghost" href="${esc(link)}">Check page</a></div>`;
+  const li="https://www.linkedin.com/profile/add?"+new URLSearchParams({startTask:"CERTIFICATION_NAME",name:cert.courseTitle,organizationName:"RoleBasedTraining.in",issueYear:d.getFullYear(),issueMonth:d.getMonth()+1,certId:p.certId,certUrl:link});
+  app.innerHTML=`<div class="noprint">${back}<div class="msg">${valid?"✅ Verified by the trainer. Anyone can check this certificate with the QR code.":"⏳ The trainer checks your result first. After that, the QR code shows it as verified."}</div></div><div class="cert"><div class="brandline">RoleBasedTraining.in</div><div class="k">Certificate of Completion</div><p class="lead">This certifies that</p><div class="n">${esc(cert.name)}</div><p class="lead">has successfully completed</p><div class="t">${esc(cert.courseTitle)}</div><p class="muted">${lessonsOf(c).length} lessons and the final assessment</p><div class="foot"><div><b>${d.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"})}</b><small>Date of issue</small></div><img class="qr" alt="QR code to check this certificate" src="${q.createDataURL(4,0)}"><div><b class="sign">${esc(c.trainer||"Abhishek")}</b><small>Trainer</small></div></div><div class="cid">Certificate ID ${esc(p.certId)}</div></div><div class="btns noprint" style="justify-content:center"><button class="btn" onclick="print()">Print or save as PDF</button><a class="btn ghost" target="_blank" rel="noopener" href="${esc(li)}">Add to LinkedIn</a><a class="btn ghost" href="${esc(link)}">Check page</a></div>`;
 }
 /* ---------- routing and clicks ---------- */
 let turn=0;
 async function route(){
   const my=++turn; stopVideo(); if(!ready) return;
-  const [,a,id,b,n]=location.hash.split("/"); app.innerHTML='<div class="card">Loading…</div>';
+  let [,a,id,b,n]=location.hash.split("/");
+  if(START&&!location.hash.startsWith("#/")&&location.hash!=="#home"){ a="c"; id=START; b=n=undefined; }   // empty or old addresses
+  if(!START&&a==="c"&&id===PRESALES){ location.replace("/course/"+location.hash); return; }                  // the Presales course has one address
+  const ex=$("#extra"); if(ex) ex.hidden=!(a==="c"&&id===START&&!b);
+  app.innerHTML='<div class="card">Loading…</div>';
   try{ if(a!=="c"||!id) await home(); else if(b==="l") await lessonPage(id,+n); else if(b==="q") await quizPage(id,+n); else if(b==="exam") await examPage(id); else await coursePage(id); }
   catch(e){ console.warn(e); if(my===turn&&e.code==="permission-denied") app.innerHTML='<div class="card banner-top"><h1>New courses are coming here soon</h1><p class="muted">The Presales Masterclass is open now.</p><p><a class="btn hot" href="/course/">Go to the course</a></p></div>'; else if(my===turn) app.innerHTML='<div class="card"><h1>This page could not load</h1><p>Check your internet connection and try again.</p><button class="btn" onclick="location.reload()">Try again</button></div>'; }
   scrollTo(0,0);
@@ -222,6 +231,9 @@ document.addEventListener("click",async e=>{
   if(t.dataset.signin!=null) signIn();
   if(t.id==="ldS"){ const name=$("#ldN").value.trim(), phone=$("#ldP").value.trim(), m=$("#ldM"); if(name.length<2||!/^\+?[\d ()-]{8,20}$/.test(phone)){ m.textContent="Please write your name and a correct WhatsApp number."; return; } t.disabled=true;
     try{ await db.collection("leads").add({name:name.slice(0,100),phone:phone.slice(0,20),interest:("Course: "+((catalog[t.dataset.id]||{}).title||t.dataset.id)).slice(0,100),source:"Free lesson",page:("/lms/#/c/"+t.dataset.id).slice(0,150),createdAt:now()}); t.closest(".card").innerHTML="<h2>✅ Thank you!</h2><p>We will message you on WhatsApp.</p>"; }catch(x){ t.disabled=false; m.textContent="Could not send. Please message us on WhatsApp."; } }
+  if(t.id==="ntS"){ const n=notes(); n[t.dataset.lid]=$("#ntT").value; try{ localStorage.setItem(K_NOTES,JSON.stringify(n)); $("#ntM").textContent="✓ Saved in this browser"; }catch(x){ $("#ntM").textContent="This browser could not save the notes."; } return; }
+  if(t.id==="qsS"){ const text=$("#qsT").value.trim(); if(!text){ toast("Please write your question."); return; } t.disabled=true;
+    try{ await db.collection("lmsFeedback").add({type:"comment",text,rating:0,lesson:+t.dataset.n,name:((student&&student.name)||user.displayName||"").slice(0,100),email:mail(),published:false,createdAt:now(),courseId:t.dataset.id}); $("#qsT").value=""; toast("✓ Your question was sent to the trainer."); }catch(x){ toast("Could not send. Please try again."); } t.disabled=false; return; }
   if(t.id==="fbS"){ const text=$("#fbT").value.trim(); if(!text){ toast("Please write a few words."); return; } t.disabled=true;
     try{ await db.collection("lmsFeedback").add({type:"review",text,rating:+$("#fbR").value,lesson:0,name:((student&&student.name)||user.displayName||"").slice(0,100),email:mail(),published:false,createdAt:now(),courseId:t.dataset.id}); $("#fb").innerHTML="<h2>✅ Thank you for your review</h2>"; }catch(x){ t.disabled=false; toast("Could not send. Please try again."); } }
 });

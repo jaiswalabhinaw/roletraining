@@ -31,6 +31,10 @@ const lessonsOf=c=>(c.modules||[]).flatMap(m=>m.lessons||[]);
 const poolOf=c=>(c.modules||[]).flatMap(m=>m.quiz||[]);
 const examOf=c=>({count:10,pass:70,afterLessons:false,...(c.exam||{})});
 
+/* A WhatsApp message to share a course that everyone can see. */
+const courseLink=id=>SITE+(id===PRESALES?"/course/":"/lms/#/c/"+encodeURIComponent(id));
+const shareLink=(id,c)=>{ const free=(c.modules||[]).some(m=>(m.lessons||[]).some(l=>l.free)), n=c.lessonCount||lessonsOf(c).length;
+  return "https://wa.me/?text="+encodeURIComponent("*"+(c.title||id)+"*\n"+(c.line?c.line+"\n":"")+"\n"+n+(n===1?" lesson":" lessons")+(c.cert!==false?", exam and certificate":"")+(free?". The first lesson is free.":".")+"\n\n"+courseLink(id)); };
 /* The public part of a course: no private links, no answers. */
 const isPublic=(id,c)=>!!c&&(c.public===true||id===PRESALES);   // other courses are seen only by their students
 function catalogOf(c){
