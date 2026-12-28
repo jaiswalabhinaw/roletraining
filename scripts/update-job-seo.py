@@ -251,7 +251,7 @@ def update_sitemap(jobs):
 
 def ensure_training_promotions():
     tag = '<script src="/js/presales-promo.js?v=20261223circle" defer></script>'
-    excluded = {"admin.html", "job-admin-demo.html", "post-job.html"}
+    excluded = {"admin.html", "admin-preview.html", "job-admin-demo.html", "post-job.html"}
     for page in ROOT.rglob("*.html"):
         # course/ is the paid course page; nothing is added to it here
         if page.name in excluded or any(p in {".git", "node_modules", "course", "lms"} for p in page.parts):
