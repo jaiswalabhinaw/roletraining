@@ -254,7 +254,7 @@ def ensure_training_promotions():
     excluded = {"admin.html", "job-admin-demo.html", "post-job.html"}
     for page in ROOT.rglob("*.html"):
         # course/ is the paid course page; nothing is added to it here
-        if page.name in excluded or any(p in {".git", "node_modules", "course"} for p in page.parts):
+        if page.name in excluded or any(p in {".git", "node_modules", "course", "lms"} for p in page.parts):
             continue
         old = page.read_text(encoding="utf-8")
         if "/js/presales-promo.js" in old:
@@ -272,7 +272,7 @@ SHARE_IMAGE = SITE + "assets/images/share-card.jpg"
 
 def public_pages():
     for page in ROOT.rglob("*.html"):
-        if any(p in {".git", "node_modules", "course"} for p in page.parts):
+        if any(p in {".git", "node_modules", "course", "lms"} for p in page.parts):
             continue
         if page.name.startswith(("admin", "job-admin", "career-kit")) or page.name == "404.html":
             continue

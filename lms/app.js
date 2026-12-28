@@ -188,7 +188,7 @@ async function route(){
   const my=++turn; stopVideo(); if(!ready) return;
   const [,a,id,b,n]=location.hash.split("/"); app.innerHTML='<div class="card">Loading…</div>';
   try{ if(a!=="c"||!id) await home(); else if(b==="l") await lessonPage(id,+n); else if(b==="q") await quizPage(id,+n); else if(b==="exam") await examPage(id); else await coursePage(id); }
-  catch(e){ console.warn(e); if(my===turn) app.innerHTML='<div class="card"><h1>This page could not load</h1><p>Check your internet connection and try again.</p><button class="btn" onclick="location.reload()">Try again</button></div>'; }
+  catch(e){ console.warn(e); if(my===turn&&e.code==="permission-denied") app.innerHTML='<div class="card banner-top"><h1>New courses are coming here soon</h1><p class="muted">The Presales Masterclass is open now.</p><p><a class="btn hot" href="/course/">Go to the course</a></p></div>'; else if(my===turn) app.innerHTML='<div class="card"><h1>This page could not load</h1><p>Check your internet connection and try again.</p><button class="btn" onclick="location.reload()">Try again</button></div>'; }
   scrollTo(0,0);
 }
 async function signIn(){ localStorage.setItem(K_CLAIM,"1"); try{ await googleSignIn(); }catch(e){ localStorage.removeItem(K_CLAIM); toast(authError(e.code||"error")); } }
