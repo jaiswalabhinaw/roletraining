@@ -11,3 +11,4 @@ To bring back one file: `git checkout origin/<branch> -- path/of/the/file`
 | 2026-12-28 | `backup/site-2026-12-28-1815` | bfe712b | Before the page "My earning" was added in the course admin |
 | 2026-12-28 | `backup/site-2026-12-28-1837` | 208d5c4 | Before the Start teaching button was added next to Enroll now and My Learning |
 | 2026-12-28 | `backup/site-2026-12-28-1856` | dbad6d7 | Before the new page free-lms.html (how the LMS works for trainers and students) was added |
+| 2026-12-28 | `backup/site-2026-12-28-1916` | df8ea38 | Before the three course pages for Google (RFP, data centre design, disaster recovery) were added |
