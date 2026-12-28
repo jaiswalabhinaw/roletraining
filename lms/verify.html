@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
-<title>Check a Certificate | RoleBasedTraining.in</title><link rel="stylesheet" href="lms.css?v=20261228f">
+<title>Check a Certificate | RoleBasedTraining.in</title><link rel="stylesheet" href="lms.css?v=20261229a">
 </head>
 <body>
 <header><div class="hleft"><a class="brand" href="/" style="color:#fff;text-decoration:none">Role Based <span>Training</span></a></div><div class="hmid"></div><div class="hbtns"></div></header>
 <main class="page2" style="max-width:640px"><div class="card"><h1>Check a certificate</h1><p class="muted">Write the certificate ID, for example RBT-ABC123.</p><form id="f" class="row"><input id="i" aria-label="Certificate ID" maxlength="40"><button class="btn">Check</button></form><div id="r" role="status"></div></div></main>
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script><script src="core.js?v=20261228f"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script><script src="core.js?v=20261229a"></script>
 <script>
 async function check(){const id=$("#i").value.trim().toUpperCase(),r=$("#r");if(!/^RBT-[A-Z0-9]{6,20}$/.test(id)){r.innerHTML='<div class="msg bad">This ID is not in the right form.</div>';return}
 r.textContent="Checking…";try{const s=await db.collection("lmsVerify").doc(id).get();if(!s.exists){r.innerHTML='<div class="msg bad"><b>Not verified.</b> We have no verified certificate with this ID.</div>';return}const d=s.data();r.innerHTML=`<div class="msg"><h2>✅ Valid certificate</h2><p><b>${esc(d.name)}</b> completed <b>${esc(d.courseTitle)}</b>.</p><p class="muted">Issued on ${esc(d.date)}. ID ${esc(id)}</p></div>`}catch(e){r.innerHTML='<div class="msg bad">Could not check now. Please try again.</div>'}}

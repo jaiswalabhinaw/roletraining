@@ -16,7 +16,7 @@ async function loadCatalog(){
   catalog={}; s.forEach(d=>{ if(isPublic(d.id,d.data())) catalog[d.id]=d.data(); }); return catalog;
 }
 async function loadCourse(id){
-  if(!courses[id]){ const s=await db.collection("lmsCourses").doc(id).get(); if(!s.exists||s.data().deleted) throw Error("missing"); courses[id]=s.data(); await loadProgress(id); }
+  if(!courses[id]){ const s=await db.collection("lmsCourses").doc(id).get(); if(!s.exists||s.data().deleted) throw Error("missing"); courses[id]=s.data(); await loadProgress(id); room(id); }
   return courses[id];
 }
 const pRef=id=>db.collection("lmsProgress").doc(mail()).collection("courses").doc(id);
@@ -30,9 +30,19 @@ async function loadProgress(id){
   }
   progress[id]=p; return p;
 }
+/* A course of another trainer: that trainer sees the name and the progress of the student, nothing else. */
+const roomSeen={};
+async function room(id){
+  const c=courses[id], p=progress[id]; if(!c||!c.owner||!p||!user) return; const d=doneIn(c,p), ex=p.exam?p.exam.pct|0:-1, k=d+"/"+ex; if(roomSeen[id]===k) return; roomSeen[id]=k;
+  try{ await db.collection("lmsRooms").doc(id).collection("people").doc(user.uid).set({name:String((student&&student.name)||user.displayName||"Student").slice(0,100),done:d,total:lessonsOf(c).length,exam:ex,at:now()}); }catch(e){ delete roomSeen[id]; }
+}
+async function myQuestions(id,num){
+  try{ const s=await db.collection("lmsRooms").doc(id).collection("questions").where("uid","==",user.uid).get(), L=s.docs.map(d=>d.data()).filter(q=>q.lesson===num), b=$("#qsL"); if(b) b.innerHTML=L.map(q=>`<div class="msg"><b>You:</b> ${esc(q.text)}${q.answer?`<br><b>Trainer:</b> <span style="white-space:pre-line">${esc(q.answer)}</span>`:'<br><small class="muted">The trainer has not answered yet.</small>'}</div>`).join(""); }catch(e){}
+}
 async function save(id){
   const p=progress[id], d={done:p.done.slice(0,500),last:p.last||"",pos:p.pos,week:p.week,quiz:p.quiz,certId:p.certId||"",updatedAt:now()};
   if(p.exam) d.exam={passed:!!p.exam.passed,pct:p.exam.pct|0,at:String(p.exam.at||"")};
+  room(id);
   try{ await pRef(id).set(d); }catch(e){ toast("Progress could not be saved. Please check your internet connection."); }
   if(id===PRESALES){ const o={done:d.done,last:d.last.slice(0,20),updatedAt:now()}; if(d.exam) o.exam=d.exam; if(Object.keys(d.quiz).length&&Object.keys(d.quiz).length<=30) o.quiz=d.quiz; oldRef().set(o,{merge:true}).catch(()=>{}); }
 }
@@ -129,7 +139,7 @@ async function home(){
   const words=x=>[x.c.title,x.c.line,x.c.who,x.c.trainer,...(x.c.modules||[]).flatMap(m=>[m.title,...m.lessons.map(l=>l.title)])].join(" ").toLowerCase();
   const draw=()=>{ const q=$("#mkT").value.trim().toLowerCase(), l=$("#mkL")?$("#mkL").value:"", L=all.filter(x=>(!q||words(x).includes(q))&&(!l||x.c.level===l));
     $("#mkN").textContent=L.length?L.length+(L.length===1?" course":" courses"):"No course matches. Try another word.";
-    $("#all").innerHTML=L.map(x=>{ const free=(x.c.modules||[]).flatMap(m=>m.lessons).some(k=>k.free)||x.c===OLD_PRESALES; return card(x.id,x.c,`<p>${esc(x.c.line)}</p><div>${has(x.id)?'<span class="pill live">✓ You have this course</span> ':free?'<span class="pill live">Free lesson</span> ':""}<span class="tag">${x.c.lessonCount|0} ${(x.c.lessonCount|0)===1?"lesson":"lessons"}</span>${x.c.level?`<span class="tag">${esc(x.c.level)}</span>`:""}${x.c.lang?`<span class="tag">${esc(x.c.lang)}</span>`:""}</div>${x.c.trainer?`<p class="muted">👨‍🏫 ${esc(x.c.trainer)}</p>`:""}<a class="btn sm mint" style="margin-top:auto" href="${esc(x.href)}">${has(x.id)?"Open the course":"See lessons and details"}</a>${x.c===OLD_PRESALES?"":`<a class="btn sm wa" target="_blank" rel="noopener" aria-label="Share ${esc(x.c.title)} on WhatsApp" href="${esc(shareLink(x.id,x.c))}">↗ Share on WhatsApp</a>`}`); }).join(""); };
+    $("#all").innerHTML=L.map(x=>{ const free=(x.c.modules||[]).flatMap(m=>m.lessons).some(k=>k.free)||x.c===OLD_PRESALES; return card(x.id,x.c,`<p>${esc(x.c.line)}</p><div>${has(x.id)?'<span class="pill live">✓ You have this course</span> ':free?'<span class="pill live">Free lesson</span> ':""}<span class="tag">${x.c.lessonCount|0} ${(x.c.lessonCount|0)===1?"lesson":"lessons"}</span>${x.c.level?`<span class="tag">${esc(x.c.level)}</span>`:""}${x.c.lang?`<span class="tag">${esc(x.c.lang)}</span>`:""}</div>${x.c.trainer?`<p class="muted">👨‍🏫 ${x.c.trainerId?`<a href="#/t/${esc(x.c.trainerId)}">${esc(x.c.trainer)}</a>`:esc(x.c.trainer)}</p>`:""}<a class="btn sm mint" style="margin-top:auto" href="${esc(x.href)}">${has(x.id)?"Open the course":"See lessons and details"}</a>${x.c===OLD_PRESALES?"":`<a class="btn sm wa" target="_blank" rel="noopener" aria-label="Share ${esc(x.c.title)} on WhatsApp" href="${esc(shareLink(x.id,x.c))}">↗ Share on WhatsApp</a>`}`); }).join(""); };
   $("#mkT").addEventListener("input",draw); if($("#mkL")) $("#mkL").addEventListener("change",draw); draw();
 }
 async function coursePage(id){
@@ -145,7 +155,7 @@ async function coursePage(id){
   ${p?`<div class="card acc c-purple" id="fb"><h2>⭐ Your feedback</h2><p class="muted">It goes privately to the trainer first.</p><label>Rating</label><select id="fbR"><option value="5">5 - Excellent</option><option value="4">4 - Good</option><option value="3">3 - Okay</option><option value="2">2 - Poor</option><option value="1">1 - Bad</option></select><label>Your review</label><textarea id="fbT" maxlength="2000"></textarea><button class="btn sm" id="fbS" data-id="${esc(id)}">Send review</button></div>`:""}</div>
   <aside>${p?`<div class="card acc c-amber"><h2>This week</h2><div class="goalbar"><i style="width:${Math.min(100,pct(weekDone(p),WEEK_GOAL))}%"></i></div><p>${weekDone(p)} of ${WEEK_GOAL} lessons ${weekDone(p)>=WEEK_GOAL?"🏆":""}</p><p class="muted">Course: ${n} of ${L.length} lessons</p></div>`:""}
   ${c.cert!==false?`<div class="card goal"><div class="medal">🏅</div><h2>Certificate</h2><p class="muted">Finish all lessons and score ${ex.pass}% in the final exam.</p>${p?`<a class="btn sm" href="#/c/${esc(id)}/exam">${p.exam&&p.exam.passed?"See my certificate":"Final exam"}</a>`:""}</div>`:""}
-  ${p?"":`<div class="card acc c-amber"><h2>${esc(c.price||"Ask for the fee")}</h2>${c.live?`<p class="muted">${esc(c.live)}</p>`:""}${c.trainer?`<p>👨‍🏫 ${esc(c.trainer)}</p>`:""}${c.who?`<p class="muted">For: ${esc(c.who)}</p>`:""}<a class="btn" href="${esc(buy(c,id))}">Buy on WhatsApp</a></div>`}</aside></div>`;
+  ${p?"":`<div class="card acc c-amber"><h2>${esc(c.price||"Ask for the fee")}</h2>${c.live?`<p class="muted">${esc(c.live)}</p>`:""}${c.trainer?`<p>👨‍🏫 ${c.trainerId?`<a href="#/t/${esc(c.trainerId)}">${esc(c.trainer)}</a>`:esc(c.trainer)}</p>`:""}${c.who?`<p class="muted">For: ${esc(c.who)}</p>`:""}<a class="btn" href="${esc(buy(c,id))}">Buy on WhatsApp</a></div>`}</aside></div>`;
 }
 async function loadReviews(){ if(!reviews){ try{ reviews=(await db.collection("lmsPublicReviews").get()).docs.map(d=>d.data()); }catch(e){ reviews=[]; } } return reviews; }
 const K_NOTES="presales-course-notes-v1", notes=()=>{ try{ return JSON.parse(localStorage.getItem(K_NOTES))||{}; }catch(e){ return {}; } };   // same place as the first course page
@@ -163,15 +173,22 @@ async function lessonPage(id,num){
   ${p&&(l.resources||[]).some(r=>safeUrl(r.url))?`<h3>Files</h3>${l.resources.filter(r=>safeUrl(r.url)).map(r=>`<a class="resItem" href="${esc(safeUrl(r.url))}" target="_blank" rel="noopener noreferrer">📎 ${esc(r.title||r.name||"File")}</a>`).join("")}`:""}
   <div class="navrow">${i>0&&(p||L[i-1].free)?`<a class="btn ghost" href="#/c/${esc(id)}/l/${i}">← Previous</a>`:"<span></span>"}${p?`<a class="btn" id="nextBtn" href="#/c/${esc(id)}${i+1<L.length?"/l/"+(i+2):"/exam"}">${i+1<L.length?"Next lesson →":"Final exam →"}</a>`:""}</div></div>
   ${p?`<div class="card"><h2>📝 My notes</h2><textarea id="ntT" rows="4" placeholder="Write your notes for this lesson" aria-label="My notes">${esc(notes()[lid]||"")}</textarea><div class="btns"><button class="btn ghost sm" id="ntS" data-lid="${esc(lid)}">Save notes</button><small class="muted" id="ntM">Notes stay in this browser.</small></div></div>
-  <div class="card"><h2>💬 Ask about this lesson</h2><p class="muted">Your question goes privately to the trainer.</p><textarea id="qsT" rows="3" maxlength="2000" placeholder="Write your question" aria-label="Your question"></textarea><div class="btns"><button class="btn sm" id="qsS" data-id="${esc(id)}" data-n="${num}">Send question</button></div></div>`:""}
+  <div class="card"><h2>💬 Ask about this lesson</h2><p class="muted">Your question goes privately to the trainer.</p><textarea id="qsT" rows="3" maxlength="2000" placeholder="Write your question" aria-label="Your question"></textarea><div class="btns"><button class="btn sm" id="qsS" data-id="${esc(id)}" data-n="${num}">Send question</button></div><div id="qsL"></div></div>`:""}
   ${p?"":`<div class="card goal"><h2>Did you like this lesson?</h2><p class="muted">Leave your WhatsApp number. We will send the course details.</p><div class="row"><input id="ldN" placeholder="Your name" maxlength="80" aria-label="Your name"><input id="ldP" placeholder="WhatsApp number" inputmode="tel" maxlength="20" aria-label="WhatsApp number"><button class="btn hot" id="ldS" data-id="${esc(id)}">Send me the details</button></div><p class="err" id="ldM"></p><p><a href="${esc(buy(c,id))}">Or message us on WhatsApp</a></p>${cat?`<a class="btn sm wa" target="_blank" rel="noopener" href="${esc(shareLink(id,cat))}">↗ Share this course on WhatsApp</a>`:""}</div>`}</div></div>`;
   if(!p){ stopVideo(); return; }
+  if(c.owner) myQuestions(id,num);
   p.last=lid; const hand=$("#doneBtn"); if(!done){ let saved=Date.now(), pos=start; const finish=()=>{ markDone(id,l); hand.classList.add("hidden"); const w=$("#watched"); if(w) w.textContent="✓ Completed"; };
     hand.onclick=()=>{ finish(); lessonPage(id,num); };
     const keep=()=>{ if(pos>5&&!p.done.includes(lid)){ p.pos[lid]=Math.floor(pos); save(id); } };
     watch(u,start,tracker("lms-seen-"+mail()+"-"+id+"-"+lid,finish,x=>{ pos=x; if(Date.now()-saved>45000){ saved=Date.now(); keep(); } }),()=>hand.classList.remove("hidden"));
     const old=stopVideo; stopVideo=()=>{ keep(); old(); };
   }else stopVideo();
+}
+/* ---------- the public page of a trainer ---------- */
+async function trainerPage(tid){
+  const cat=await loadCatalog(), L=Object.keys(cat).filter(id=>cat[id].trainerId&&cat[id].trainerId===tid), c=L.length?cat[L[0]]:null;
+  if(!c){ app.innerHTML='<div class="card"><h1>This trainer has no open course now</h1><p><a href="#/">See all courses</a></p></div>'; return; }
+  app.innerHTML=`<p><a href="#/">← All courses</a></p><div class="card banner-top"><h1>👨‍🏫 ${esc(c.trainer)}</h1><p class="muted">${esc(c.trainerAbout)}</p></div><div class="cgrid" id="all">${L.map(id=>card(id,cat[id],`<p>${esc(cat[id].line)}</p><div><span class="tag">${cat[id].lessonCount|0} lessons</span>${cat[id].level?`<span class="tag">${esc(cat[id].level)}</span>`:""}</div><a class="btn sm mint" style="margin-top:auto" href="#/c/${esc(id)}">See lessons and details</a>`)).join("")}</div>`;
 }
 /* ---------- quiz and exam ---------- */
 const quizHTML=qs=>qs.map((q,i)=>`<div class="qq">${i+1}. ${esc(q.q)}</div>${q.options.map((o,j)=>`<label class="opt"><input type="radio" name="q${i}" value="${j}">${esc(o)}</label>`).join("")}`).join("");
@@ -220,7 +237,7 @@ async function route(){
   if(!START&&a==="c"&&id===PRESALES){ location.replace("/course/"+location.hash); return; }                  // the Presales course has one address
   const ex=$("#extra"); if(ex) ex.hidden=!(a==="c"&&id===START&&!b);
   app.innerHTML='<div class="card">Loading…</div>';
-  try{ if(a!=="c"||!id) await home(); else if(b==="l") await lessonPage(id,+n); else if(b==="q") await quizPage(id,+n); else if(b==="exam") await examPage(id); else await coursePage(id); }
+  try{ if(a==="t"&&id) await trainerPage(id); else if(a!=="c"||!id) await home(); else if(b==="l") await lessonPage(id,+n); else if(b==="q") await quizPage(id,+n); else if(b==="exam") await examPage(id); else await coursePage(id); }
   catch(e){ console.warn(e); if(my===turn&&e.code==="permission-denied") app.innerHTML='<div class="card banner-top"><h1>New courses are coming here soon</h1><p class="muted">The Presales Masterclass is open now.</p><p><a class="btn hot" href="/course/">Go to the course</a></p></div>'; else if(my===turn) app.innerHTML='<div class="card"><h1>This page could not load</h1><p>Check your internet connection and try again.</p><button class="btn" onclick="location.reload()">Try again</button></div>'; }
   scrollTo(0,0);
 }
@@ -233,6 +250,8 @@ document.addEventListener("click",async e=>{
     try{ await db.collection("leads").add({name:name.slice(0,100),phone:phone.slice(0,20),interest:("Course: "+((catalog[t.dataset.id]||{}).title||t.dataset.id)).slice(0,100),source:"Free lesson",page:("/lms/#/c/"+t.dataset.id).slice(0,150),createdAt:now()}); t.closest(".card").innerHTML="<h2>✅ Thank you!</h2><p>We will message you on WhatsApp.</p>"; }catch(x){ t.disabled=false; m.textContent="Could not send. Please message us on WhatsApp."; } }
   if(t.id==="ntS"){ const n=notes(); n[t.dataset.lid]=$("#ntT").value; try{ localStorage.setItem(K_NOTES,JSON.stringify(n)); $("#ntM").textContent="✓ Saved in this browser"; }catch(x){ $("#ntM").textContent="This browser could not save the notes."; } return; }
   if(t.id==="qsS"){ const text=$("#qsT").value.trim(); if(!text){ toast("Please write your question."); return; } t.disabled=true;
+    const own=courses[t.dataset.id]&&courses[t.dataset.id].owner;
+    if(own){ try{ await db.collection("lmsRooms").doc(t.dataset.id).collection("questions").add({uid:user.uid,name:String((student&&student.name)||user.displayName||"Student").slice(0,100),lesson:+t.dataset.n,text,at:now()}); $("#qsT").value=""; toast("✓ Your question was sent to the trainer."); myQuestions(t.dataset.id,+t.dataset.n); }catch(x){ toast("Could not send. Please try again."); } t.disabled=false; return; }
     try{ await db.collection("lmsFeedback").add({type:"comment",text,rating:0,lesson:+t.dataset.n,name:((student&&student.name)||user.displayName||"").slice(0,100),email:mail(),published:false,createdAt:now(),courseId:t.dataset.id}); $("#qsT").value=""; toast("✓ Your question was sent to the trainer."); }catch(x){ toast("Could not send. Please try again."); } t.disabled=false; return; }
   if(t.id==="fbS"){ const text=$("#fbT").value.trim(); if(!text){ toast("Please write a few words."); return; } t.disabled=true;
     try{ await db.collection("lmsFeedback").add({type:"review",text,rating:+$("#fbR").value,lesson:0,name:((student&&student.name)||user.displayName||"").slice(0,100),email:mail(),published:false,createdAt:now(),courseId:t.dataset.id}); $("#fb").innerHTML="<h2>✅ Thank you for your review</h2>"; }catch(x){ t.disabled=false; toast("Could not send. Please try again."); } }

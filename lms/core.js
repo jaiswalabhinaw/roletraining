@@ -38,7 +38,7 @@ const shareLink=(id,c)=>{ const free=(c.modules||[]).some(m=>(m.lessons||[]).som
 /* The public part of a course: no private links, no answers. */
 const isPublic=(id,c)=>!!c&&(c.public===true||id===PRESALES);   // other courses are seen only by their students
 function catalogOf(c){
-  return {public:true,title:c.title||"",line:c.line||"",who:c.who||"",level:c.level||"",trainer:c.trainer||"",lang:c.lang||"",learn:c.learn||[],cover:c.cover|0,live:c.live||"",wa:c.wa||"",price:c.price||"",order:c.order||"open",cert:c.cert!==false,
+  return {public:true,trainerId:c.owner||"",trainerAbout:c.trainerAbout||"",title:c.title||"",line:c.line||"",who:c.who||"",level:c.level||"",trainer:c.trainer||"",lang:c.lang||"",learn:c.learn||[],cover:c.cover|0,live:c.live||"",wa:c.wa||"",price:c.price||"",order:c.order||"open",cert:c.cert!==false,
     lessonCount:lessonsOf(c).length,questionCount:poolOf(c).length,exam:examOf(c),
     modules:(c.modules||[]).map(m=>({title:m.title||"",lessons:(m.lessons||[]).map(l=>l.free?{title:l.title||"",free:true,url:lessonUrl(l),description:l.description||""}:{title:l.title||"",free:false})}))};
 }
