@@ -65,6 +65,7 @@ Go through this list each time. Do not skip a line. If a line fails, stop and fi
 - [ ] Trainers: student requests, approve, share %, pause, review a course, publish, send back
 
 **Other pages**
+- [ ] Free LMS page (`free-lms.html`): Start teaching, Start learning, trainer and student steps, questions, Share on WhatsApp
 - [ ] Mock assessment, career kit, calculators, templates, job pages
 
 ## 5. Phone and look
