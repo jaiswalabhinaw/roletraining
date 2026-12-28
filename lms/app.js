@@ -92,6 +92,13 @@ function watch(u,start,tick,noTrack){
   if(k.kind==="vimeo") script("https://player.vimeo.com/api/player.js",()=>window.Vimeo&&Vimeo.Player).then(()=>{ if(!live) return; player=new Vimeo.Player(el); if(start>5) player.setCurrentTime(start).catch(()=>{}); let t0=0; player.on("timeupdate",d=>{ if(live&&Date.now()-t0>900){t0=Date.now();tick(d.seconds,d.duration)} }); }).catch(()=>live&&noTrack());
   if(k.kind==="file"){ let t0=0; el.addEventListener("loadedmetadata",()=>{ if(start>5&&start<el.duration-5) el.currentTime=start; }); el.addEventListener("timeupdate",()=>{ if(live&&Date.now()-t0>900){t0=Date.now();tick(el.currentTime,el.duration)} }); el.addEventListener("error",()=>live&&noTrack()); }
 }
+/* ---------- the website home page also lists this student's courses (names only, removed at sign-out) ---------- */
+const K_MINE="rbt-my-courses-v1";
+async function rememberMine(){
+  try{ if(!student){ localStorage.removeItem(K_MINE); return; }
+    const L=[]; for(const id of myIds()){ const c=await loadCourse(id).catch(()=>null); if(c) L.push({id,title:c.title||id,line:c.line||c.intro||"",level:c.level||"",lessons:lessonsOf(c).length,cover:c.cover|0,href:"/lms/#/c/"+encodeURIComponent(id)}); }
+    if(user) localStorage.setItem(K_MINE,JSON.stringify(L)); }catch(e){}
+}
 /* ---------- course menu in the header ---------- */
 const OLD_PRESALES={title:"Presales Masterclass",line:"From qualification and discovery to sizing, RFP bids and commercial proposals.",cover:1,lessonCount:47,level:""};
 async function courseMenu(){
@@ -209,7 +216,7 @@ async function route(){
   scrollTo(0,0);
 }
 async function signIn(){ localStorage.setItem(K_CLAIM,"1"); try{ await googleSignIn(); }catch(e){ localStorage.removeItem(K_CLAIM); toast(authError(e.code||"error")); } }
-$("#authBtn").onclick=async()=>{ if(!user) return signIn(); if(stopWatch)stopWatch(); stopWatch=null; stopVideo(); localStorage.removeItem(K_DEV); await auth.signOut(); location.hash="#/"; location.reload(); };
+$("#authBtn").onclick=async()=>{ if(!user) return signIn(); if(stopWatch)stopWatch(); stopWatch=null; stopVideo(); localStorage.removeItem(K_DEV); localStorage.removeItem(K_MINE); await auth.signOut(); location.hash="#/"; location.reload(); };
 document.addEventListener("click",async e=>{
   const t=e.target.closest("button"); if(!t) return;
   if(t.dataset.signin!=null) signIn();
@@ -222,6 +229,6 @@ addEventListener("hashchange",route); addEventListener("pagehide",()=>stopVideo(
 auth.onAuthStateChanged(async u=>{
   user=u; student=null; isAdmin=false; $("#authBtn").textContent=u?"Sign out":"Sign in"; $("#whoami").textContent=u?u.email:"";
   if(u){ try{ await db.collection("lmsStudents").limit(1).get(); isAdmin=true; }catch(e){} try{ const s=await db.collection("lmsStudents").doc(mail()).get(); if(s.exists&&s.data().active===true) student=s.data(); }catch(e){} if(student&&!isAdmin&&!(await oneDevice())) return; }
-  $("#admLink").classList.toggle("hidden",!isAdmin); ready=true; route();
+  $("#admLink").classList.toggle("hidden",!isAdmin); ready=true; route(); rememberMine();
   if(sessionStorage.getItem(K_KICK)){ sessionStorage.removeItem(K_KICK); toast("You were signed out because this account signed in on another device."); }
 });

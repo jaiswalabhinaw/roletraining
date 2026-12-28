@@ -17,7 +17,17 @@
     var first = list.filter(function (c) { return c.id === PRESALES; });
     return (first.length ? first : [FIRST]).concat(list.filter(function (c) { return c.id !== PRESALES; }));
   }
-  function load() {
+  /* Courses of the student who is signed in on this browser. They come first. */
+  function withMine(list) {
+    var mine = []; try { mine = JSON.parse(localStorage.getItem('rbt-my-courses-v1')) || []; } catch (e) {}
+    mine = mine.filter(function (c) { return c && c.id && /^\/lms\/#\/c\//.test(c.href); });
+    var ids = mine.map(function (c) { return c.id; });
+    return mine.map(function (c) {
+      var pub = list.filter(function (x) { return x.id === c.id; })[0], o = Object.assign({}, c, pub || {}); o.mine = true; return o;
+    }).concat(list.filter(function (c) { return ids.indexOf(c.id) < 0; }));
+  }
+  function load() { return loadPublic().then(withMine); }
+  function loadPublic() {
     if (job) return job;
     try { var s = JSON.parse(sessionStorage.getItem(KEY)); if (s && Date.now() - s.at < 60000) return (job = Promise.resolve(s.list)); } catch (e) {}
     job = fetch(URL_).then(function (r) { if (!r.ok) throw Error(r.status); return r.json(); }).then(function (d) {
@@ -44,14 +54,14 @@
     load().then(function (list) {
       if (box.getAttribute('data-course-cards') === 'new') list = list.filter(function (c) { return c.id !== PRESALES; });
       box.replaceChildren.apply(box, list.map(function (c) {
-        var a = link('', c.href), top = el('strong', c.title), body = el('span', c.line), info = el('small', [c.lessons ? c.lessons + (c.lessons === 1 ? ' lesson' : ' lessons') : '', c.level].filter(Boolean).join(' · '));
+        var a = link('', c.href), top = el('strong', c.title), body = el('span', c.line), info = el('small', [c.lessons ? c.lessons + (c.lessons === 1 ? ' lesson' : ' lessons') : '', c.level].filter(Boolean).join(' · ')), own = c.mine ? el('em', '✓ Your course') : '';
         a.className = 'rbt-course'; top.style.background = 'linear-gradient(135deg,' + (COLOURS[c.cover] || COLOURS[0]) + ')';
-        a.append(top, body, info, el('b', 'See the course →')); return a;
+        a.append(top, own, body, info, el('b', c.mine ? 'Continue learning →' : 'See the course →')); return a;
       }));
       var wrap = box.closest('[data-hide-empty]'); if (wrap) wrap.hidden = !list.length;
     });
   }
-  var st = el('style'); st.textContent = '@media(min-width:1041px) and (max-width:1400px){.site-nav{gap:14px!important}.site-nav .nav-cta{display:none!important}}[data-course-cards]{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:16px}.rbt-course{display:flex;flex-direction:column;gap:8px;background:#fff;border:1px solid #d8e2e6;border-radius:16px;overflow:hidden;color:#17324a!important;text-decoration:none!important;padding-bottom:16px}.rbt-course>*{margin:0 16px}.rbt-course strong{margin:0;padding:44px 16px 14px;color:#fff;font-size:1.12rem;line-height:1.25;overflow-wrap:anywhere}.rbt-course span{font-size:.94rem;overflow-wrap:anywhere}.rbt-course small{color:#526478;font-size:.85rem}.rbt-course b{margin-top:auto;color:#0f766e}.rbt-course:hover,.rbt-course:focus-visible{border-color:#0f766e;box-shadow:0 8px 24px rgba(15,42,68,.12)}';
+  var st = el('style'); st.textContent = '@media(min-width:1041px) and (max-width:1400px){.site-nav{gap:14px!important}.site-nav .nav-cta{display:none!important}}[data-course-cards]{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:16px}.rbt-course{display:flex;flex-direction:column;gap:8px;background:#fff;border:1px solid #d8e2e6;border-radius:16px;overflow:hidden;color:#17324a!important;text-decoration:none!important;padding-bottom:16px}.rbt-course>*{margin:0 16px}.rbt-course strong{margin:0;padding:44px 16px 14px;color:#fff;font-size:1.12rem;line-height:1.25;overflow-wrap:anywhere}.rbt-course span{font-size:.94rem;overflow-wrap:anywhere}.rbt-course small{color:#526478;font-size:.85rem}.rbt-course em{font-style:normal;font-weight:700;font-size:.85rem;color:#065f46;background:#d1fae5;border-radius:99px;padding:3px 12px;align-self:flex-start}.rbt-course b{margin-top:auto;color:#0f766e}.rbt-course:hover,.rbt-course:focus-visible{border-color:#0f766e;box-shadow:0 8px 24px rgba(15,42,68,.12)}';
   document.head.append(st);
   document.querySelectorAll('[data-course-cards]').forEach(cards);
 })();
