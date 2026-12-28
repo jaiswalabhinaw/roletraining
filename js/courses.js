@@ -41,9 +41,9 @@
   /* "Courses" in the website menu. The list loads when the visitor opens it. */
   var nav = document.getElementById('navLinks');
   if (nav && !document.getElementById('coursesMenu')) {
-    var box = el('details', '', 'nav-group'), panel = el('div', '', 'nav-panel'); box.id = 'coursesMenu';
+    var box = el('details', '', 'nav-group'), panel = el('div', '', 'nav-panel'); box.id = 'coursesMenu'; panel.style.cssText = 'max-height:calc(100vh - 90px);overflow-y:auto';   // a long menu can scroll on a small screen
     box.append(el('summary', 'Courses'), panel);
-    var fill = function (list) { panel.replaceChildren.apply(panel, [link('All courses', '/lms/')].concat(list.map(function (c) { return link(c.title, c.href); }), [link('My Learning', '/lms/#/home'), link('Teach with us', '/lms/studio.html'), link('Free LMS for trainers', '/free-lms.html')])); };
+    var fill = function (list) { panel.replaceChildren.apply(panel, [link('All courses', '/lms/')].concat(list.map(function (c) { return link(c.title, c.href); }), [link('My Learning', '/lms/#/home'), link('Teach with us', '/lms/studio.html'), link('Free LMS for trainers', '/free-lms.html'), link('RFP syllabus', '/rfp-response-course.html'), link('Data Centre syllabus', '/data-centre-design-course.html'), link('Disaster Recovery syllabus', '/disaster-recovery-course.html')])); };
     fill([FIRST]);
     box.addEventListener('toggle', function () { if (box.open) load().then(fill); });
     nav.insertBefore(box, nav.children[1] || null);

@@ -66,7 +66,7 @@ Go through this list each time. Do not skip a line. If a line fails, stop and fi
 
 **Other pages**
 - [ ] Free LMS page (`free-lms.html`): Start teaching, Start learning, trainer and student steps, questions, Share on WhatsApp
-- [ ] Links to the new pages: Courses menu (Free LMS for trainers), home "How it works", trainers page, and "Read next" of the RFP, data centre and DR articles
+- [ ] Links to the new pages: Courses menu (Free LMS for trainers, and the syllabus of the RFP, Data Centre and Disaster Recovery courses), home "How it works", trainers page, and "Read next" of the RFP, data centre and DR articles
 - [ ] Course pages for Google (`rfp-response-course.html`, `data-centre-design-course.html`, `disaster-recovery-course.html`): free lesson, syllabus, Open the course, Buy on WhatsApp. After a lesson name changes run `python3 scripts/course-pages.py`
 - [ ] Mock assessment, career kit, calculators, templates, job pages
 
