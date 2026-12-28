@@ -70,6 +70,10 @@ document.addEventListener("click",async e=>{
 });
 auth.onAuthStateChanged(async u=>{
   $("#authBtn").textContent=u?"Sign out":"Sign in"; $("#tabs").classList.add("hidden"); me=null; if(!u) return gate(null);
+  // The central admin is known by the Firebase rules: only that account can list the students.
+  let boss=false; try{ await db.collection("lmsStudents").limit(1).get(); boss=true; }catch(e){}
+  if(boss){ let open=true; try{ await db.collection("lmsTrainers").limit(1).get(); }catch(e){ open=false; }
+    app.innerHTML=`<div class="card banner-top"><h1>You are the central admin</h1><p class="muted">Signed in as ${esc(u.email)}. You approve trainers and publish their courses in the admin page.</p><div class="btns"><a class="btn hot" href="/admin-preview.html">Open my admin</a><a class="btn ghost" href="/lms/admin.html">Course admin</a></div></div><div class="${open?"msg":"msg bad"}">${open?"✅ Trainer registration is open. To try it as a trainer, sign in here with another Gmail.":"⚠️ Trainer registration is closed: the Firebase rules v7 are not published yet. Publish them, then reload this page."}</div>`; return; }
   try{ const s=await my().get(); me=s.exists?s.data():null; if(!me||me.state!=="ok") return gate(u); await load(); $("#tabs").classList.remove("hidden"); go("home"); }
   catch(e){ console.warn(e); app.innerHTML=`<div class="card" style="text-align:center"><h1>${e.code==="permission-denied"?"Trainer registration opens soon":"Could not load"}</h1><p>${e.code==="permission-denied"?"Please come back a little later.":"Check your internet connection and reload."}</p></div>`; }
 });
