@@ -8,3 +8,9 @@ In short: open the source page first; write a full description (100 to 200 words
 source only; put the source's own date in `originalPostedDate` and leave it out if there is
 none; put the last date in `employerClosingDate`; never post the same job on both sites.
 Run `check-jobs.js` from the jobjila repository and fix every STOP line before pushing.
+
+## Never lose a feature
+- Before every push run `python3 scripts/feature-guard.py`. If it says STOP, put the missing things back.
+- Use `--accept "reason"` only after the owner agreed, in this chat, to remove those exact things. Name each one to the owner first.
+- When a page is replaced, compare the old page with the new one, and show the owner what is kept, moved and gone before it goes live.
+- Commit `scripts/feature-baseline.json` together with the change.

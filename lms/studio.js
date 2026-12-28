@@ -11,8 +11,8 @@ load=async function(){
   await Promise.all(Object.keys(courses).map(async i=>{ try{ const r=db.collection("lmsRooms").doc(i), [p,q]=await Promise.all([rows(r.collection("people")),rows(r.collection("questions"))]); p.forEach(x=>people.push({c:i,...x.data()})); q.forEach(x=>asked.push({c:i,id:x.id,...x.data()})); }catch(e){} }));   // a course that was never live has no room
 };
 /* ---------- the course form ---------- */
-const openForm=open, drawPane=pane;
-open=function(id,data){ openForm(id,data); D.trainer=me.name; D.show="all"; D.wa=""; D.price=""; builder(); };
+const openForm=openCourse, drawPane=pane;
+openCourse=function(id,data){ openForm(id,data); D.trainer=me.name; D.show="all"; D.wa=""; D.price=""; builder(); };
 pane=function(){
   drawPane(); const P=$("#pane");
   if(step===0){ const f=$("#f-trainer"); f.disabled=true; f.value=me.name; }
