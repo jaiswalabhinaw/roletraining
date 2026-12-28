@@ -12,7 +12,7 @@ const has=id=>myIds().includes(id);
 async function loadCatalog(){
   if(catalog) return catalog;
   const s=await db.collection("lmsCatalog").get();
-  catalog={}; s.forEach(d=>catalog[d.id]=d.data()); return catalog;
+  catalog={}; s.forEach(d=>{ if(isPublic(d.id,d.data())) catalog[d.id]=d.data(); }); return catalog;
 }
 async function loadCourse(id){
   if(!courses[id]){ const s=await db.collection("lmsCourses").doc(id).get(); if(!s.exists) throw Error("missing"); courses[id]=s.data(); await loadProgress(id); }
@@ -92,6 +92,16 @@ function watch(u,start,tick,noTrack){
   if(k.kind==="vimeo") script("https://player.vimeo.com/api/player.js",()=>window.Vimeo&&Vimeo.Player).then(()=>{ if(!live) return; player=new Vimeo.Player(el); if(start>5) player.setCurrentTime(start).catch(()=>{}); let t0=0; player.on("timeupdate",d=>{ if(live&&Date.now()-t0>900){t0=Date.now();tick(d.seconds,d.duration)} }); }).catch(()=>live&&noTrack());
   if(k.kind==="file"){ let t0=0; el.addEventListener("loadedmetadata",()=>{ if(start>5&&start<el.duration-5) el.currentTime=start; }); el.addEventListener("timeupdate",()=>{ if(live&&Date.now()-t0>900){t0=Date.now();tick(el.currentTime,el.duration)} }); el.addEventListener("error",()=>live&&noTrack()); }
 }
+/* ---------- course menu in the header ---------- */
+const OLD_PRESALES={title:"Presales Masterclass",line:"From qualification and discovery to sizing, RFP bids and commercial proposals.",cover:1,lessonCount:47,level:""};
+async function courseMenu(){
+  const cat=await loadCatalog(), mine=myIds(); for(const id of mine) await loadCourse(id).catch(()=>{});
+  const other=Object.keys(cat).filter(id=>!has(id)), nm=id=>(courses[id]||cat[id]||(id===PRESALES?OLD_PRESALES:{title:id})).title;
+  const li=id=>`<a href="#/c/${esc(id)}">${esc(nm(id))}</a>`;
+  $("#cmenuList").innerHTML=`<a href="#/"><b>All courses</b></a>${mine.length?`<small>My courses</small>${mine.map(li).join("")}<small>More courses</small>`:""}${other.map(li).join("")}${!cat[PRESALES]&&!has(PRESALES)?`<a href="/course/">${esc(OLD_PRESALES.title)}</a>`:""}`;
+}
+document.addEventListener("click",e=>{ const m=$("#cmenu"); if(m.open&&(!m.contains(e.target)||e.target.closest("a"))) m.open=false; });
+$("#cmenu").addEventListener("toggle",()=>{ if($("#cmenu").open) courseMenu().catch(()=>{}); });
 /* ---------- screens ---------- */
 const buy=(c,id)=>waLink(c.wa||("Hi, I want to join the "+c.title+" course."));
 const card=(id,c,extra)=>`<article class="cc"><div class="cv" style="background:${cover(c)[0]}"><i aria-hidden="true">${cover(c)[1]}</i><b>${esc(c.title)}</b></div><div class="cb">${extra}</div></article>`;
@@ -101,16 +111,23 @@ async function home(){
     const rows=[];
     for(const id of myIds()){ try{ const c=await loadCourse(id), p=progress[id], n=doneIn(c,p), t=lessonsOf(c).length;
       rows.push(card(id,c,`<div class="bar2"><i style="width:${pct(n,t)}%"></i></div><p>${n} of ${t} lessons done</p><p class="muted">This week: ${Math.min(weekDone(p),99)} of ${WEEK_GOAL} lessons ${weekDone(p)>=WEEK_GOAL?"🏆":""}</p><a class="btn sm" style="margin-top:auto" href="#/c/${esc(id)}${n<t?"/l/"+(nextIndex(c,p)+1):""}">${n===0?"Start":n<t?"▶ Continue":"Open"}</a>`)); }catch(e){} }
-    mine=`<h1>Hello${student.name?", "+esc(student.name.split(" ")[0]):""}</h1><h2 style="margin-top:14px">📘 My courses</h2>${rows.length?`<div class="cgrid" id="mine">${rows.join("")}</div>`:'<div class="card">No course is open for you yet. Please message us on WhatsApp.</div>'}<h2 style="margin-top:30px">🎯 More courses</h2>`;
+    mine=`<h1>Hello${student.name?", "+esc(student.name.split(" ")[0]):""}</h1><h2 style="margin-top:14px">📘 My courses</h2>${rows.length?`<div class="cgrid" id="mine">${rows.join("")}</div>`:'<div class="card">No course is open for you yet. Please message us on WhatsApp.</div>'}<h2 style="margin-top:30px">🛒 All courses</h2>`;
   }else if(user) mine=`<div class="msg">You are signed in as ${esc(user.email)}. No course is open for this email yet. After you join a course on WhatsApp, we add this email. <a href="${waLink("Hi, I joined a course. My Google email is "+user.email)}">Message us</a></div>`;
   else mine='<div class="card banner-top"><h1>Learn the real work, not only the theory</h1><p class="muted">Case studies, sizing, templates and an exam. The first lesson of each course is free.</p></div>';
-  const more=ids.filter(id=>!has(id));
-  app.innerHTML=mine+`<div class="cgrid" id="all">${more.map(id=>card(id,cat[id],`<p>${esc(cat[id].line)}</p><div><span class="tag">${cat[id].lessonCount} lessons</span>${cat[id].level?`<span class="tag">${esc(cat[id].level)}</span>`:""}</div><a class="btn sm mint" style="margin-top:auto" href="#/c/${esc(id)}">See the course</a>`)).join("")||'<p class="muted">You have every course that is published now.</p>'}</div>`;
+  // The marketplace: every course for everyone. Presales opens on its first page until it is published here.
+  const all=ids.map(id=>({id,c:cat[id],href:"#/c/"+id})); if(!cat[PRESALES]) all.unshift({id:PRESALES,c:OLD_PRESALES,href:has(PRESALES)?"#/c/"+PRESALES:"/course/"});
+  const levels=[...new Set(all.map(x=>x.c.level).filter(Boolean))];
+  app.innerHTML=mine+`<div class="row mk"><input id="mkT" type="search" placeholder="Search a course or a lesson" aria-label="Search a course or a lesson">${levels.length>1?`<select id="mkL" aria-label="Level"><option value="">Every level</option>${levels.map(l=>`<option>${esc(l)}</option>`).join("")}</select>`:""}</div><p class="muted" id="mkN" role="status"></p><div class="cgrid" id="all"></div>`;
+  const words=x=>[x.c.title,x.c.line,x.c.who,x.c.trainer,...(x.c.modules||[]).flatMap(m=>[m.title,...m.lessons.map(l=>l.title)])].join(" ").toLowerCase();
+  const draw=()=>{ const q=$("#mkT").value.trim().toLowerCase(), l=$("#mkL")?$("#mkL").value:"", L=all.filter(x=>(!q||words(x).includes(q))&&(!l||x.c.level===l));
+    $("#mkN").textContent=L.length?L.length+(L.length===1?" course":" courses"):"No course matches. Try another word.";
+    $("#all").innerHTML=L.map(x=>{ const free=(x.c.modules||[]).flatMap(m=>m.lessons).some(k=>k.free)||x.c===OLD_PRESALES; return card(x.id,x.c,`<p>${esc(x.c.line)}</p><div>${has(x.id)?'<span class="pill live">✓ You have this course</span> ':free?'<span class="pill live">Free lesson</span> ':""}<span class="tag">${x.c.lessonCount|0} ${(x.c.lessonCount|0)===1?"lesson":"lessons"}</span>${x.c.level?`<span class="tag">${esc(x.c.level)}</span>`:""}${x.c.lang?`<span class="tag">${esc(x.c.lang)}</span>`:""}</div>${x.c.trainer?`<p class="muted">👨‍🏫 ${esc(x.c.trainer)}</p>`:""}<a class="btn sm mint" style="margin-top:auto" href="${esc(x.href)}">${has(x.id)?"Open the course":"See lessons and details"}</a>`); }).join(""); };
+  $("#mkT").addEventListener("input",draw); if($("#mkL")) $("#mkL").addEventListener("change",draw); draw();
 }
 async function coursePage(id){
   const cat=(await loadCatalog())[id]; let c=cat, p=null;
   if(has(id)){ try{ c=await loadCourse(id); p=progress[id]; }catch(e){} }
-  if(!c){ app.innerHTML='<div class="card"><h1>Course not found</h1><p><a href="#/">See all courses</a></p></div>'; return; }
+  if(!c){ app.innerHTML=`<div class="card" style="text-align:center"><h1>${user?"This course is not open for this email":"Sign in to see this course"}</h1><p class="muted">${user?"You are signed in as "+esc(user.email)+".":"This course is only for its students."}</p><div class="btns" style="justify-content:center">${user?"":'<button class="btn mint" data-signin>Sign in with Google</button>'}<a class="btn ghost" href="#/">See all courses</a></div></div>`; return; }
   const free=(cat?cat.modules:c.modules).flatMap(m=>m.lessons).findIndex(l=>l.free), L=lessonsOf(c), n=p?doneIn(c,p):0; let i=-1;
   const rv=(await loadReviews()).filter(r=>r.courseId===id), ex=examOf(c);
   app.innerHTML=`<p><a href="#/">← All courses</a></p><div class="hero2" style="background:${cover(c)[0]}"><div>${c.level||c.lang?`<span class="tag">${esc([c.level,c.lang].filter(Boolean).join(" · "))}</span>`:""}<h1>${esc(c.title)}</h1><p>${esc(c.line||c.intro||"")}</p><div class="btns">${p?`<a class="btn hot" href="#/c/${esc(id)}/l/${nextIndex(c,p)+1}">${n?"▶ Continue":"▶ Start the course"}</a>`:`${free>=0?`<a class="btn hot" href="#/c/${esc(id)}/l/${free+1}">▶ Watch the free lesson</a>`:""}<a class="btn ghost" href="${esc(buy(c,id))}">Buy on WhatsApp</a>`}</div></div><div class="big" aria-hidden="true">${cover(c)[1]}</div></div>

@@ -255,8 +255,9 @@
       </div>
       <div class="card acc c-blue">
         <h2 style="margin-top:0">🎯 Courses</h2>
-        <p class="muted">New courses will appear here when they launch.</p>
         <div id="homeCourses"></div>
+        <div data-hide-empty hidden><h3>More courses</h3><div data-course-cards="new"></div></div>
+        <div class="btns"><a class="btn" style="text-decoration:none" href="/lms/">All my courses</a></div>
       </div>
     </section>
 
@@ -1413,6 +1414,8 @@ async function onUser(user){
     else if(["viewLogin","viewOverview"].some(v=>!document.getElementById(v).classList.contains("hidden"))){ renderHome(); show("viewHome"); }
   }catch(e){
     loading=false;
+    // A student of another course only: their courses are on the new page.
+    if(!isAdminUser && e.code==="permission-denied"){ try{ const s=await db.collection("lmsStudents").doc(user.email.toLowerCase()).get(); if(s.exists&&s.data().active===true){ location.replace("/lms/"); return; } }catch(x){} }
     signedInStatus(user, isAdminUser && e.code==="permission-denied" ? "You are signed in as admin. To view the course, add this email under Admin, Students, then reload." : e.code==="permission-denied" ? "Signed in, but this Google account is not enrolled yet. Ask the trainer to add your email, then sign in again." : "Signed in, but the course could not load ("+(e.code||"error")+"). Please reload and try again.");
     renderAll();
   }
@@ -1449,8 +1452,9 @@ prepCourse(); applySavedResources(); renderAll();
   document.querySelectorAll(".batchBtn").forEach(a=>a.href="https://wa.me/918756680477?text="+encodeURIComponent(msg));
 })();
 if(location.hash==="#home"){ renderHome(); show("viewHome"); }
-if(location.hash.length>1 && allLessons().some(l=>l.youtubeId===location.hash.slice(1))) openLesson(location.hash.slice(1));
+else if(location.hash.length>1 && allLessons().some(l=>l.youtubeId===location.hash.slice(1))) openLesson(location.hash.slice(1));
 else show("viewOverview");
 </script>
+<script src="/js/courses.js?v=20261228" defer></script>
 </body>
 </html>
