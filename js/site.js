@@ -26,7 +26,7 @@
   }
 
   // Courses menu, filled from the public course list
-  if (links && !document.querySelector('script[src^="/js/courses.js"]')) { var cs = document.createElement('script'); cs.src = '/js/courses.js?v=20261228e'; document.head.appendChild(cs); }
+  if (links && !document.querySelector('script[src^="/js/courses.js"]')) { var cs = document.createElement('script'); cs.src = '/js/courses.js?v=20261228f'; document.head.appendChild(cs); }
 
   // Community links from config (hidden when empty)
   document.querySelectorAll('[data-rc-link]').forEach(function (a) {

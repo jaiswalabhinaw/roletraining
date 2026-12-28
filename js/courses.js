@@ -56,12 +56,18 @@
       box.replaceChildren.apply(box, list.map(function (c) {
         var a = link('', c.href), top = el('strong', c.title), body = el('span', c.line), info = el('small', [c.lessons ? c.lessons + (c.lessons === 1 ? ' lesson' : ' lessons') : '', c.level].filter(Boolean).join(' · ')), own = c.mine ? el('em', '✓ Your course') : '';
         a.className = 'rbt-course'; top.style.background = 'linear-gradient(135deg,' + (COLOURS[c.cover] || COLOURS[0]) + ')';
-        a.append(top, own, body, info, el('b', c.mine ? 'Continue learning →' : 'See the course →')); return a;
+        a.append(top, own, body, info, el('b', c.mine ? 'Continue learning →' : 'See the course →'));
+        var cell = el('div', '', 'rbt-cell'); cell.append(a);
+        if (c.open || c.id === PRESALES) {   // only courses that everyone can see are shared
+          var s = link('↗ Share on WhatsApp', 'https://wa.me/?text=' + encodeURIComponent('*' + c.title + '*\n' + (c.line ? c.line + '\n' : '') + '\nhttps://rolebasedtraining.in' + (c.id === PRESALES ? '/course/' : '/lms/#/c/' + encodeURIComponent(c.id))));
+          s.className = 'rbt-share'; s.target = '_blank'; s.rel = 'noopener'; s.setAttribute('aria-label', 'Share ' + c.title + ' on WhatsApp'); cell.append(s);
+        }
+        return cell;
       }));
       var wrap = box.closest('[data-hide-empty]'); if (wrap) wrap.hidden = !list.length;
     });
   }
-  var st = el('style'); st.textContent = '@media(min-width:1041px) and (max-width:1400px){.site-nav{gap:14px!important}.site-nav .nav-cta{display:none!important}}[data-course-cards]{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:16px}.rbt-course{display:flex;flex-direction:column;gap:8px;background:#fff;border:1px solid #d8e2e6;border-radius:16px;overflow:hidden;color:#17324a!important;text-decoration:none!important;padding-bottom:16px}.rbt-course>*{margin:0 16px}.rbt-course strong{margin:0;padding:44px 16px 14px;color:#fff;font-size:1.12rem;line-height:1.25;overflow-wrap:anywhere}.rbt-course span{font-size:.94rem;overflow-wrap:anywhere}.rbt-course small{color:#526478;font-size:.85rem}.rbt-course em{font-style:normal;font-weight:700;font-size:.85rem;color:#065f46;background:#d1fae5;border-radius:99px;padding:3px 12px;align-self:flex-start}.rbt-course b{margin-top:auto;color:#0f766e}.rbt-course:hover,.rbt-course:focus-visible{border-color:#0f766e;box-shadow:0 8px 24px rgba(15,42,68,.12)}';
+  var st = el('style'); st.textContent = '@media(min-width:1041px) and (max-width:1400px){.site-nav{gap:14px!important}.site-nav .nav-cta{display:none!important}}[data-course-cards]{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:16px}.rbt-cell{display:flex;flex-direction:column;gap:8px}.rbt-cell .rbt-course{flex:1}.rbt-share{align-self:flex-start;background:#128c4a;color:#fff!important;text-decoration:none!important;font-weight:700;font-size:.88rem;border-radius:99px;padding:9px 16px}.rbt-course{display:flex;flex-direction:column;gap:8px;background:#fff;border:1px solid #d8e2e6;border-radius:16px;overflow:hidden;color:#17324a!important;text-decoration:none!important;padding-bottom:16px}.rbt-course>*{margin:0 16px}.rbt-course strong{margin:0;padding:44px 16px 14px;color:#fff;font-size:1.12rem;line-height:1.25;overflow-wrap:anywhere}.rbt-course span{font-size:.94rem;overflow-wrap:anywhere}.rbt-course small{color:#526478;font-size:.85rem}.rbt-course em{font-style:normal;font-weight:700;font-size:.85rem;color:#065f46;background:#d1fae5;border-radius:99px;padding:3px 12px;align-self:flex-start}.rbt-course b{margin-top:auto;color:#0f766e}.rbt-course:hover,.rbt-course:focus-visible{border-color:#0f766e;box-shadow:0 8px 24px rgba(15,42,68,.12)}';
   document.head.append(st);
   document.querySelectorAll('[data-course-cards]').forEach(cards);
 })();
