@@ -14,3 +14,8 @@ Run `check-jobs.js` from the jobjila repository and fix every STOP line before p
 - Use `--accept "reason"` only after the owner agreed, in this chat, to remove those exact things. Name each one to the owner first.
 - When a page is replaced, compare the old page with the new one, and show the owner what is kept, moved and gone before it goes live.
 - Commit `scripts/feature-baseline.json` together with the change.
+
+## Checklist
+- For every new module or change, follow `CHECKLIST.md` from top to bottom, and add the new features to it.
+- Make a backup first: `bash scripts/backup-site.sh`. Backups go to the private repository only.
+- A new module goes in a new file. In an old file change only the lines that are needed, then run all old tests.

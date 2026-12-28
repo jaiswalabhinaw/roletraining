@@ -7,7 +7,7 @@ headings, fields and links. If one is gone, this script fails and names it.
   python3 scripts/feature-guard.py                     check (run before every push)
   python3 scripts/feature-guard.py --accept "reason"   the OWNER agreed that these can go
 """
-import datetime, glob, html, json, os, re, sys
+import datetime, glob, html, json, os, re, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = os.path.join(ROOT, "scripts", "feature-baseline.json")
@@ -56,8 +56,26 @@ if clash:
     sys.exit(1)
 
 now = {g: sorted(features(p)) for g, p in GROUPS.items()}
+
+# Nobody has to remember to add a page here: every file of the site is watched by itself.
+listed = subprocess.run(["git", "ls-files", "-co", "--exclude-standard", "-z"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split("\0")
+now["files"] = sorted("file " + f for f in listed if f and os.path.exists(os.path.join(ROOT, f)) and not f.startswith("scripts/feature-"))
+named = {os.path.relpath(f, ROOT) for g in GROUPS.values() for p in g for f in glob.glob(os.path.join(ROOT, p))}
+others = [f for f in listed if f.endswith((".html", ".js")) and "/" not in f and f not in named and os.path.exists(os.path.join(ROOT, f))]
+now["other pages"] = sorted("%s: %s" % (f, x) for f in others for x in features([f]) if x.startswith(("function ", "field ", "action ", "button ")))
+
+# The checklist must name every tab and every module file.
+checklist = open(os.path.join(ROOT, "CHECKLIST.md"), encoding="utf-8").read()
+need = {os.path.relpath(f, ROOT) for f in glob.glob(os.path.join(ROOT, "lms", "*.js"))}
+for page in ("lms/admin.html", "lms/studio.html"):
+    for x in re.findall(r'<button data-v="[^"]*">(.*?)</button>', open(os.path.join(ROOT, page), encoding="utf-8").read(), re.S):
+        need.add(re.sub(r"^\W+", "", words(x)))
+missing = sorted(x for x in need if x not in checklist)
+if missing:
+    print("STOP. CHECKLIST.md does not name:\n  " + "\n  ".join(missing))
+    sys.exit(1)
 old = json.load(open(BASE, encoding="utf-8")) if os.path.exists(BASE) else {}
-gone = {g: sorted(set(old.get(g, [])) - set(now[g])) for g in GROUPS}
+gone = {g: sorted(set(old.get(g, [])) - set(now[g])) for g in now}
 gone = {g: x for g, x in gone.items() if x}
 accept = sys.argv[2].strip() if len(sys.argv) > 2 and sys.argv[1] == "--accept" else ""
 if gone and not accept:
@@ -72,7 +90,7 @@ if gone:
         for g, x in gone.items():
             for i in x:
                 f.write("%s\t%s\t%s\t%s\n" % (datetime.date.today(), g, i, accept))
-if accept or not old or any(set(now[g]) - set(old.get(g, [])) for g in GROUPS):
+if accept or not old or any(set(now[g]) - set(old.get(g, [])) for g in now):
     if "--check" not in sys.argv:
         json.dump(now, open(BASE, "w", encoding="utf-8"), indent=0, ensure_ascii=False)
 print("OK. Nothing is missing. %d features are watched." % sum(len(x) for x in now.values()))
