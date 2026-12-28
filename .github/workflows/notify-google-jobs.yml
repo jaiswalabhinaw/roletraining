@@ -1,0 +1,30 @@
+name: Tell Google about jobs
+
+# Sends new and just-closed job pages to Google's Indexing API once a day.
+# Does nothing until the secret GOOGLE_INDEXING_KEY is added:
+# Settings > Secrets and variables > Actions. See scripts/notify-google-jobs.py.
+on:
+  schedule:
+    - cron: "50 5 * * *"   # 11:20 IST, after the morning jobs are live
+  workflow_dispatch:
+    inputs:
+      all:
+        description: "Send every open job (use this once, for the first run)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  notify:
+    if: github.repository == 'jaiswalabhinaw/roletraining'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Send job pages
+        env:
+          GOOGLE_INDEXING_KEY: ${{ secrets.GOOGLE_INDEXING_KEY }}
+          SEND_ALL: ${{ inputs.all && '--all' || '' }}
+        run: python3 scripts/notify-google-jobs.py $SEND_ALL
