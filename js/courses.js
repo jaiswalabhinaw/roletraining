@@ -43,7 +43,7 @@
   if (nav && !document.getElementById('coursesMenu')) {
     var box = el('details', '', 'nav-group'), panel = el('div', '', 'nav-panel'); box.id = 'coursesMenu';
     box.append(el('summary', 'Courses'), panel);
-    var fill = function (list) { panel.replaceChildren.apply(panel, [link('All courses', '/lms/')].concat(list.map(function (c) { return link(c.title, c.href); }), [link('My Learning', '/lms/')])); };
+    var fill = function (list) { panel.replaceChildren.apply(panel, [link('All courses', '/lms/')].concat(list.map(function (c) { return link(c.title, c.href); }), [link('My Learning', '/lms/'), link('Teach with us (coming soon)', '/#teach')])); };
     fill([FIRST]);
     box.addEventListener('toggle', function () { if (box.open) load().then(fill); });
     nav.insertBefore(box, nav.children[1] || null);
