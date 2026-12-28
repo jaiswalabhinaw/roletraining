@@ -7,7 +7,7 @@ here is still watched. The guard also stops when a tab or a module file is not n
 Go through this list each time. Do not skip a line. If a line fails, stop and fix it before going live.
 
 ## 1. Before the work
-- [ ] Save a dated backup: `bash scripts/backup-site.sh` (it goes to the private repository only)
+- [ ] Save a dated backup with its reason: `bash scripts/backup-site.sh "why"` (it goes to the private repository only, and `BACKUPS.md` keeps the note)
 - [ ] For a change in courses or students: download the data too, in Course admin → Backup
 - [ ] Write in one line what changes, and what must stay the same
 
@@ -61,6 +61,7 @@ Go through this list each time. Do not skip a line. If a line fails, stop and fi
 - [ ] Today, Courses, Students, Trainers, Sales, Certificates, Reviews, Backup
 - [ ] Courses: create, edit, copy, hide, unhide, delete, restore, share
 - [ ] Students: add one, add many, change, turn off, fees, report, sort, Excel, sign out of devices
+- [ ] My earning: total, this month, each sale, remove a wrong sale
 - [ ] Trainers: student requests, approve, share %, pause, review a course, publish, send back
 
 **Other pages**
@@ -93,6 +94,7 @@ Go through this list each time. Do not skip a line. If a line fails, stop and fi
 | `lms/report.js` | Admin: student report |
 | `lms/trainers.js` | Admin: trainers, course review, sales |
 | `lms/requests.js` | Admin: student requests from trainers |
+| `lms/earn.js` | Admin: My earning from trainer courses |
 | `lms/studio.js` | Trainer: studio |
 | `lms/ask.js` | Trainer: add a student (request) and new students |
 | `lms/qrcode.js` | QR code of a certificate |

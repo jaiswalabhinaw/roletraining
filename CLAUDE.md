@@ -17,5 +17,5 @@ Run `check-jobs.js` from the jobjila repository and fix every STOP line before p
 
 ## Checklist
 - For every new module or change, follow `CHECKLIST.md` from top to bottom, and add the new features to it.
-- Make a backup first: `bash scripts/backup-site.sh`. Backups go to the private repository only.
+- Make a backup first: `bash scripts/backup-site.sh "why"`. It writes the reason in `BACKUPS.md`. Backups go to the private repository only.
 - A new module goes in a new file. In an old file change only the lines that are needed, then run all old tests.

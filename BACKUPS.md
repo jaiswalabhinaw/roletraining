@@ -1,0 +1,11 @@
+# Backups of the site
+
+Each backup is a branch in the private repository. It has the pages and the code. Students, courses, progress
+and sales are in Firebase: download them in Course admin → Backup.
+
+To bring back one file: `git checkout origin/<branch> -- path/of/the/file`
+
+| Date | Branch | Commit | Why it was made |
+|---|---|---|---|
+| 2026-12-28 | `backup/site-2026-12-28` | 1f26d64 | Before the trainer "Add a student" request was added |
+| 2026-12-28 | `backup/site-2026-12-28-1815` | bfe712b | Before the page "My earning" was added in the course admin |
