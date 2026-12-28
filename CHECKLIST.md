@@ -36,7 +36,7 @@ Go through this list each time. Do not skip a line. If a line fails, stop and fi
 ## 4. Old features that must still work
 
 **Visitor**
-- [ ] Home page: banner, videos, all courses, "Teach with us", job alerts
+- [ ] Home page: banner with Enroll Now, My Learning and Start teaching; videos, all courses, "Teach with us", job alerts
 - [ ] Marketplace: search, course cards, trainer page
 - [ ] Course page: free lesson, Buy on WhatsApp, Share on WhatsApp, templates, questions and answers
 - [ ] No fee, no private video link, no email and no phone number is visible

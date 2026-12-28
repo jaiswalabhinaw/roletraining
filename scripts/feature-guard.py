@@ -40,6 +40,9 @@ def features(paths):
                 for x in re.findall(r"<%s\b[^>]*>(.*?)</%s>" % (tag, tag), t, re.S):
                     if re.search(r"[A-Za-z]{3}", words(x)):
                         found.add(name + " " + words(x))
+            for attrs, x in re.findall(r"<a\b([^>]*)>(.*?)</a>", t, re.S):   # "Enroll Now" and "My Learning" are links that look like buttons
+                if re.search(r"[A-Za-z]{3}", words(x)) and "job/" not in attrs and "jobs/" not in attrs:
+                    found.add("link text " + words(x))
             if path.endswith(".html"):
                 found |= {"link " + x for x in re.findall(r'href="(/?[\w/.-]+\.(?:html|xlsx|docx|csv|pdf))', t)}
     return found
@@ -62,7 +65,7 @@ listed = subprocess.run(["git", "ls-files", "-co", "--exclude-standard", "-z"], 
 now["files"] = sorted("file " + f for f in listed if f and os.path.exists(os.path.join(ROOT, f)) and not f.startswith("scripts/feature-"))
 named = {os.path.relpath(f, ROOT) for g in GROUPS.values() for p in g for f in glob.glob(os.path.join(ROOT, p))}
 others = [f for f in listed if f.endswith((".html", ".js")) and "/" not in f and f not in named and os.path.exists(os.path.join(ROOT, f))]
-now["other pages"] = sorted("%s: %s" % (f, x) for f in others for x in features([f]) if x.startswith(("function ", "field ", "action ", "button ")))
+now["other pages"] = sorted("%s: %s" % (f, x) for f in others for x in features([f]) if x.startswith(("function ", "field ", "action ", "button ", "link text ")))
 
 # The checklist must name every tab and every module file.
 checklist = open(os.path.join(ROOT, "CHECKLIST.md"), encoding="utf-8").read()
