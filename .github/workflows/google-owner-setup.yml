@@ -1,0 +1,37 @@
+name: Google owner setup
+
+# Run once from the Actions tab. Makes the service account in GOOGLE_INDEXING_KEY an
+# owner of the site, so that "Tell Google about jobs" may send pages.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+jobs:
+  setup:
+    if: github.repository == 'jaiswalabhinaw/roletraining'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GOOGLE_INDEXING_KEY: ${{ secrets.GOOGLE_INDEXING_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create the verification file
+        run: python3 scripts/google-owner-setup.py file
+      - name: Publish the file
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add google*.html
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Add Google site verification file"
+            git pull --rebase origin main
+            git push
+          fi
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" || echo "Pages build request failed; the next push will publish"
+      - name: Ask Google to check it
+        run: python3 scripts/google-owner-setup.py verify

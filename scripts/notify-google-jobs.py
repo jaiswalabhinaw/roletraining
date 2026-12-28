@@ -69,9 +69,9 @@ def b64(data):
     return base64.urlsafe_b64encode(data).rstrip(b"=").decode()
 
 
-def token(key):
+def token(key, scope="https://www.googleapis.com/auth/indexing"):
     now = int(time.time())
-    claims = {"iss": key["client_email"], "scope": "https://www.googleapis.com/auth/indexing",
+    claims = {"iss": key["client_email"], "scope": scope,
               "aud": "https://oauth2.googleapis.com/token", "iat": now, "exp": now + 3000}
     unsigned = b64(b'{"alg":"RS256","typ":"JWT"}') + "." + b64(json.dumps(claims).encode())
     with tempfile.NamedTemporaryFile("w") as f:  # readable only by this user, removed at once
