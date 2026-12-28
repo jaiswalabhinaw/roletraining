@@ -41,6 +41,12 @@ SKILLS = [("AI and data", r"data|machine learning|\bai\b|\bml\b|analytics"), ("C
           ("SAP or Salesforce", r"\bsap\b|salesforce|oracle"), ("Support", r"support|technical services"), ("AI and data", r"data|machine learning|\bai\b|\bml\b")]
 
 
+def key(url):
+    """Some companies use one page for every job and only change gh_jid, so keep that number."""
+    m = re.search(r"[?&]gh_jid=(\d+)", url)
+    return url.split("?")[0].rstrip("/") + ("#" + m.group(1) if m else "")
+
+
 def get(url):
     for _ in range(2):  # one retry: a list sometimes fails for a moment
         try:
@@ -150,16 +156,16 @@ def main():
     today = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=5.5)).date()
 
     if a.show:
-        job = next((j for j in found if j["url"].split("?")[0] == a.show.split("?")[0]), None)
+        job = next((j for j in found if key(j["url"]) == key(a.show)), None)
         if not job:
             sys.exit("Not in the company's list any more. Do not post it.")
         print(f"{job['title']}\n{job['company']} | {job['where']} | posted {job['date']}\n{job['url']}\n\n{full_text(job)}")
         return
 
     if a.closed:
-        live = {j["url"].split("?")[0] for j in found}
+        live = {key(j["url"]) for j in found}
         gone = [j for j in ours if j.get("companyList") and j["companyList"] not in failed
-                and j["applyUrl"].split("?")[0] not in live and j.get("validThrough", "9999") >= today.isoformat()]
+                and key(j["applyUrl"]) not in live and j.get("validThrough", "9999") >= today.isoformat()]
         for j in gone:
             print(f"CLOSED {j['title']} | {j['company']}")
             if a.mark:
@@ -174,7 +180,7 @@ def main():
                 return not SENIOR.search(title) and bool(ENTRY.search(title) or NON_IT.search(title))
             return bool(IT.search(title)) and not NOT_IT.search(title)
         fresh = [j for j in found if j["date"] >= since and fits(j["title"])
-                 and not any(same(j, o) or j["url"].split("?")[0] == str(o.get("applyUrl", "")).split("?")[0] for o in posted)]
+                 and not any(same(j, o) or key(j["url"]) == key(str(o.get("applyUrl", ""))) for o in posted)]
         fresh.sort(key=lambda j: j["date"], reverse=True)
         for j in (fresh if a.all else pick(fresh, today, a.site, a.count)):
             print(f"{j['date']} | {j.get('kind', '')} | {j['title']} | {j['company']} | {j['where']}\n    {j['url']}")
