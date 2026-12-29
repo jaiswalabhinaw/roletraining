@@ -1343,5 +1343,59 @@
     "publishedDate": "2026-12-28",
     "applyUrl": "https://job-boards.greenhouse.io/couchbaseinc/jobs/4738379006",
     "site": "Role Based Training"
+  },
+  {
+    "company": "GreatHR Solutions (hiring partner)",
+    "title": "Wintel System Administrator – L1 Support Engineer",
+    "location": "Gurugram and Hansalpur (on-site)",
+    "category": "IT",
+    "skills": "Windows Server 2012 R2 to 2022, Active Directory, DNS, IIS, file and print servers, NTFS permissions, RAID, basic VMware and Azure AD, ITIL",
+    "publishedDate": "2026-12-29",
+    "applyUrl": "https://freehire.me/jobs/wintel-system-administrator-l1-support-engineer-greathr-solutions-ng5w7twq",
+    "site": "Role Based Training"
+  },
+  {
+    "company": "Micro Labs",
+    "title": "Production Operator (Walk-in)",
+    "location": "Jigani, Anekal Taluk, Bengaluru",
+    "category": "Non-IT",
+    "skills": "Pharma production, ITI, Diploma, B.Sc",
+    "publishedDate": "2026-12-29",
+    "applyUrl": "https://pharmawisdom.co.in/micro-labs-limited-walk-in-interviews-on-29th-dec-2026-to-2nd-jan-2027/",
+    "slug": "micro-labs-production-operator-walk-in-bengaluru",
+    "site": "Jobjila"
+  },
+  {
+    "company": "MSN Laboratories",
+    "title": "API Production – Freshers and Experienced (Walk-in)",
+    "location": "Unit 1, Rudraram, Telangana",
+    "category": "Non-IT",
+    "skills": "API manufacturing, production, rotational shifts",
+    "publishedDate": "2026-12-29",
+    "applyUrl": "https://pharmawisdom.co.in/msn-laboratories-mega-walk-in-on-29th-dec-2026-to-2nd-jan-2027/",
+    "slug": "msn-laboratories-api-production-walk-in-rudraram",
+    "site": "Jobjila"
+  },
+  {
+    "company": "Alivus Life Sciences",
+    "title": "Quality Control and Production Chemist (Walk-in)",
+    "location": "Boisar, Palghar, Maharashtra (walk-in venue)",
+    "category": "Non-IT",
+    "skills": "QC, API production, chemistry",
+    "publishedDate": "2026-12-29",
+    "applyUrl": "https://pharmawisdom.co.in/alivus-life-sciences-walk-in-on-3rd-jan-2027/",
+    "slug": "alivus-life-sciences-qc-production-walk-in-boisar",
+    "site": "Jobjila"
+  },
+  {
+    "company": "V. S. International",
+    "title": "QA, QC, Production, Packing, R&D and Engineering (Walk-in)",
+    "location": "Nani Daman",
+    "category": "Non-IT",
+    "skills": "QA, QC, production, packing, formulation R&D, engineering maintenance",
+    "publishedDate": "2026-12-29",
+    "applyUrl": "https://pharmawisdom.co.in/v-s-international-walk-in-interviews-on-3rd-jan-2027/",
+    "slug": "vs-international-walk-in-daman",
+    "site": "Jobjila"
   }
 ]
