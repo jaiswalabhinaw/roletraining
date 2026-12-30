@@ -14,3 +14,4 @@ To bring back one file: `git checkout origin/<branch> -- path/of/the/file`
 | 2026-12-28 | `backup/site-2026-12-28-1916` | df8ea38 | Before the three course pages for Google (RFP, data centre design, disaster recovery) were added |
 | 2026-12-28 | `backup/site-2026-12-28-1924` | 1ccf2a4 | Before links to the free LMS page and the course pages were added in the menu, home, trainers page and blogs |
 | 2026-12-28 | `backup/site-2026-12-28-1937` | f143b73 | Before three syllabus links were added in the Courses menu |
+| 2026-12-31 | `backup/site-2026-12-31` | e7c7a1b | Before the IT calculators were added |

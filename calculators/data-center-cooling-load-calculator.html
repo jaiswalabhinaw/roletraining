@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Center Cooling Load Calculator: kW to TR and BTU</title>
+<meta name="description" content="Convert server room heat to TR and BTU/hr. Includes UPS losses, people, lighting and headroom. Free data center and server room cooling calculator.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://rolebasedtraining.in/calculators/data-center-cooling-load-calculator.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="RoleBasedTraining.in"><meta property="og:title" content="Data Center Cooling Load Calculator: kW to TR and BTU"><meta property="og:description" content="Convert server room heat to TR and BTU/hr. Includes UPS losses, people, lighting and headroom. Free data center and server room cooling calculator."><meta property="og:url" content="https://rolebasedtraining.in/calculators/data-center-cooling-load-calculator.html"><meta property="og:image" content="https://rolebasedtraining.in/assets/images/share-card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/images/logo.svg">
+<link rel="stylesheet" href="/css/site.css?v=jobnav20261220"><link rel="stylesheet" href="/calculators/calculators.css?v=1">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Data Center Cooling Load Calculator","url":"https://rolebasedtraining.in/calculators/data-center-cooling-load-calculator.html","description":"Convert server room heat to TR and BTU/hr. Includes UPS losses, people, lighting and headroom. Free data center and server room cooling calculator.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"publisher":{"@type":"Organization","name":"RoleBasedTraining.in","url":"https://rolebasedtraining.in/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://rolebasedtraining.in/"},{"@type":"ListItem","position":2,"name":"Calculators","item":"https://rolebasedtraining.in/calculators/"},{"@type":"ListItem","position":3,"name":"Data Center Cooling Load Calculator","item":"https://rolebasedtraining.in/calculators/data-center-cooling-load-calculator.html"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How many TR do I need for 10 kW of servers?","acceptedAnswer":{"@type":"Answer","text":"10 kW ÷ 3.517 = 2.84 TR for the servers alone. Add other heat and headroom, then add a spare unit."}},{"@type":"Question","name":"How do I convert kW to TR?","acceptedAnswer":{"@type":"Answer","text":"Divide kW by 3.517. So 1 TR = 3.517 kW = 12,000 BTU/hr."}},{"@type":"Question","name":"Can I use a normal split AC in a server room?","acceptedAnswer":{"@type":"Answer","text":"It can work for a very small room, but comfort ACs are made for people, not for constant dry heat all day and night. Precision units are the safer choice for critical rooms."}}]}]}</script>
+<style>.job-alert-link{display:none;background:#92e9d7;color:#09243b!important;border-radius:9px;padding:8px 10px;font:700 .82rem system-ui;white-space:nowrap}.site-nav .job-desktop{font-weight:800;color:#92e9d7!important}@media(max-width:1040px){.nav-shell{gap:8px}.job-alert-link{display:inline-flex;margin-left:auto}.site-nav .job-desktop{display:none}}@media(max-width:420px){.nav-shell{gap:6px}.job-alert-link{padding:7px;font-size:.75rem}.menu-label{display:none}.site-brand .brand-domain{font-size:.86rem}}</style>
+</head>
+<body>
+<div class="site-strip">Practical learning for real roles · Case studies · Practitioner-led sessions</div>
+  <header class="site-header"><div class="wrap nav-shell"><a href="/index.html" class="site-brand" aria-label="rolebasedtraining.in home"><span class="brand-domain">rolebasedtraining.in</span><small>ROLE-BASED LEARNING</small></a><a class="job-alert-link" href="/jobs.html">Job Alerts</a><button class="menu-btn" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="navLinks" id="menuBtn"><span class="menu-icon" aria-hidden="true">☰</span><span class="menu-label">Menu</span></button><nav class="site-nav" id="navLinks" aria-label="Main navigation"><a href="/index.html">Home</a><details class="nav-group"><summary>Learn</summary><div class="nav-panel"><a href="/presales.html">Cloud Presales</a><a href="/sdm.html">Service Delivery Manager</a><a href="/day-one.html">First 90 Days</a><a href="/gulf.html">Training in UAE &amp; Gulf</a><a href="/online-presales-training.html">Training in other countries</a></div></details><details class="nav-group"><summary>Resources</summary><div class="nav-panel"><a href="/discovery-checklist.html#calculator">Free Sizing Calculators</a><a href="/calculators/">All IT Calculators</a><a href="/discovery-checklist.html#checklist">Discovery Checklist</a><a href="/tools.html">Tools library</a><a href="/case-studies.html">Case studies</a><a href="/books.html">Books & workbooks</a><a href="/blog.html">Insights & articles</a></div></details><details class="nav-group"><summary>For teams</summary><div class="nav-panel"><a href="/companies.html">Companies</a><a href="/blog/what-is-role-based-training.html">Role-based training guide</a><a href="/blog/role-based-training-matrix.html">Training matrix (free Excel)</a><a href="/blog/role-based-onboarding-30-60-90-day-plan.html">30-60-90 day plan (free Excel)</a><a href="/colleges.html">Colleges & universities</a><a href="/trainers.html">Become a trainer</a></div></details><a class="job-desktop" href="/jobs.html">Job Alerts</a><a href="/join.html">Join</a><a href="/about.html">About</a><a class="nav-cta" href="/discovery-checklist.html">Discovery checklist</a></nav></div></header>
+<main class="cx">
+<div class="top"><div class="wrap"><nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/calculators/">Calculators</a> / Power and cooling</nav>
+<h1>Data Center Cooling Load Calculator</h1><p>Find how many TR of cooling a server room or data centre needs.</p></div></div>
+<section><div class="wrap">
+<div id="calc" data-tool="cooling-load">
+<div class="in"><h2>Your values</h2><form id="form"><div><label for="f-kw">IT load</label><div class="f"><input id="f-kw" type="number" inputmode="decimal" value="100" step="any" min="0"><span>kW</span></div></div><div><label for="f-loss">UPS and distribution losses in the room</label><div class="f"><input id="f-loss" type="number" inputmode="decimal" value="5" step="any" min="0"><span>%</span></div></div><div><label for="f-people">People working in the room</label><div class="f"><input id="f-people" type="number" inputmode="decimal" value="2" step="1" min="0"><span>people</span></div></div><div><label for="f-area">Lit floor area</label><div class="f"><input id="f-area" type="number" inputmode="decimal" value="200" step="any" min="0"><span>sq m</span></div></div><div><label for="f-head">Design headroom</label><div class="f"><input id="f-head" type="number" inputmode="decimal" value="20" step="any" min="0"><span>%</span></div></div></form><p id="msg" role="alert"></p></div>
+<div class="res"><h2>Result</h2><dl id="out" aria-live="polite"><div class="r main"><dt>Cooling needed</dt><dd>36.58 TR</dd></div><div class="r"><dt>Design cooling load</dt><dd>128.64 kW</dd></div><div class="r"><dt>Design cooling load</dt><dd>4,38,938 BTU/hr</dd></div><div class="r"><dt>Heat in the room now</dt><dd>107.2 kW</dd></div></dl></div>
+<div class="acts"><button type="button" class="wa" data-do="wa">WhatsApp</button><button type="button" data-do="copy">Copy result</button><button type="button" data-do="link">Copy link</button><button type="button" data-do="csv">Save for Excel</button><button type="button" data-do="print">Print or PDF</button><button type="button" data-do="keep">Compare</button><button type="button" data-do="reset">Reset</button><span id="done" role="status"></span></div>
+</div>
+<p class="priv">Free, no sign-up. Your values stay in your browser. Results are estimates, so check them before you buy or sign.</p>
+</div></section>
+<section style="padding-top:0"><div class="wrap"><div class="art2">
+<h2>What does this calculator tell you?</h2><p>Almost every watt a server uses turns into heat. Cooling equipment has to remove that heat, and its capacity is quoted in kW, tons of refrigeration (TR) or BTU per hour.</p><p><strong>When to use it.</strong> Choosing CRAC/CRAH units or chillers for a room.</p>
+<h2>Formula</h2><div class="form"><div>Room heat (kW) = IT kW × (1 + losses) + people × 0.1 + area × 0.01</div><div>Design load = room heat × (1 + headroom)</div><div>TR = kW ÷ 3.517</div><div>BTU/hr = kW × 3412.14</div><div>Assumes 100 W per person and 10 W of lighting per sq m.</div></div>
+<h2>Step by step</h2><ol><li>Take the IT load in kW. Almost all of it becomes heat.</li><li>Add UPS and distribution losses if that equipment is in the same room.</li><li>Add heat from people and lights.</li><li>Add design headroom.</li><li>Divide by 3.517 for TR, or multiply by 3412.14 for BTU/hr.</li></ol>
+<h2>Worked example</h2><p>These are the starting values of the calculator above. They are examples, not advice.</p>
+<div class="tw"><table><thead><tr><th>Value</th><th>Example</th></tr></thead><tbody><tr><td>IT load</td><td>100 kW</td></tr><tr><td>UPS and distribution losses in the room</td><td>5 %</td></tr><tr><td>People working in the room</td><td>2 people</td></tr><tr><td>Lit floor area</td><td>200 sq m</td></tr><tr><td>Design headroom</td><td>20 %</td></tr></tbody></table></div>
+<div class="tw"><table><thead><tr><th>Result</th><th>Answer</th></tr></thead><tbody><tr><td>Cooling needed</td><td>36.58 TR</td></tr><tr><td>Design cooling load</td><td>128.64 kW</td></tr><tr><td>Design cooling load</td><td>4,38,938 BTU/hr</td></tr><tr><td>Heat in the room now</td><td>107.2 kW</td></tr></tbody></table></div>
+<p><strong>How to read it.</strong> kW, TR and BTU/hr all describe the same heat in different units. Pick the unit your equipment datasheet uses.</p>
+<h2>Quick reference table</h2><p>Other values stay the same: UPS and distribution losses in the room 5%, people working in the room 2 people, lit floor area 200 sq m, design headroom 20%.</p>
+<div class="tw"><table><thead><tr><th>IT load</th><th>Cooling needed</th><th>Design cooling load</th><th>Design cooling load</th></tr></thead><tbody><tr><td>10 kW</td><td>4.33 TR</td><td>15.24 kW</td><td>52,001 BTU/hr</td></tr><tr><td>25 kW</td><td>9.71 TR</td><td>34.14 kW</td><td>1,16,490 BTU/hr</td></tr><tr><td>50 kW</td><td>18.66 TR</td><td>65.64 kW</td><td>2,23,973 BTU/hr</td></tr><tr class="on"><td>100 kW</td><td>36.58 TR</td><td>128.64 kW</td><td>4,38,938 BTU/hr</td></tr><tr><td>250 kW</td><td>90.32 TR</td><td>317.64 kW</td><td>10,83,832 BTU/hr</td></tr><tr><td>500 kW</td><td>179.88 TR</td><td>632.64 kW</td><td>21,58,656 BTU/hr</td></tr></tbody></table></div>
+<div id="effect"></div>
+<h2>Typical values</h2><p>The defaults allow 100 W for each person and 10 W of lighting for each sq m. Add heat from walls, roof and sunlight for a small server room.</p>
+<h2>Terms to know</h2><div class="tw"><table><tbody><tr><td><strong>TR (ton of refrigeration)</strong></td><td>Cooling power equal to melting one ton of ice in 24 hours. It equals 3.517 kW.</td></tr><tr><td><strong>BTU/hr</strong></td><td>British thermal unit per hour. 1 kW = 3412 BTU/hr.</td></tr><tr><td><strong>Sensible heat</strong></td><td>Heat that raises air temperature. IT equipment produces almost all sensible heat.</td></tr></tbody></table></div>
+<h2>Common mistakes</h2><ul><li>Sizing on nameplate power. Use the real heat load.</li><li>Forgetting heat from the UPS, people, lights, walls and roof.</li><li>Reading total capacity on an AC datasheet. IT heat needs sensible capacity, which is lower.</li></ul>
+<h2>Common questions</h2><details open><summary>How many TR do I need for 10 kW of servers?</summary><p>10 kW ÷ 3.517 = 2.84 TR for the servers alone. Add other heat and headroom, then add a spare unit.</p></details><details><summary>How do I convert kW to TR?</summary><p>Divide kW by 3.517. So 1 TR = 3.517 kW = 12,000 BTU/hr.</p></details><details><summary>Can I use a normal split AC in a server room?</summary><p>It can work for a very small room, but comfort ACs are made for people, not for constant dry heat all day and night. Precision units are the safer choice for critical rooms.</p></details>
+
+<h2>Learn more</h2><ul><li><a href="/blog/data-centre-design-sizing-boq.html">Data centre design, sizing and BOQ</a></li><li><a href="/data-centre-design-course.html">Data centre design course</a></li></ul>
+</div>
+<div class="art2" style="max-width:none"><h2>Related calculators</h2><ul class="links"><li><a href="/calculators/pue-calculator.html">PUE Calculator<span>Calculate PUE and DCiE, and see how much a better PUE would save.</span></a></li><li><a href="/calculators/data-center-power-cost-calculator.html">Data Center Power Cost Calculator<span>Estimate the monthly and yearly electricity bill from IT load, PUE and tariff.</span></a></li><li><a href="/calculators/generator-sizing-calculator.html">Generator Sizing Calculator (DG kVA)<span>Find the DG size in kVA and the diesel you need for a power cut.</span></a></li><li><a href="/calculators/ups-sizing-calculator.html">UPS Sizing Calculator (kVA)<span>Find the UPS size in kVA and how many units you need with N+1.</span></a></li><li><a href="/calculators/ups-battery-runtime-calculator.html">UPS Battery Runtime Calculator<span>Find how many minutes your batteries will last, with battery age and discharge speed included.</span></a></li><li><a href="/calculators/kva-to-kw-amps-calculator.html">kVA to kW and Amps Calculator<span>Convert between kVA, kW and amps for single phase and three phase supply.</span></a></li></ul><p style="margin-top:18px"><a href="/calculators/"><strong>See all calculators</strong></a></p></div>
+</div></section></main>
+<footer>
+    <div class="wrap foot">
+      <div>
+        <strong>rolebasedtraining.in</strong><br>
+        Practical, role-based learning from industry professionals.<br>
+        <span class="domain">rolebasedtraining.in</span><br>
+        <a href="https://wa.me/918756680477">WhatsApp: +91 8756680477</a>
+      </div>
+      <nav>
+        <a href="/presales.html">Presales</a>
+        <a href="/sdm.html">SDM</a>
+        <a href="/tools.html">Tools</a>
+        <a href="/blog.html">Blog</a>
+        <a href="/case-studies.html">Case Studies</a>
+        <a href="/books.html">Books</a>
+        
+        <a href="/join.html">Join Us</a>
+        <a href="/terms.html">Terms</a>
+        <a href="/privacy.html">Privacy</a>
+        <a href="/refunds.html">Refunds</a>
+        <a href="#" data-rc-link="whatsappGroupLink">WhatsApp</a>
+        <a href="#" data-rc-link="youtubeChannel">YouTube</a>
+      </nav>
+    </div>
+  </footer>
+<script src="/calculators/tools.js?v=1"></script>
+<script src="/calculators/ui.js?v=1"></script>
+<script src="/js/site.js"></script>
+<script src="/js/cta.js" defer></script>
+<script src="/js/analytics.js" defer></script>
+</body>
+</html>

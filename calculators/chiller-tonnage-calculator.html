@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chiller Tonnage Calculator: kW to TR and N+1</title>
+<meta name="description" content="Calculate chiller capacity in TR from heat load in kW, with safety margin and N+1 redundancy. Free chiller sizing calculator and table.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://rolebasedtraining.in/calculators/chiller-tonnage-calculator.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="RoleBasedTraining.in"><meta property="og:title" content="Chiller Tonnage Calculator: kW to TR and N+1"><meta property="og:description" content="Calculate chiller capacity in TR from heat load in kW, with safety margin and N+1 redundancy. Free chiller sizing calculator and table."><meta property="og:url" content="https://rolebasedtraining.in/calculators/chiller-tonnage-calculator.html"><meta property="og:image" content="https://rolebasedtraining.in/assets/images/share-card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/images/logo.svg">
+<link rel="stylesheet" href="/css/site.css?v=jobnav20261220"><link rel="stylesheet" href="/calculators/calculators.css?v=1">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Chiller Tonnage Calculator","url":"https://rolebasedtraining.in/calculators/chiller-tonnage-calculator.html","description":"Calculate chiller capacity in TR from heat load in kW, with safety margin and N+1 redundancy. Free chiller sizing calculator and table.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"publisher":{"@type":"Organization","name":"RoleBasedTraining.in","url":"https://rolebasedtraining.in/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://rolebasedtraining.in/"},{"@type":"ListItem","position":2,"name":"Calculators","item":"https://rolebasedtraining.in/calculators/"},{"@type":"ListItem","position":3,"name":"Chiller Tonnage Calculator","item":"https://rolebasedtraining.in/calculators/chiller-tonnage-calculator.html"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I calculate chiller tonnage?","acceptedAnswer":{"@type":"Answer","text":"TR = heat load in kW ÷ 3.517. A 300 kW load with a 10% margin needs 93.8 TR."}},{"@type":"Question","name":"How many kW is 1 TR?","acceptedAnswer":{"@type":"Answer","text":"1 TR = 3.517 kW of cooling. This is heat removed, not electricity used."}},{"@type":"Question","name":"How much electricity does a chiller use?","acceptedAnswer":{"@type":"Answer","text":"Divide cooling kW by its COP. At a COP of 5, removing 300 kW of heat uses about 60 kW."}}]}]}</script>
+<style>.job-alert-link{display:none;background:#92e9d7;color:#09243b!important;border-radius:9px;padding:8px 10px;font:700 .82rem system-ui;white-space:nowrap}.site-nav .job-desktop{font-weight:800;color:#92e9d7!important}@media(max-width:1040px){.nav-shell{gap:8px}.job-alert-link{display:inline-flex;margin-left:auto}.site-nav .job-desktop{display:none}}@media(max-width:420px){.nav-shell{gap:6px}.job-alert-link{padding:7px;font-size:.75rem}.menu-label{display:none}.site-brand .brand-domain{font-size:.86rem}}</style>
+</head>
+<body>
+<div class="site-strip">Practical learning for real roles · Case studies · Practitioner-led sessions</div>
+  <header class="site-header"><div class="wrap nav-shell"><a href="/index.html" class="site-brand" aria-label="rolebasedtraining.in home"><span class="brand-domain">rolebasedtraining.in</span><small>ROLE-BASED LEARNING</small></a><a class="job-alert-link" href="/jobs.html">Job Alerts</a><button class="menu-btn" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="navLinks" id="menuBtn"><span class="menu-icon" aria-hidden="true">☰</span><span class="menu-label">Menu</span></button><nav class="site-nav" id="navLinks" aria-label="Main navigation"><a href="/index.html">Home</a><details class="nav-group"><summary>Learn</summary><div class="nav-panel"><a href="/presales.html">Cloud Presales</a><a href="/sdm.html">Service Delivery Manager</a><a href="/day-one.html">First 90 Days</a><a href="/gulf.html">Training in UAE &amp; Gulf</a><a href="/online-presales-training.html">Training in other countries</a></div></details><details class="nav-group"><summary>Resources</summary><div class="nav-panel"><a href="/discovery-checklist.html#calculator">Free Sizing Calculators</a><a href="/calculators/">All IT Calculators</a><a href="/discovery-checklist.html#checklist">Discovery Checklist</a><a href="/tools.html">Tools library</a><a href="/case-studies.html">Case studies</a><a href="/books.html">Books & workbooks</a><a href="/blog.html">Insights & articles</a></div></details><details class="nav-group"><summary>For teams</summary><div class="nav-panel"><a href="/companies.html">Companies</a><a href="/blog/what-is-role-based-training.html">Role-based training guide</a><a href="/blog/role-based-training-matrix.html">Training matrix (free Excel)</a><a href="/blog/role-based-onboarding-30-60-90-day-plan.html">30-60-90 day plan (free Excel)</a><a href="/colleges.html">Colleges & universities</a><a href="/trainers.html">Become a trainer</a></div></details><a class="job-desktop" href="/jobs.html">Job Alerts</a><a href="/join.html">Join</a><a href="/about.html">About</a><a class="nav-cta" href="/discovery-checklist.html">Discovery checklist</a></nav></div></header>
+<main class="cx">
+<div class="top"><div class="wrap"><nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/calculators/">Calculators</a> / Power and cooling</nav>
+<h1>Chiller Tonnage Calculator</h1><p>Find the chiller size in TR and the number of chillers.</p></div></div>
+<section><div class="wrap">
+<div id="calc" data-tool="chiller">
+<div class="in"><h2>Your values</h2><form id="form"><div><label for="f-kw">Heat load</label><div class="f"><input id="f-kw" type="number" inputmode="decimal" value="300" step="any" min="0"><span>kW</span></div></div><div><label for="f-safety">Safety margin</label><div class="f"><input id="f-safety" type="number" inputmode="decimal" value="10" step="any" min="0"><span>%</span></div></div><div><label for="f-unitTR">Chiller size</label><div class="f"><input id="f-unitTR" type="number" inputmode="decimal" value="100" step="any" min="0"><span>TR</span></div></div><div><label for="f-extra">Redundant chillers</label><div class="f"><input id="f-extra" type="number" inputmode="decimal" value="1" step="1" min="0"><span>units</span></div></div></form><p id="msg" role="alert"></p></div>
+<div class="res"><h2>Result</h2><dl id="out" aria-live="polite"><div class="r main"><dt>Cooling needed</dt><dd>93.8 TR</dd></div><div class="r"><dt>Chillers for the load (N)</dt><dd>1</dd></div><div class="r"><dt>Total chillers</dt><dd>2</dd></div><div class="r"><dt>Installed cooling</dt><dd>200 TR</dd></div></dl></div>
+<div class="acts"><button type="button" class="wa" data-do="wa">WhatsApp</button><button type="button" data-do="copy">Copy result</button><button type="button" data-do="link">Copy link</button><button type="button" data-do="csv">Save for Excel</button><button type="button" data-do="print">Print or PDF</button><button type="button" data-do="keep">Compare</button><button type="button" data-do="reset">Reset</button><span id="done" role="status"></span></div>
+</div>
+<p class="priv">Free, no sign-up. Your values stay in your browser. Results are estimates, so check them before you buy or sign.</p>
+</div></section>
+<section style="padding-top:0"><div class="wrap"><div class="art2">
+<h2>What does this calculator tell you?</h2><p>Chillers make cold water that CRAH units and other coolers use. Their size is in TR. A safety margin covers measurement error and growth.</p><p><strong>When to use it.</strong> Sizing a central cooling plant.</p>
+<h2>Formula</h2><div class="form"><div>TR = heat kW × (1 + margin) ÷ 3.517</div><div>N = TR ÷ chiller size, rounded up</div><div>Total chillers = N + redundant chillers</div></div>
+<h2>Step by step</h2><ol><li>Take the heat load in kW, with fan and pump heat included.</li><li>Add a safety margin.</li><li>Divide by 3.517 for TR.</li><li>Divide by the chiller size and round up to get N.</li><li>Add redundant chillers.</li></ol>
+<h2>Worked example</h2><p>These are the starting values of the calculator above. They are examples, not advice.</p>
+<div class="tw"><table><thead><tr><th>Value</th><th>Example</th></tr></thead><tbody><tr><td>Heat load</td><td>300 kW</td></tr><tr><td>Safety margin</td><td>10 %</td></tr><tr><td>Chiller size</td><td>100 TR</td></tr><tr><td>Redundant chillers</td><td>1 units</td></tr></tbody></table></div>
+<div class="tw"><table><thead><tr><th>Result</th><th>Answer</th></tr></thead><tbody><tr><td>Cooling needed</td><td>93.8 TR</td></tr><tr><td>Chillers for the load (N)</td><td>1</td></tr><tr><td>Total chillers</td><td>2</td></tr><tr><td>Installed cooling</td><td>200 TR</td></tr></tbody></table></div>
+<p><strong>How to read it.</strong> Use the N+1 figure for critical sites.</p>
+<h2>Quick reference table</h2><p>Other values stay the same: safety margin 10%, chiller size 100 TR, redundant chillers 1 units.</p>
+<div class="tw"><table><thead><tr><th>Heat load</th><th>Cooling needed</th><th>Chillers for the load (N)</th><th>Total chillers</th></tr></thead><tbody><tr><td>100 kW</td><td>31.3 TR</td><td>1</td><td>2</td></tr><tr><td>250 kW</td><td>78.2 TR</td><td>1</td><td>2</td></tr><tr><td>500 kW</td><td>156.4 TR</td><td>2</td><td>3</td></tr><tr><td>1,000 kW</td><td>312.8 TR</td><td>4</td><td>5</td></tr><tr><td>2,000 kW</td><td>625.5 TR</td><td>7</td><td>8</td></tr></tbody></table></div>
+<div id="effect"></div>
+<h2>Typical values</h2><p>Chillers are chosen at the highest outdoor temperature of the site. Capacity falls as it gets hotter outside.</p>
+<h2>Terms to know</h2><div class="tw"><table><tbody><tr><td><strong>Chiller</strong></td><td>Machine that removes heat from water.</td></tr><tr><td><strong>N+1</strong></td><td>One spare chiller.</td></tr></tbody></table></div>
+<h2>Common mistakes</h2><ul><li>Pumps and fans add heat to the loop, so include them in the margin.</li><li>Chiller capacity falls at high outside temperatures.</li></ul>
+<h2>Common questions</h2><details open><summary>How do I calculate chiller tonnage?</summary><p>TR = heat load in kW ÷ 3.517. A 300 kW load with a 10% margin needs 93.8 TR.</p></details><details><summary>How many kW is 1 TR?</summary><p>1 TR = 3.517 kW of cooling. This is heat removed, not electricity used.</p></details><details><summary>How much electricity does a chiller use?</summary><p>Divide cooling kW by its COP. At a COP of 5, removing 300 kW of heat uses about 60 kW.</p></details>
+
+<h2>Learn more</h2><ul><li><a href="/blog/data-centre-design-sizing-boq.html">Data centre design, sizing and BOQ</a></li></ul>
+</div>
+<div class="art2" style="max-width:none"><h2>Related calculators</h2><ul class="links"><li><a href="/calculators/free-cooling-hours-calculator.html">Free Cooling Savings Calculator<span>Estimate the energy and money an economizer can save.</span></a></li><li><a href="/calculators/dew-point-calculator.html">Dew Point Calculator<span>Find the dew point and check if water will form on cold surfaces.</span></a></li><li><a href="/calculators/fm200-clean-agent-calculator.html">FM-200 Clean Agent Calculator<span>Estimate the kg of FM-200 (HFC-227ea) for a room.</span></a></li><li><a href="/calculators/data-center-carbon-footprint-calculator.html">Data Center Carbon Footprint Calculator<span>Estimate yearly CO₂ from your IT load, PUE and grid.</span></a></li><li><a href="/calculators/rack-power-calculator.html">Rack Power Calculator<span>Find kW per rack, total IT load and the number of racks from your server count and watts.</span></a></li><li><a href="/calculators/data-center-cooling-load-calculator.html">Data Center Cooling Load Calculator<span>Find how many TR of cooling a server room or data centre needs.</span></a></li></ul><p style="margin-top:18px"><a href="/calculators/"><strong>See all calculators</strong></a></p></div>
+</div></section></main>
+<footer>
+    <div class="wrap foot">
+      <div>
+        <strong>rolebasedtraining.in</strong><br>
+        Practical, role-based learning from industry professionals.<br>
+        <span class="domain">rolebasedtraining.in</span><br>
+        <a href="https://wa.me/918756680477">WhatsApp: +91 8756680477</a>
+      </div>
+      <nav>
+        <a href="/presales.html">Presales</a>
+        <a href="/sdm.html">SDM</a>
+        <a href="/tools.html">Tools</a>
+        <a href="/blog.html">Blog</a>
+        <a href="/case-studies.html">Case Studies</a>
+        <a href="/books.html">Books</a>
+        
+        <a href="/join.html">Join Us</a>
+        <a href="/terms.html">Terms</a>
+        <a href="/privacy.html">Privacy</a>
+        <a href="/refunds.html">Refunds</a>
+        <a href="#" data-rc-link="whatsappGroupLink">WhatsApp</a>
+        <a href="#" data-rc-link="youtubeChannel">YouTube</a>
+      </nav>
+    </div>
+  </footer>
+<script src="/calculators/tools.js?v=1"></script>
+<script src="/calculators/ui.js?v=1"></script>
+<script src="/js/site.js"></script>
+<script src="/js/cta.js" defer></script>
+<script src="/js/analytics.js" defer></script>
+</body>
+</html>

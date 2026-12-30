@@ -69,6 +69,7 @@ Go through this list each time. Do not skip a line. If a line fails, stop and fi
 - [ ] Links to the new pages: Courses menu (Free LMS for trainers, and the syllabus of the RFP, Data Centre and Disaster Recovery courses), home "How it works", trainers page, and "Read next" of the RFP, data centre and DR articles
 - [ ] Course pages for Google (`rfp-response-course.html`, `data-centre-design-course.html`, `disaster-recovery-course.html`): free lesson, syllabus, Open the course, Buy on WhatsApp. After a lesson name changes run `python3 scripts/course-pages.py`
 - [ ] Mock assessment, career kit, calculators, templates, job pages
+- [ ] IT calculators (`calculators/`): menu link, list with search, each page calculates, Compare, Copy, WhatsApp, Save for Excel, Reset
 
 ## 5. Phone and look
 - [ ] At phone width nothing goes out of the screen
