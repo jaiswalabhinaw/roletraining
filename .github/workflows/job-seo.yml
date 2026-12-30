@@ -9,6 +9,8 @@ on:
       - jobs.json
       - 'jobs/**'
       - 'scripts/update-job-seo.py'
+      - 'scripts/footer.html'
+      - 'scripts/apply-footer.py'
   workflow_dispatch:
 
 permissions:
@@ -23,6 +25,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python3 scripts/update-job-seo.py
+      - run: python3 scripts/apply-footer.py
       - name: Commit changes
         run: |
           if git diff --quiet; then

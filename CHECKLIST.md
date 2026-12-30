@@ -69,6 +69,8 @@ Go through this list each time. Do not skip a line. If a line fails, stop and fi
 - [ ] Links to the new pages: Courses menu (Free LMS for trainers, and the syllabus of the RFP, Data Centre and Disaster Recovery courses), home "How it works", trainers page, and "Read next" of the RFP, data centre and DR articles
 - [ ] Course pages for Google (`rfp-response-course.html`, `data-centre-design-course.html`, `disaster-recovery-course.html`): free lesson, syllabus, Open the course, Buy on WhatsApp. After a lesson name changes run `python3 scripts/course-pages.py`
 - [ ] Mock assessment, career kit, calculators, templates, job pages
+- [ ] One footer on all public pages. Change it only in `scripts/footer.html`; the bot (`job-seo.yml`) runs `scripts/apply-footer.py`. Colours are in `css/footer.css`. LMS, course app, admin and CRM do not have it
+- [ ] Contact page (`contact.html`) and Course delivery page (`delivery-policy.html`): WhatsApp buttons open
 - [ ] IT calculators (`calculators/`): menu link, list with search, each page calculates, Compare, Copy, WhatsApp, Save for Excel, Reset
 
 ## 5. Phone and look

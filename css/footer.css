@@ -1,0 +1,23 @@
+/* The one site footer. Text and links: scripts/footer.html. Every rule starts with footer.ft, so nothing else on a page changes. */
+footer.ft,footer.ft *{box-sizing:border-box}
+/* The shadow fills the page edges on old pages that have a body margin. It takes no space. */
+footer.ft{box-shadow:0 0 0 100vmax #0b2439;clip-path:inset(0 -100vmax -100vmax);display:block;clear:both;background:#0b2439;color:#c3d1dc;border:0;margin:0;padding:52px 0 0;text-align:left;font:400 15.5px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+footer.ft .ft-w{max-width:1160px;margin:0 auto;padding:0 20px}
+footer.ft .ft-cols{display:grid;grid-template-columns:1.7fr repeat(4,1fr);gap:36px 28px}
+footer.ft .ft-nm{font-size:20px;font-weight:800;color:#fff}
+footer.ft p{margin:8px 0 0;padding:0;max-width:34ch;color:#c3d1dc;font-size:15.5px;line-height:1.6}
+footer.ft h2{font:700 15.5px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#fff;margin:0 0 8px;padding:0;letter-spacing:0;text-transform:none}
+footer.ft ul{list-style:none;margin:0;padding:0}
+footer.ft li{margin:0;padding:0;border:0;font-size:15.5px;line-height:1.6}footer.ft li:before{content:none}
+footer.ft a{color:#dbe6ee;text-decoration:none;font-weight:400}footer.ft h2 a{color:#fff;font-weight:700}footer.ft li a{display:inline-block;padding:5px 0}
+footer.ft p a{text-decoration:underline;text-underline-offset:3px}
+footer.ft a:hover{color:#92e9d7;text-decoration:underline}
+footer.ft a:focus-visible{outline:3px solid #92e9d7;outline-offset:3px;border-radius:3px}
+footer.ft a.ft-wa{display:inline-block;margin:18px 0 8px;padding:11px 18px;border-radius:9px;background:#92e9d7;color:#09243b;font-weight:700}
+footer.ft a.ft-wa:hover{background:#b3f1e4;color:#09243b;text-decoration:none}
+footer.ft .ft-low{margin-top:40px;border-top:1px solid #29435a;padding:20px 0 124px;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;align-items:center;font-size:14.5px}
+footer.ft nav{position:static;display:flex;flex-wrap:wrap;gap:4px 20px;margin:0;padding:0;background:none}footer.ft nav a{padding:4px 0}
+footer.ft .ft-low p{flex-basis:100%;max-width:none;margin:0;color:#a9bbc8;font-size:14.5px}
+@media(max-width:900px){footer.ft .ft-cols{grid-template-columns:1fr 1fr}footer.ft .ft-me{grid-column:1/-1}footer.ft p{max-width:none}}
+@media(max-width:640px){footer.ft{padding-top:38px}footer.ft li a,footer.ft nav a{padding:8px 0}footer.ft .ft-low{padding-bottom:84px}}
+@media print{footer.ft{display:none}}
