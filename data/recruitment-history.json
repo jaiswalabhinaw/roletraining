@@ -1441,5 +1441,165 @@
     "applyUrl": "https://jobs.lever.co/paytm/e3c540e6-83f6-442e-a8ad-4943d0e49aba",
     "slug": "paytm-money-business-growth-intern-mba-mumbai",
     "site": "Jobjila"
+  },
+  {
+    "company": "Druva",
+    "title": "Director, Information Security",
+    "location": "Pune, Maharashtra",
+    "category": "IT",
+    "skills": "Cloud security, AWS, Azure, GCP, vulnerability management, identity security, AI security, team leadership",
+    "publishedDate": "2026-12-30",
+    "applyUrl": "https://www.druva.com/why-druva/explore/careers/jobs/8958152002/?gh_jid=8958152002",
+    "site": "Role Based Training"
+  },
+  {
+    "company": "Zscaler",
+    "title": "Senior Site Reliability Engineer – Linux and Network",
+    "location": "Bengaluru (hybrid)",
+    "category": "IT",
+    "skills": "Linux, BSD, Python or Go, AWS, Terraform, Ansible, Kubernetes, networking, Grafana, CI/CD",
+    "publishedDate": "2026-12-30",
+    "applyUrl": "https://job-boards.greenhouse.io/zscaler/jobs/5324348007",
+    "site": "Role Based Training"
+  },
+  {
+    "company": "New Relic",
+    "title": "Senior Software Engineer – Networking (Cloud Infrastructure)",
+    "location": "Bengaluru",
+    "category": "IT",
+    "skills": "Go, Python, AWS, Kubernetes, Terraform, DNS, load balancing, service mesh, CI/CD",
+    "publishedDate": "2026-12-30",
+    "applyUrl": "https://job-boards.greenhouse.io/newrelic/jobs/5414835008",
+    "site": "Role Based Training"
+  },
+  {
+    "company": "Zeta",
+    "title": "Senior or Lead Product Manager – US Consumer Banking",
+    "location": "Bengaluru",
+    "category": "IT",
+    "skills": "Product management, A/B testing, SQL, product analytics, APIs, user research",
+    "publishedDate": "2026-12-30",
+    "applyUrl": "https://jobs.lever.co/zeta/06627b3f-1eac-4fca-9ca2-dc992e2fdcd5",
+    "site": "Role Based Training"
+  },
+  {
+    "company": "Databricks",
+    "title": "Workday Integration Developer",
+    "location": "Bengaluru",
+    "category": "IT",
+    "skills": "Workday Studio, Extend, EIB, Core Connectors, PECI, XML, XSLT, REST and SOAP APIs, SQL",
+    "publishedDate": "2026-12-30",
+    "applyUrl": "https://databricks.com/company/careers/open-positions/job?gh_jid=8998855002",
+    "site": "Role Based Training"
+  },
+  {
+    "company": "Hexaware Technologies",
+    "title": "Customer Support Executive – International Voice (Walk-in)",
+    "location": "Thoraipakkam, Chennai",
+    "category": "Non-IT",
+    "skills": "International voice process, inbound and outbound calls, English communication",
+    "publishedDate": "2026-12-30",
+    "applyUrl": "https://www.freshersvoice.com/hexaware-walk-in-drive",
+    "slug": "hexaware-customer-support-executive-walk-in-chennai",
+    "site": "Jobjila"
+  },
+  {
+    "company": "Hetero Healthcare",
+    "title": "Product Manager Trainee – Pharma Marketing (Freshers)",
+    "location": "Andheri, Mumbai",
+    "category": "Non-IT",
+    "skills": "Pharma marketing, B.Pharm with MBA/PGDM",
+    "publishedDate": "2026-12-30",
+    "applyUrl": "https://pharmabharat.com/hetero-healthcare-hiring-fresher-for-product-manager-trainee-in-mumbai/",
+    "slug": "hetero-healthcare-product-manager-trainee-mumbai",
+    "site": "Jobjila"
+  },
+  {
+    "company": "Annora Pharma (Hetero group)",
+    "title": "Production, Packing, Engineering, QC and QA (Walk-in)",
+    "location": "Annaram, Jinnaram, Hyderabad",
+    "category": "Non-IT",
+    "skills": "OSD production, packing, engineering maintenance, QC, QA",
+    "publishedDate": "2026-12-30",
+    "applyUrl": "https://pharmawisdom.co.in/annora-pharma-walk-in-interviews-on-2nd-jan-2027/",
+    "slug": "annora-pharma-walk-in-hyderabad",
+    "site": "Jobjila"
+  },
+  {
+    "company": "Wockhardt",
+    "title": "Apprentice – IPQA, QC and Production (Freshers)",
+    "location": "India (plant location shared by HR)",
+    "category": "Non-IT",
+    "skills": "B.Sc, M.Sc, chemical engineering, AOCP",
+    "publishedDate": "2026-12-30",
+    "applyUrl": "https://pharmabharat.com/wockhardt-limited-apprentice-vacancy-for-ipqa-qc-and-production/",
+    "slug": "wockhardt-apprentice-ipqa-qc-production",
+    "site": "Jobjila"
+  },
+  {
+    "company": "Clinovo",
+    "title": "Lead and Junior Clinical Data Manager (Remote)",
+    "location": "Remote (India)",
+    "category": "Non-IT",
+    "skills": "Veeva Vault EDC, clinical data management, query management, database lock, ICH-GCP",
+    "publishedDate": "2026-12-30",
+    "applyUrl": "https://pharmabharat.com/clinovo-hiring-for-lead-junior-clinical-data-manager-remote/",
+    "slug": "clinovo-clinical-data-manager-remote",
+    "site": "Jobjila"
+  },
+  {
+    "company": "Acme Generics",
+    "title": "Coating, QC HPLC and Packing Roles",
+    "location": "Baddi, Himachal Pradesh",
+    "category": "Non-IT",
+    "skills": "Tablet coating, HPLC, primary and secondary packing",
+    "publishedDate": "2026-12-30",
+    "applyUrl": "https://pharmabharat.com/acme-generics-hiring-for-production-qc-and-packing-department/",
+    "slug": "acme-generics-coating-qc-packing-baddi",
+    "site": "Jobjila"
+  },
+  {
+    "company": "Accuprec Research Labs",
+    "title": "Research Assistant / Research Associate – Extractables and Leachables",
+    "location": "Changodar, Ahmedabad",
+    "category": "Non-IT",
+    "skills": "Extractables and leachables studies, analytical development, GLP, GMP",
+    "publishedDate": "2026-12-30",
+    "applyUrl": "https://pharmabharat.com/research-assistant-research-associate-analytical-development-at-accuprec-research-labs-0-4-years/",
+    "slug": "accuprec-research-associate-ahmedabad",
+    "site": "Jobjila"
+  },
+  {
+    "company": "Wipro",
+    "title": "International Chat Support – Non-Voice (Walk-in)",
+    "location": "Airoli, Navi Mumbai",
+    "category": "Non-IT",
+    "skills": "Written English, chat support, rotational shifts",
+    "publishedDate": "2026-12-30",
+    "applyUrl": "https://www.freshersvoice.com/wipro-walk-in-drive",
+    "slug": "wipro-international-chat-support-walk-in-airoli",
+    "site": "Jobjila"
+  },
+  {
+    "company": "Voyotrip",
+    "title": "Travel Consultant (Freshers)",
+    "location": "Nagercoil, Tamil Nadu",
+    "category": "Non-IT",
+    "skills": "Customer handling, basic English, computer basics, travel planning",
+    "publishedDate": "2026-12-30",
+    "applyUrl": "https://careerstn.com/voyotrip-travel-consultant-recruitment-2027/",
+    "slug": "voyotrip-travel-consultant-freshers-nagercoil",
+    "site": "Jobjila"
+  },
+  {
+    "company": "Concord Biotech",
+    "title": "IT Trainee, Microbiologist, Production and QA Roles (Walk-in)",
+    "location": "Valthera, Dholka, Ahmedabad",
+    "category": "Non-IT",
+    "skills": "IT support basics, microbiology, production, QC, QA, validation, engineering",
+    "publishedDate": "2026-12-30",
+    "applyUrl": "https://pharmawisdom.co.in/concord-biotech-limited-walk-in-on-2nd-jan-2027/",
+    "slug": "concord-biotech-it-trainee-microbiologist-walk-in-ahmedabad",
+    "site": "Jobjila"
   }
 ]
