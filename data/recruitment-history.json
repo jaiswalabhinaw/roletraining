@@ -1721,5 +1721,123 @@
     "applyUrl": "https://careerstn.com/kgis-recruitment-2027-15-job-openings-in-coimbatore-it-non-it-jobs/",
     "slug": "kgis-tech-support-office-assistant-accountant-coimbatore",
     "site": "Jobjila"
+  },
+  {
+    "company": "Databricks",
+    "title": "Manager, Forward Deployed Engineering",
+    "location": "Remote – India",
+    "category": "IT",
+    "skills": "Software engineering, Python or Java, data and AI systems, AWS, Azure or GCP, team leadership, customer delivery",
+    "publishedDate": "2027-01-01",
+    "applyUrl": "https://databricks.com/company/careers/open-positions/job?gh_jid=9004186002",
+    "site": "Role Based Training"
+  },
+  {
+    "company": "Zscaler",
+    "title": "Implementation Engineer, SecOps – Exposure Management",
+    "location": "Bengaluru (on-site, Bagmane Tech Park)",
+    "category": "IT",
+    "skills": "Python or JavaScript, SQL, REST APIs, ETL, ServiceNow CMDB, vulnerability tools",
+    "publishedDate": "2027-01-01",
+    "applyUrl": "https://job-boards.greenhouse.io/zscaler/jobs/5321995007",
+    "site": "Role Based Training"
+  },
+  {
+    "company": "Netomi",
+    "title": "Senior Product Manager – AI and MarTech",
+    "location": "Remote – India",
+    "category": "IT",
+    "skills": "Product management, AI agents, personalisation, experiments, customer data",
+    "publishedDate": "2027-01-01",
+    "applyUrl": "https://jobs.lever.co/netomi/394447dc-b950-40bb-b4f1-a500cec31607",
+    "site": "Role Based Training"
+  },
+  {
+    "company": "Sagility",
+    "title": "Non-Voice Process Associate – Freshers (Walk-in)",
+    "location": "Porur, Chennai",
+    "category": "Non-IT",
+    "skills": "Basic typing, English communication, non-voice process",
+    "publishedDate": "2027-01-01",
+    "applyUrl": "https://www.freshersvoice.com/sagility-walk-in-drive",
+    "slug": "sagility-non-voice-freshers-walk-in-chennai",
+    "site": "Jobjila"
+  },
+  {
+    "company": "Tech Mahindra",
+    "title": "Customer Success Associate – 60 Openings (Walk-in)",
+    "location": "Electronic City Phase II, Bengaluru",
+    "category": "Non-IT",
+    "skills": "Customer support, international process, English communication",
+    "publishedDate": "2027-01-01",
+    "applyUrl": "https://careerstn.com/tech-mahindra-recruitment-2027-60-freshers-jobs/",
+    "slug": "tech-mahindra-customer-success-associate-walk-in-bengaluru",
+    "site": "Jobjila"
+  },
+  {
+    "company": "Zenara (a Biophore company)",
+    "title": "QA, Production, Warehouse Trainee and Engineering Roles",
+    "location": "IDA Cherlapally, Hyderabad",
+    "category": "Non-IT",
+    "skills": "IPQA, AQA, liquid and capsule production, warehouse, utility and electrical maintenance",
+    "publishedDate": "2027-01-01",
+    "applyUrl": "https://pharmabharat.com/zenara-hiring-for-qa-production-warehouse-and-engineering-roles-0-7-years/",
+    "slug": "zenara-qa-production-warehouse-engineering-hyderabad",
+    "site": "Jobjila"
+  },
+  {
+    "company": "TAPI (Teva Active Pharmaceutical Ingredients)",
+    "title": "Production and Quality Control – API (Walk-in)",
+    "location": "Malanpur (MP) and Gajraula (UP); walk-in in Chandigarh",
+    "category": "Non-IT",
+    "skills": "API production, QC HPLC, GC, wet lab, microbiology, QMS",
+    "publishedDate": "2027-01-01",
+    "applyUrl": "https://pharmawisdom.co.in/tapi-walk-in-drive-on-8-9-january-2027-in-chandigarh-for-production-and-quality-control/",
+    "slug": "tapi-production-qc-walk-in-chandigarh",
+    "site": "Jobjila"
+  },
+  {
+    "company": "Macleods Pharmaceuticals",
+    "title": "Production, QC and Store – Freshers (Walk-in)",
+    "location": "Sarigam, Valsad, Gujarat",
+    "category": "Non-IT",
+    "skills": "API and formulation production, QC, stores",
+    "publishedDate": "2027-01-01",
+    "applyUrl": "https://pharmabharat.com/macleods-is-hiring-for-fresher-production-qc-store-roles/",
+    "slug": "macleods-freshers-walk-in-sarigam",
+    "site": "Jobjila"
+  },
+  {
+    "company": "Aurobindo Pharma (APL Healthcare)",
+    "title": "QA, QC and Production – Jadcherla Unit VII (Walk-in)",
+    "location": "Walk-in in Bachupally, Hyderabad; job in Jadcherla, Telangana",
+    "category": "Non-IT",
+    "skills": "Quality assurance, quality control, pharma production",
+    "publishedDate": "2027-01-01",
+    "applyUrl": "https://pharmawisdom.co.in/aurobindo-pharma-walk-in-on-3rd-jan-2027/",
+    "slug": "aurobindo-apl-healthcare-walk-in-hyderabad-jadcherla",
+    "site": "Jobjila"
+  },
+  {
+    "company": "Paytm",
+    "title": "Product Operations Associate – B.Tech, BCA and MCA Freshers",
+    "location": "Noida, Uttar Pradesh",
+    "category": "IT",
+    "skills": "Product operations, testing, reports, coordination",
+    "publishedDate": "2027-01-01",
+    "applyUrl": "https://jobs.lever.co/paytm/6fc868eb-1069-4f68-adba-b02be122cf90",
+    "slug": "paytm-product-operations-associate-freshers-noida",
+    "site": "Jobjila"
+  },
+  {
+    "company": "6sense",
+    "title": "Accounts Receivable Associate – Contract",
+    "location": "Pune, Maharashtra",
+    "category": "Non-IT",
+    "skills": "Customer billing, invoicing, collections, reconciliation, Excel",
+    "publishedDate": "2027-01-01",
+    "applyUrl": "https://boards.greenhouse.io/6sense/jobs/8522042?gh_jid=8522042",
+    "slug": "6sense-accounts-receivable-associate-contract-pune",
+    "site": "Jobjila"
   }
 ]
